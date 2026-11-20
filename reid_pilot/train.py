@@ -1,0 +1,195 @@
+"""First iteration of the method: train small ViT students on Market-1501.
+
+Variants (one run each):
+  base       ID + triplet loss only (what a small ViT gets without a teacher)
+  kd         + embedding distillation + relational distillation from the CLIP-ReID teacher
+  kdprune    + language-grounded token pruning: a scorer distilled from the teacher's language relevance
+             map picks the tokens; keep ratio sampled per batch from --keeps (one model, several budgets)  [ours]
+  randprune  same as kdprune but tokens are dropped at random (control: is the criterion what matters?)
+
+Example (Kaggle, two runs at once on the two T4s):
+  python -m reid_pilot.train --variant base --gpu 0 ... &
+  python -m reid_pilot.train --variant kd   --gpu 1 ... &
+"""
+import argparse
+import json
+import math
+import os
+import time
+
+import numpy as np
+import torch
+
+from .data import CachedSplit, PKSampler, gpu_augment, make_synthetic_market, prepare_dataset
+from .evaluate import evaluate, extract
+from .latency import count_params, gflops
+from .losses import CrossEntropyLabelSmooth, kd_embed, kd_relation, kd_relevance, triplet_hard
+from .student import StudentReID
+from .teacher import build_teacher
+
+VARIANTS = ("base", "kd", "kdprune", "randprune")
+
+
+def cosine_lr(step, total, warmup, base):
+    if step < warmup:
+        return base * (0.1 + 0.9 * step / max(1, warmup))
+    p = (step - warmup) / max(1, total - warmup)
+    return base * (0.01 + 0.99 * 0.5 * (1 + math.cos(math.pi * p)))
+
+
+def evaluate_student(model, query, gallery, device, keeps, criterion, teacher_gallery=None, batch=256):
+    """Query at each keep ratio against a gallery indexed once at full quality (and same-budget for reference)."""
+    model.eval()
+    out = []
+    g_full = extract(lambda x: model.embed(x, 1.0, "none"), gallery, device, batch)
+    for keep in keeps:
+        crit = "none" if keep >= 1.0 else criterion
+        qf = extract(lambda x: model.embed(x, keep, crit), query, device, batch)
+        m = evaluate(qf, g_full, query.pids, gallery.pids, query.camids, gallery.camids)
+        row = {"keep": keep, "criterion": crit, "gallery": "full", **m}
+        if keep < 1.0:  # same budget on both sides, to check the features stay compatible across budgets
+            gf = extract(lambda x: model.embed(x, keep, crit), gallery, device, batch)
+            row["same_budget_mAP"] = evaluate(qf, gf, query.pids, gallery.pids, query.camids, gallery.camids)["mAP"]
+        if teacher_gallery is not None and model.kd_proj is not None:  # asymmetric: student query, teacher gallery
+            qa = extract(lambda x: model.embed(x, keep, crit, space="teacher"), query, device, batch)
+            a = evaluate(qa, teacher_gallery, query.pids, gallery.pids, query.camids, gallery.camids)
+            row["asym_mAP"], row["asym_R1"] = a["mAP"], a["R1"]
+        out.append(row)
+        print(f"  keep {keep:.2f} [{crit}] mAP {m['mAP']:.1f} R1 {m['R1']:.1f}"
+              + (f"  same-budget mAP {row['same_budget_mAP']:.1f}" if "same_budget_mAP" in row else "")
+              + (f"  asym mAP {row['asym_mAP']:.1f}" if "asym_mAP" in row else ""))
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default=None)
+    ap.add_argument("--ckpt", default=None, help="CLIP-ReID teacher checkpoint (needed for kd variants)")
+    ap.add_argument("--variant", choices=VARIANTS, default="kdprune")
+    ap.add_argument("--arch", default="vit_small", help="vit_tiny | vit_small | deit_tiny | deit_small")
+    ap.add_argument("--epochs", type=int, default=60)
+    ap.add_argument("--p", type=int, default=16)
+    ap.add_argument("--k", type=int, default=4)
+    ap.add_argument("--lr", type=float, default=0.008)
+    ap.add_argument("--wd", type=float, default=1e-4)
+    ap.add_argument("--warmup_epochs", type=int, default=5)
+    ap.add_argument("--layer", type=int, default=4, help="prune before this block")
+    ap.add_argument("--keeps", type=float, nargs="+", default=[1.0, 0.7, 0.5, 0.35])
+    ap.add_argument("--w_id", type=float, default=1.0)
+    ap.add_argument("--w_tri", type=float, default=1.0)
+    ap.add_argument("--w_kd", type=float, default=1.0)
+    ap.add_argument("--w_rel", type=float, default=5.0)
+    ap.add_argument("--w_relev", type=float, default=1.0)
+    ap.add_argument("--teacher_feats", default=None, help="teacher_features_market.pt from the pilot (asymmetric eval)")
+    ap.add_argument("--gpu", type=int, default=0)
+    ap.add_argument("--out", default="results")
+    ap.add_argument("--cache", default="cache")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--no_pretrained", action="store_true")
+    ap.add_argument("--smoke", action="store_true")
+    args = ap.parse_args(argv)
+
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
+    device = torch.device(f"cuda:{args.gpu}" if torch.cuda.is_available() else "cpu")
+    os.makedirs(args.out, exist_ok=True)
+    tag = f"{args.variant}_{args.arch}_s{args.seed}"
+    if args.smoke:
+        args.data = args.data or make_synthetic_market(os.path.join(args.cache, "synthetic"))
+        args.epochs, args.p, args.no_pretrained = min(args.epochs, 2), 4, True
+
+    caches = prepare_dataset(args.data, args.cache, "market")
+    train, query, gallery = (CachedSplit(caches[s]) for s in ("train", "query", "gallery"))
+    n_cls = int(train.pids.max()) + 1
+    use_teacher = args.variant != "base"
+    teacher = build_teacher(args.ckpt, device, os.path.join(args.cache, "text"), allow_random=args.smoke) if use_teacher else None
+    prune = args.variant in ("kdprune", "randprune")
+    model = StudentReID(args.arch, n_cls, args.layer, teacher_dim=1280 if use_teacher else 0,
+                        pretrained=not args.no_pretrained, scorer=(args.variant == "kdprune")).to(device)
+
+    params = [p for p in model.parameters() if p.requires_grad]
+    opt = torch.optim.SGD(params, lr=args.lr, momentum=0.9, weight_decay=args.wd)
+    scaler = torch.amp.GradScaler("cuda", enabled=device.type == "cuda")
+    ce = CrossEntropyLabelSmooth()
+    sampler = PKSampler(train.pids, args.p, args.k, seed=args.seed)
+    steps_per_epoch = len(sampler.epoch())
+    total, warm = args.epochs * steps_per_epoch, args.warmup_epochs * steps_per_epoch
+    ckpt_path = os.path.join(args.out, f"student_{tag}.pt")
+    log_path = os.path.join(args.out, f"train_{tag}.log.jsonl")
+    start_epoch = 0
+    if os.path.exists(ckpt_path + ".partial"):
+        st = torch.load(ckpt_path + ".partial", map_location=device)
+        model.load_state_dict(st["model"]); opt.load_state_dict(st["opt"]); start_epoch = st["epoch"]
+        print(f"[train:{tag}] resumed at epoch {start_epoch}")
+    rng = np.random.default_rng(args.seed)
+    print(f"[train:{tag}] {n_cls} ids, {len(train)} images, {steps_per_epoch} steps/epoch, device {device}")
+
+    step = start_epoch * steps_per_epoch
+    for epoch in range(start_epoch, args.epochs):
+        model.train()
+        t0, sums, n = time.time(), {}, 0
+        for idx in sampler.epoch():
+            lr = cosine_lr(step, total, warm, args.lr)
+            for g in opt.param_groups:
+                g["lr"] = lr
+            x = gpu_augment(train.batch(idx, device))
+            y = torch.as_tensor(train.pids[idx], device=device)
+            keep = float(rng.choice(args.keeps)) if prune else 1.0
+            with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=device.type == "cuda"):
+                if teacher is not None:
+                    t_feat, t_lang = teacher.kd_targets(x)
+                o = model(x, keep, "scorer" if args.variant == "kdprune" else "random")
+                losses = {"id": args.w_id * ce(o["logits"], y), "tri": args.w_tri * triplet_hard(o["feat"], y)}
+                if teacher is not None:
+                    losses["kd"] = args.w_kd * kd_embed(o["proj"], t_feat)
+                    losses["rel"] = args.w_rel * kd_relation(o["feat"], t_feat)
+                if args.variant == "kdprune":
+                    losses["relev"] = args.w_relev * kd_relevance(o["scores"], t_lang)
+                loss = sum(losses.values())
+            opt.zero_grad(set_to_none=True)
+            scaler.scale(loss).backward()
+            scaler.step(opt)
+            scaler.update()
+            for k, v in losses.items():
+                sums[k] = sums.get(k, 0.0) + v.item()
+            n += 1
+            step += 1
+        rec = {"epoch": epoch + 1, "lr": lr, "sec": time.time() - t0, **{k: v / n for k, v in sums.items()}}
+        with open(log_path, "a") as fh:
+            fh.write(json.dumps(rec) + "\n")
+        print(f"[train:{tag}] epoch {epoch + 1}/{args.epochs} " + " ".join(f"{k} {v:.3f}" for k, v in rec.items() if k not in ("epoch",)))
+        if (epoch + 1) % 10 == 0 and epoch + 1 < args.epochs:
+            torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "epoch": epoch + 1}, ckpt_path + ".partial")
+
+    torch.save({"model": model.state_dict(), "args": vars(args), "num_classes": n_cls}, ckpt_path)
+    if os.path.exists(ckpt_path + ".partial"):
+        os.remove(ckpt_path + ".partial")
+
+    # ---------------------------------------------------------------- evaluation
+    tg = None
+    tf = args.teacher_feats or os.path.join(args.out, "teacher_features_market.pt")
+    if use_teacher and os.path.exists(tf):
+        tg = torch.load(tf)["gallery_feat"].numpy()
+    res = {"tag": tag, "variant": args.variant, "arch": args.arch, "epochs": args.epochs,
+           "params_M": count_params(model.vit) + (count_params(model.scorer) if model.scorer is not None else 0)}
+    x1 = torch.rand(1, 3, 256, 128, device="cpu")
+    cpu_model = StudentReID(args.arch, n_cls, args.layer, teacher_dim=1280 if use_teacher else 0, pretrained=False,
+                            scorer=(args.variant == "kdprune"))
+    cpu_model.load_state_dict(model.state_dict())
+    cpu_model.eval()
+    crit = "scorer" if args.variant == "kdprune" else "random"
+    res["gflops"] = {str(k): gflops(lambda z, k=k: cpu_model(z, k, crit if k < 1 else "none"), x1) for k in args.keeps}
+    keeps = args.keeps if prune else [1.0]
+    print(f"[train:{tag}] evaluating" + (f" ({crit} pruning)" if prune else ""))
+    res["eval"] = evaluate_student(model, query, gallery, device, keeps, crit, tg)
+    if args.variant != "randprune":  # same weights, tokens dropped at random at test time: does the criterion matter?
+        print(f"[train:{tag}] control: random token dropping at test time")
+        res["eval_random_drop"] = evaluate_student(model, query, gallery, device, [k for k in args.keeps if k < 1], "random", None)
+    with open(os.path.join(args.out, f"train_{tag}.json"), "w") as fh:
+        json.dump(res, fh, indent=1)
+    print(f"[train:{tag}] done -> {ckpt_path}")
+    return res
+
+
+if __name__ == "__main__":
+    main()
