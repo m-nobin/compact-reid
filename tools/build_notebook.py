@@ -24,6 +24,8 @@ This notebook runs the first iteration of the proposed method end to end on **Ma
 - *Add Input*: a Market-1501 dataset (search "market-1501"). Optional: CUHK03-NP or MSMT17 in Market/MSMT format for the cross-domain test.
 - If the teacher download from Google Drive fails, download `ViT-CLIP-ReID` for Market from the [CLIP-ReID README](https://github.com/Syliz517/CLIP-ReID) yourself, upload the `.pth` as a private Kaggle dataset and add it as input. The notebook finds it.
 
+**On Colab** (no Kaggle phone verification needed): *Runtime > Change runtime type > T4 GPU*, then *Runtime > Run all*. The notebook downloads Market-1501 and the teacher itself, trains for 30 epochs on one GPU (about 3 h in total), and downloads `results.zip` and `demo_bundle.zip` to your computer at the end. Keep the tab open while it runs.
+
 **Time** on 2 x T4: pilot about 20-30 min; four students at 60 epochs about 2 h (two at a time); benchmark and export about 15 min. Use *Save Version > Save & Run All* to run it in the background."""),
     code("""import os, sys, glob, json, time, subprocess
 
@@ -34,19 +36,26 @@ RUN_TRAINING = True
 RUN_DEMO_IN_NOTEBOOK = False   # True to launch the web demo here with a public link (blocks the cell)
 TEACHER_DRIVE_ID = "1GnyAVeNOg3Yug1KBBWMKKbT2x43O5Ch7"   # ViT-CLIP-ReID trained on Market-1501 (CLIP-ReID README)
 
+EPOCHS_COLAB = 30      # free Colab has one T4 and limited session time, so its default run is shorter
+
 ON_KAGGLE = os.path.exists("/kaggle/working")
-WORK = "/kaggle/working" if ON_KAGGLE else os.path.abspath("work")
-INPUT = "/kaggle/input" if ON_KAGGLE else os.path.abspath("input")
+ON_COLAB = "google.colab" in sys.modules
+WORK = "/kaggle/working" if ON_KAGGLE else ("/content/work" if ON_COLAB else os.path.abspath("work"))
+INPUT = "/kaggle/input" if ON_KAGGLE else ("/content/input" if ON_COLAB else os.path.abspath("input"))
+PLATFORM = "Kaggle" if ON_KAGGLE else ("Colab" if ON_COLAB else "Local")
 CODE = os.path.join(WORK, "reid-pilot")
 RESULTS = os.path.join(WORK, "results")
 CACHE = "/tmp/reid_cache"            # decoded image caches (kept out of the 20 GB output folder)
 CKPT_DIR = "/tmp/reid_ckpt"
 for d in (CODE, RESULTS, CACHE, CKPT_DIR):
     os.makedirs(d, exist_ok=True)
+os.makedirs(INPUT, exist_ok=True)
+if ON_COLAB and not SMOKE:
+    EPOCHS = min(EPOCHS, EPOCHS_COLAB)
 if SMOKE:
     EPOCHS, ARCH = 2, "vit_tiny"
 os.chdir(CODE)
-print("work dir:", CODE, "| smoke test:", SMOKE)"""),
+print("platform:", PLATFORM, "| work dir:", CODE, "| epochs:", EPOCHS, "| arch:", ARCH, "| smoke test:", SMOKE)"""),
     md("## 1. Code\nThe cells below write the project's source files. They are the same files as in the downloadable zip.")]
 
 made = set()
@@ -75,12 +84,16 @@ cells += [
     if p.returncode != 0:
         raise RuntimeError(f"command failed ({p.returncode}): {cmd}")
 
-try:
-    import gdown  # noqa
-except ImportError:
-    sh("pip install -q gdown")
+for mod, pkg in [("gdown", "gdown"), ("timm", "timm"), ("kagglehub", "kagglehub"), ("onnx", "onnx"), ("onnxruntime", "onnxruntime")]:
+    try:
+        __import__(mod)
+    except ImportError:
+        sh(f"pip install -q {pkg}")
 import torch, timm
 print("torch", torch.__version__, "| timm", timm.__version__, "| GPUs:", torch.cuda.device_count())
+if not SMOKE and not torch.cuda.is_available():
+    raise RuntimeError("No GPU. Kaggle: Session options > Accelerator > GPU T4 x2. "
+                       "Colab: Runtime > Change runtime type > T4 GPU. Then run all cells again.")
 SMOKE_FLAG = " --smoke" if SMOKE else \"\""""),
     code("""def find_market(base, exclude=()):
     for root, dirs, _ in os.walk(base):
@@ -88,11 +101,30 @@ SMOKE_FLAG = " --smoke" if SMOKE else \"\""""),
             return root
     return None
 
+def download_market():
+    # outside Kaggle: fetch the public Market-1501 copy from Kaggle (no account needed), else the authors' Drive link
+    dst = os.path.join(INPUT, "market-1501")
+    try:
+        import kagglehub
+        src = kagglehub.dataset_download("pengcw1/market-1501")
+        if not os.path.exists(dst):
+            os.symlink(src, dst)
+        return
+    except Exception as e:
+        print("kagglehub download failed:", type(e).__name__, str(e)[:200], "| trying the authors' Google Drive link")
+    import gdown, zipfile
+    z = os.path.join(INPUT, "Market-1501-v15.09.15.zip")
+    gdown.download("https://drive.google.com/file/d/0B8-rUzbwVRk0c054eEozWG9COHM/view?usp=sharing"
+                   "&resourcekey=0-8nyl7K9_x37HlQm34MmrYQ", z, quiet=False, fuzzy=True)
+    zipfile.ZipFile(z).extractall(dst)
+
 if SMOKE:
     sys.path.insert(0, CODE)
     from reid_pilot.data import make_synthetic_market
     MARKET = make_synthetic_market(os.path.join(INPUT, "synthetic"))
 else:
+    if not find_market(INPUT) and not ON_KAGGLE:
+        download_market()
     MARKET = next((r for r in [find_market(os.path.join(INPUT, d)) for d in sorted(os.listdir(INPUT))]
                    if r and "market" in r.lower()), None) or find_market(INPUT)
 assert MARKET, "Add a Market-1501 dataset as input (folders bounding_box_train, bounding_box_test, query)"
@@ -183,7 +215,7 @@ if RUN_TRAINING:
     prepare_dataset(MARKET, CACHE, "market")
     run_parallel(["kdprune", "kd", "base", "randprune"])"""),
     md("## 5. Benchmark: CPU latency (batch 1) and ONNX export"),
-    code("""sh(f"python -m reid_pilot.bench --results '{RESULTS}' --ckpt '{CKPT}' --threads 4 --onnx --device_name 'Kaggle CPU'"
+    code("""sh(f"python -m reid_pilot.bench --results '{RESULTS}' --ckpt '{CKPT}' --threads 4 --onnx --device_name '{PLATFORM} CPU'"
    + (" --runs 5" if SMOKE else ""), log=os.path.join(RESULTS, "bench.log"))"""),
     md("## 6. Results: comparison with published state of the art"),
     code("""sh(f"python -m reid_pilot.report --results '{RESULTS}' > /dev/null")
@@ -207,7 +239,12 @@ python demo/cli.py --bundle demo_bundle --sweep  # terminal demo
    f"--out '{WORK}/demo_bundle' --zip" + SMOKE_FLAG)
 import shutil
 shutil.make_archive(os.path.join(WORK, "reid-pilot-code"), "zip", CODE, ".")
-print(sorted(os.listdir(WORK)))"""),
+shutil.make_archive(os.path.join(WORK, "results"), "zip", RESULTS, ".")
+print(sorted(os.listdir(WORK)))
+if ON_COLAB and not SMOKE:   # Colab files vanish when the session ends: download them now
+    from google.colab import files
+    for f in ("results.zip", "demo_bundle.zip"):
+        files.download(os.path.join(WORK, f))"""),
     code("""# Optional: run the web demo inside the notebook with a public link (stop the cell to end it).
 if RUN_DEMO_IN_NOTEBOOK:
     sh("pip install -q gradio")

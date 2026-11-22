@@ -217,7 +217,11 @@ def encode_phrases(phrases, device="cpu", cache_path=None, model_name="openai/cl
     model = CLIPModel.from_pretrained(model_name).to(device).eval()
     with torch.no_grad():
         inp = tok([TEMPLATE.format(p) for p in phrases], padding=True, return_tensors="pt").to(device)
-        emb = model.get_text_features(**inp).float().cpu()
+        # text_model + text_projection is what get_text_features computes; calling them directly works on
+        # transformers 4.x and 5.x (5.x returns an output object from get_text_features instead of a tensor)
+        out = model.text_model(input_ids=inp["input_ids"], attention_mask=inp["attention_mask"])
+        pooled = out.pooler_output if hasattr(out, "pooler_output") else out[1]
+        emb = model.text_projection(pooled).float().cpu()
     if cache_path:
         torch.save({"phrases": list(phrases), "emb": emb}, cache_path)
     return emb

@@ -65,6 +65,8 @@ def export_onnx(module, path, opset=17):
     module = module.eval().cpu()
     x = torch.rand(1, 3, 256, 128)
     kw = dict(input_names=["image"], output_names=["feature", "scores"], opset_version=opset)
+    import warnings
+    warnings.filterwarnings("ignore", category=torch.jit.TracerWarning)  # keep ratio is fixed per exported graph
     try:
         torch.onnx.export(module, x, path, dynamo=False, **kw)
     except TypeError as e:  # older PyTorch has no `dynamo` argument
