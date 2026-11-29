@@ -86,6 +86,58 @@ class StudentReID(nn.Module):
         return F.normalize(f.float(), dim=1)
 
 
+class InheritedStudent(nn.Module):
+    """Student that inherits the teacher's own weights instead of imitating them from a different start:
+    the first `depth` blocks of the CLIP-ReID ViT-B/16 with its final norm and projection, plus a token scorer.
+    Its feature already lives in the teacher's 1280-d space."""
+
+    def __init__(self, depth=8, num_classes=751, prune_layer=4, scorer=True, init_ckpt=None):
+        super().__init__()
+        from .teacher import ClipReIDTeacher
+        t = ClipReIDTeacher.from_checkpoint(init_ckpt) if init_ckpt else ClipReIDTeacher()
+        t.transformer.resblocks = nn.ModuleList(list(t.transformer.resblocks)[:depth])
+        t.depth = depth
+        self.vit = t
+        self.dim = 1280
+        self.prune_layer = prune_layer
+        self.scorer = TokenScorer(768) if scorer else None
+        self.bnneck = nn.BatchNorm1d(1280)
+        self.bnneck.bias.requires_grad_(False)
+        self.classifier = nn.Linear(1280, num_classes, bias=False)
+        nn.init.normal_(self.classifier.weight, std=0.001)
+        self.kd_proj = nn.Identity()
+
+    def forward(self, x, keep_ratio=1.0, criterion="scorer"):
+        v = self.vit
+        t = v.embed(x)
+        scores, keep_idx = None, None
+        for i, blk in enumerate(v.transformer.resblocks):
+            if i == self.prune_layer:
+                if self.scorer is not None:
+                    scores = self.scorer(t[:, 1:].float())
+                if keep_ratio < 1.0 and criterion != "none":
+                    s = scores if (criterion == "scorer" and scores is not None) else random_scores(t.shape[0], t.device)
+                    t, keep_idx = select_tokens(t, s.detach(), keep_ratio)
+            t, _ = blk(t, need_cls_attn=False)
+        feat = v.head(t)["feat"]
+        bn = self.bnneck(feat.float())
+        out = {"feat": feat, "bn_feat": bn, "scores": scores, "keep_idx": keep_idx, "proj": feat}
+        if self.training:
+            out["logits"] = self.classifier(bn)
+        return out
+
+    def embed(self, x, keep_ratio=1.0, criterion="scorer", space="self"):
+        o = self.forward(x, keep_ratio, criterion)
+        return F.normalize(o["feat"].float(), dim=1)
+
+
+def build_student(arch, num_classes, prune_layer, teacher_dim=1280, pretrained=True, scorer=True, init_ckpt=None):
+    """arch 'inheritN' = first N blocks of the teacher itself; anything else = a timm ViT trained by imitation."""
+    if arch.startswith("inherit"):
+        return InheritedStudent(int(arch[7:]), num_classes, prune_layer, scorer, init_ckpt if pretrained else None)
+    return StudentReID(arch, num_classes, prune_layer, teacher_dim=teacher_dim, pretrained=pretrained, scorer=scorer)
+
+
 class ExportWrapper(nn.Module):
     """Fixed keep ratio, returns (feature, scores) - used for ONNX export and the demo."""
 

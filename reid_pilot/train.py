@@ -24,7 +24,7 @@ from .data import CachedSplit, PKSampler, gpu_augment, make_synthetic_market, pr
 from .evaluate import evaluate, extract
 from .latency import count_params, gflops
 from .losses import CrossEntropyLabelSmooth, kd_embed, kd_relation, kd_relevance, triplet_hard
-from .student import StudentReID
+from .student import StudentReID, build_student
 from .teacher import build_teacher
 
 VARIANTS = ("base", "kd", "kdprune", "randprune")
@@ -88,6 +88,16 @@ def main(argv=None):
     ap.add_argument("--cache", default="cache")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--no_pretrained", action="store_true")
+    ap.add_argument("--kd_only", action="store_true", help="no identity labels: distillation losses only")
+    ap.add_argument("--student_aug", choices=("std", "vcam"), default="std", help="vcam: student sees a simulated camera change, teacher the clean image")
+    ap.add_argument("--extra", default=None, help="second dataset root; its TRAIN images are used WITHOUT labels (distillation only)")
+    ap.add_argument("--extra_name", default="extra")
+    ap.add_argument("--extra_only", action="store_true", help="train on the unlabelled extra images only (source-free)")
+    ap.add_argument("--init", default=None, help="student checkpoint to start from")
+    ap.add_argument("--tag_suffix", default="")
+    ap.add_argument("--backbone_lr_mult", type=float, default=0.02, help="inheritN students: lr of inherited weights = lr x this")
+    ap.add_argument("--extra_n", type=int, default=0, help="use only this many of the unlabelled extra images")
+    ap.add_argument("--min_steps", type=int, default=0, help="extra_only: at least this many steps per epoch")
     ap.add_argument("--smoke", action="store_true")
     args = ap.parse_args(argv)
 
@@ -95,7 +105,8 @@ def main(argv=None):
     np.random.seed(args.seed)
     device = torch.device(f"cuda:{args.gpu}" if torch.cuda.is_available() else "cpu")
     os.makedirs(args.out, exist_ok=True)
-    tag = f"{args.variant}{'-attn' if args.relev == 'attn' and args.variant == 'kdprune' else ''}_{args.arch}_s{args.seed}"
+    tag = f"{args.variant}{'-attn' if args.relev == 'attn' and args.variant == 'kdprune' else ''}_{args.arch}_s{args.seed}{args.tag_suffix}"
+    args.kd_only = args.kd_only or args.extra_only
     if args.smoke:
         args.data = args.data or make_synthetic_market(os.path.join(args.cache, "synthetic"))
         args.epochs, args.p, args.no_pretrained = min(args.epochs, 2), 4, True
@@ -106,15 +117,38 @@ def main(argv=None):
     use_teacher = args.variant != "base"
     teacher = build_teacher(args.ckpt, device, os.path.join(args.cache, "text"), allow_random=args.smoke) if use_teacher else None
     prune = args.variant in ("kdprune", "randprune")
-    model = StudentReID(args.arch, n_cls, args.layer, teacher_dim=1280 if use_teacher else 0,
-                        pretrained=not args.no_pretrained, scorer=(args.variant == "kdprune")).to(device)
+    model = build_student(args.arch, n_cls, args.layer, teacher_dim=1280 if use_teacher else 0,
+                          pretrained=not args.no_pretrained, scorer=(args.variant == "kdprune"), init_ckpt=args.ckpt).to(device)
 
+    if args.init:
+        model.load_state_dict(torch.load(args.init, map_location="cpu")["model"])
+        print(f"[train:{tag}] student initialised from {args.init}")
+    extra = CachedSplit(prepare_dataset(args.extra, args.cache, args.extra_name, splits=("train",))["train"]) if args.extra else None
+    if extra is not None and args.extra_n:
+        sel = np.sort(np.random.default_rng(args.seed).choice(len(extra), min(args.extra_n, len(extra)), replace=False))
+        extra.images, extra.pids, extra.camids = extra.images[sel], extra.pids[sel], extra.camids[sel]
+        print(f"[train:{tag}] using {len(extra)} unlabelled extra images")
     params = [p for p in model.parameters() if p.requires_grad]
-    opt = torch.optim.SGD(params, lr=args.lr, momentum=0.9, weight_decay=args.wd)
+    if args.arch.startswith("inherit"):  # inherited CLIP weights move slowly, new parts (scorer, neck) at the full rate
+        old = [p for n, p in model.named_parameters() if p.requires_grad and n.startswith("vit.")]
+        new = [p for n, p in model.named_parameters() if p.requires_grad and not n.startswith("vit.")]
+        opt = torch.optim.AdamW([{"params": old, "mult": args.backbone_lr_mult}, {"params": new, "mult": 1.0}], lr=args.lr, weight_decay=args.wd)
+    else:
+        opt = torch.optim.SGD(params, lr=args.lr, momentum=0.9, weight_decay=args.wd)
     scaler = torch.amp.GradScaler("cuda", enabled=device.type == "cuda")
     ce = CrossEntropyLabelSmooth()
     sampler = PKSampler(train.pids, args.p, args.k, seed=args.seed)
-    steps_per_epoch = len(sampler.epoch())
+    urng = np.random.default_rng(args.seed + 1)
+    bs = args.p * args.k
+
+    def batches():
+        if not args.extra_only:
+            return sampler.epoch()
+        n_need = max(len(extra) // bs, args.min_steps, 1) * bs
+        perm = np.concatenate([urng.permutation(len(extra)) for _ in range(-(-n_need // len(extra)))])[:n_need]
+        return [np.sort(perm[i:i + bs]) for i in range(0, len(perm) - bs + 1, bs)]
+
+    steps_per_epoch = len(batches())
     total, warm = args.epochs * steps_per_epoch, args.warmup_epochs * steps_per_epoch
     ckpt_path = os.path.join(args.out, f"student_{tag}.pt")
     log_path = os.path.join(args.out, f"train_{tag}.log.jsonl")
@@ -130,21 +164,28 @@ def main(argv=None):
     for epoch in range(start_epoch, args.epochs):
         model.train()
         t0, sums, n = time.time(), {}, 0
-        for idx in sampler.epoch():
+        for idx in batches():
             lr = cosine_lr(step, total, warm, args.lr)
             for g in opt.param_groups:
-                g["lr"] = lr
-            x = gpu_augment(train.batch(idx, device))
-            y = torch.as_tensor(train.pids[idx], device=device)
+                g["lr"] = lr * g.get("mult", 1.0)
+            x = gpu_augment((extra if args.extra_only else train).batch(idx, device))
+            y = None if args.kd_only else torch.as_tensor(train.pids[idx], device=device)
+            n_l = x.shape[0]
+            if extra is not None and not args.extra_only:  # unlabelled images of the second site join the distillation terms
+                x = torch.cat([x, gpu_augment(extra.batch(np.sort(urng.choice(len(extra), n_l, replace=False)), device))])
+            xs = x
+            if args.student_aug == "vcam":
+                from .v2 import virtual_camera
+                xs = virtual_camera(x)
             keep = float(rng.choice(args.keeps)) if prune else 1.0
             with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=device.type == "cuda"):
                 if teacher is not None:
                     t_feat, t_lang = teacher.kd_targets(x, args.relev if args.variant == "kdprune" else "lang")
-                o = model(x, keep, "scorer" if args.variant == "kdprune" else "random")
-                losses = {"id": args.w_id * ce(o["logits"], y), "tri": args.w_tri * triplet_hard(o["feat"], y)}
+                o = model(xs, keep, "scorer" if args.variant == "kdprune" else "random")
+                losses = {} if args.kd_only else {"id": args.w_id * ce(o["logits"][:n_l], y), "tri": args.w_tri * triplet_hard(o["feat"][:n_l], y)}
                 if teacher is not None:
                     losses["kd"] = args.w_kd * kd_embed(o["proj"], t_feat)
-                    losses["rel"] = args.w_rel * kd_relation(o["feat"], t_feat)
+                    losses["rel"] = args.w_rel * kd_relation(o["proj"] if args.kd_only else o["feat"], t_feat)
                 if args.variant == "kdprune":
                     losses["relev"] = args.w_relev * kd_relevance(o["scores"], t_lang, tau_t=1.0 if args.relev == "attn" else 0.05)
                 loss = sum(losses.values())
@@ -175,8 +216,8 @@ def main(argv=None):
     res = {"tag": tag, "variant": args.variant, "arch": args.arch, "epochs": args.epochs,
            "params_M": count_params(model.vit) + (count_params(model.scorer) if model.scorer is not None else 0)}
     x1 = torch.rand(1, 3, 256, 128, device="cpu")
-    cpu_model = StudentReID(args.arch, n_cls, args.layer, teacher_dim=1280 if use_teacher else 0, pretrained=False,
-                            scorer=(args.variant == "kdprune"))
+    cpu_model = build_student(args.arch, n_cls, args.layer, teacher_dim=1280 if use_teacher else 0, pretrained=False,
+                              scorer=(args.variant == "kdprune"))
     cpu_model.load_state_dict(model.state_dict())
     cpu_model.eval()
     crit = "scorer" if args.variant == "kdprune" else "random"

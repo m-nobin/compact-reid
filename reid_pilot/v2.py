@@ -383,6 +383,329 @@ def stage_e5(ctx, res):
     stage_e2(ctx, res, "compose", tag="compose_msmt17")
 
 
+def merge_models(models, theta0, how, lam=1.0, density=0.2):
+    """Merge fine-tuned models that share the starting point theta0.
+    how='arith': theta0 + lam * sum of task vectors.  how='ties': trim, elect sign, disjoint mean (TIES)."""
+    sd0, sds, out = theta0.state_dict(), [m.state_dict() for m in models], {}
+    for k, t0 in sd0.items():
+        if k in ("mean", "std"):
+            out[k] = sds[0][k].clone()
+            continue
+        taus = [sd[k].float() - t0.float() for sd in sds]
+        if how == "arith":
+            d = lam * sum(taus)
+        else:
+            trimmed = []
+            for tau in taus:
+                flat = tau.abs().flatten()
+                thr = flat.kthvalue(max(1, int(flat.numel() * (1 - density)))).values
+                trimmed.append(torch.where(tau.abs() >= thr, tau, torch.zeros_like(tau)))
+            stack = torch.stack(trimmed)
+            agree = (torch.sign(stack) == torch.sign(stack.sum(0))) & (stack != 0)
+            d = lam * (stack * agree).sum(0) / agree.sum(0).clamp(min=1)
+        out[k] = t0.float() + d
+    m = ClipReIDTeacher()
+    m.load_state_dict(out)
+    return m.to(next(theta0.parameters()).device).eval()
+
+
+def stage_e6(ctx, res):
+    """Which way of merging two site specialists is best on an unseen site, and does the label-free
+    camera-bias score pick it? Also saves the 50:50 average as a teacher checkpoint for the student."""
+    dev, out = ctx["device"], res.setdefault("e6", {})
+    a, b, g0 = ctx["S_ma"](), ctx["S_ms"](), ctx["G"]()
+    cands = {f"average {w}": (lambda w=w: wise_ft(a, b, w)) for w in (0.3, 0.4, 0.5, 0.6)}
+    cands.update({f"task arithmetic {l}": (lambda l=l: merge_models([a, b], g0, "arith", l)) for l in (0.6, 0.8, 1.0)})
+    cands.update({f"TIES {l}": (lambda l=l: merge_models([a, b], g0, "ties", l)) for l in (0.7, 1.0)})
+    for name, make in cands.items():
+        m = make()
+        print(f"[e6] {name}", flush=True)
+        for tgt, (q, g) in ctx["sets"].items():
+            f = [extract(lambda x: m(x)["feat"], sp, dev) for sp in (q, g)]
+            report(f"{name} ->{tgt}", f[0], f[1], q, g, dev, out.setdefault(f"market+msmt17->{tgt}", {}))
+        del m
+    m = wise_ft(a, b, 0.5)
+    torch.save({"image_encoder." + k: v.cpu() for k, v in m.state_dict().items() if k not in ("mean", "std")},
+               os.path.join(ctx["args"].out, "merged_market_msmt17.pth"))
+
+
+def consensus_merge(a, b, theta0, ca=1.0, cb=1.0, stats=None):
+    """theta0 + ca * (part of the mean update where both sites move a weight the same way)
+              + cb * (part where they move it in opposite ways). ca = cb = 1 is the plain average."""
+    sd0, sda, sdb, out = theta0.state_dict(), a.state_dict(), b.state_dict(), {}
+    for k, t0 in sd0.items():
+        if k in ("mean", "std"):
+            out[k] = sda[k].clone()
+            continue
+        ta, tb = sda[k].float() - t0.float(), sdb[k].float() - t0.float()
+        agree = (torch.sign(ta) == torch.sign(tb)).float()
+        mean = (ta + tb) / 2
+        out[k] = t0.float() + ca * agree * mean + cb * (1 - agree) * mean
+        if stats is not None and ta.numel() > 1:
+            stats[k] = {"n": ta.numel(), "agree": round(agree.mean().item(), 4),
+                        "cos": round(torch.nn.functional.cosine_similarity(ta.flatten(), tb.flatten(), dim=0).item(), 4),
+                        "norm_a": round(ta.norm().item(), 4), "norm_b": round(tb.norm().item(), 4),
+                        "cons_share": round(((agree * mean).norm() ** 2 / mean.norm().clamp(min=1e-12) ** 2).item(), 4)}
+    m = ClipReIDTeacher()
+    m.load_state_dict(out)
+    return m.to(next(theta0.parameters()).device).eval()
+
+
+def stage_e7(ctx, res):
+    """Where does identity live in the two specialists' updates: in the part they agree on, or the part they
+    disagree on? Splits the average update by sign agreement and tests each part alone and re-weighted."""
+    dev, out = ctx["device"], res.setdefault("e7", {})
+    a, b, g0 = ctx["S_ma"](), ctx["S_ms"](), ctx["G"]()
+    stats = {}
+    consensus_merge(a, b, g0, 1, 1, stats)
+    n = sum(v["n"] for v in stats.values())
+    out["update_geometry"] = {
+        "sign_agreement": round(sum(v["agree"] * v["n"] for v in stats.values()) / n, 4),
+        "cosine_all": round(sum(v["cos"] * v["norm_a"] * v["norm_b"] for v in stats.values())
+                            / (sum(v["norm_a"] ** 2 for v in stats.values()) ** 0.5 * sum(v["norm_b"] ** 2 for v in stats.values()) ** 0.5), 4),
+        "per_block_cos": {f"block{i}": round(sum(v["cos"] * v["n"] for k, v in stats.items() if f"resblocks.{i}." in k)
+                                             / max(1, sum(v["n"] for k, v in stats.items() if f"resblocks.{i}." in k)), 4) for i in range(12)}}
+    print("[e7] geometry", json.dumps(out["update_geometry"]), flush=True)
+    grid = [(1, 0), (0, 1), (2, 0), (2, 1), (1.5, 1), (1.5, 0.5), (1, 0.5)]
+    for ca, cb in grid:
+        m = consensus_merge(a, b, g0, ca, cb)
+        name = f"agree x{ca} + conflict x{cb}"
+        print(f"[e7] {name}", flush=True)
+        for tgt, (q, g) in ctx["sets"].items():
+            f = [extract(lambda x: m(x)["feat"], sp, dev) for sp in (q, g)]
+            report(f"{name} ->{tgt}", f[0], f[1], q, g, dev, out.setdefault(f"market+msmt17->{tgt}", {}))
+        del m
+
+
+def stage_e8(ctx, res):
+    """Every student checkpoint in --out on every test set, in three feature spaces:
+    bn = after the BN neck (shaped by the identity loss), feat = backbone CLS, proj = projected into the teacher's space."""
+    import glob
+    from .student import build_student
+    dev, out = ctx["device"], res.setdefault("e8", {})
+    for ck in sorted(glob.glob(os.path.join(ctx["args"].out, "student_*.pt"))):
+        st = torch.load(ck, map_location="cpu")
+        model = build_student(st["args"]["arch"], st["num_classes"], st["args"]["layer"], teacher_dim=1280, pretrained=False,
+                              scorer=st["args"]["variant"] == "kdprune")
+        model.load_state_dict(st["model"])
+        model = model.to(dev).eval()
+        name = os.path.basename(ck)[8:-3]
+
+        def feats(split, keep):
+            o3 = {"bn": [], "feat": [], "proj": []}
+            with torch.no_grad():
+                for i in range(0, len(split), 256):
+                    x = split.batch(slice(i, i + 256), dev)
+                    with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+                        o = model(x, keep, "scorer" if keep < 1 else "none")
+                    for a, b in (("bn", "bn_feat"), ("feat", "feat"), ("proj", "proj")):
+                        o3[a].append(F.normalize(o[b].float(), dim=1).cpu())
+            return {a: torch.cat(v).numpy() for a, v in o3.items()}
+
+        for tgt, (q, g) in ctx["sets"].items():
+            print(f"[e8] {name} ->{tgt}", flush=True)
+            store = out.setdefault(name, {}).setdefault(tgt, {})
+            gf = feats(g, 1.0)
+            for keep in (1.0, 0.5, 0.35):
+                qf = feats(q, keep)
+                for sp in ("bn", "feat", "proj"):
+                    report(f"{sp} keep {int(keep * 100)}%", qf[sp], gf[sp], q, g, dev, store, with_ccn=(keep == 1.0))
+        del model
+
+
+def load_any(path, device):
+    """A specialist in either format: a CLIP-ReID checkpoint, or a 12-block model saved by reid_pilot.train."""
+    sd = torch.load(path, map_location="cpu")
+    if isinstance(sd, dict) and "model" in sd and any(k.startswith("vit.") for k in sd["model"]):
+        m = ClipReIDTeacher()
+        m.load_state_dict({k[4:]: v.float() for k, v in sd["model"].items() if k.startswith("vit.")})
+        for q in m.parameters():
+            q.requires_grad_(False)
+        return m.to(device).eval()
+    return load_specialist(path, device)
+
+
+def merge_consensus(models, theta0, beta=1.0):
+    """K specialists: theta0 + (part of the mean update where all agree in sign) + beta * (the rest)."""
+    sd0, sds, out = theta0.state_dict(), [m.state_dict() for m in models], {}
+    for k, t0 in sd0.items():
+        if k in ("mean", "std"):
+            out[k] = sds[0][k].clone()
+            continue
+        taus = torch.stack([sd[k].float() - t0.float() for sd in sds])
+        sg = torch.sign(taus)
+        agree = (sg == sg[0]).all(0).float()
+        mean = taus.mean(0)
+        out[k] = t0.float() + agree * mean + beta * (1 - agree) * mean
+    m = ClipReIDTeacher()
+    m.load_state_dict(out)
+    return m.to(next(theta0.parameters()).device).eval()
+
+
+def stage_e10(ctx, res):
+    """A specialist we trained ourselves (--ckpt_extra, named --extra_site) merged with the public ones."""
+    dev, args = ctx["device"], ctx["args"]
+    out = res.setdefault("e10", {})
+    a, b, g0 = ctx["S_ma"](), ctx["S_ms"](), ctx["G"]()
+    c = load_any(args.ckpt_extra, dev)
+    x = args.extra_site
+    cands = {f"{x} specialist alone": lambda: c,
+             f"msmt17+{x} average": lambda: merge_consensus([b, c], g0, 1.0),
+             f"msmt17+{x} agree + 0.5 conflict": lambda: merge_consensus([b, c], g0, 0.5),
+             f"msmt17+{x} agree only": lambda: merge_consensus([b, c], g0, 0.0),
+             f"market+{x} average": lambda: merge_consensus([a, c], g0, 1.0),
+             f"market+msmt17+{x} average": lambda: merge_consensus([a, b, c], g0, 1.0),
+             f"market+msmt17+{x} agree + 0.5 conflict": lambda: merge_consensus([a, b, c], g0, 0.5)}
+    for name, make in cands.items():
+        m = make()
+        print(f"[e10] {name}", flush=True)
+        for tgt, (q, g) in ctx["sets"].items():
+            f = [extract(lambda z: m(z)["feat"], sp, dev) for sp in (q, g)]
+            report(name, f[0], f[1], q, g, dev, out.setdefault(tgt, {}))
+        if m is not c:
+            del m
+
+
+def merge_scaled(models, theta0, lam):
+    """theta0 + lam * (mean update of the specialists). lam = 1 is the plain average."""
+    sd0, sds, out = theta0.state_dict(), [m.state_dict() for m in models], {}
+    for k, t0 in sd0.items():
+        if k in ("mean", "std"):
+            out[k] = sds[0][k].clone()
+            continue
+        out[k] = t0.float() + lam * torch.stack([sd[k].float() - t0.float() for sd in sds]).mean(0)
+    m = ClipReIDTeacher()
+    m.load_state_dict(out)
+    return m.to(next(theta0.parameters()).device).eval()
+
+
+def stage_e11(ctx, res):
+    """Leave-one-site-out merging with a specialist for a further site (--ckpt_extra2, --extra2_site)."""
+    dev, args = ctx["device"], ctx["args"]
+    out = res.setdefault("e11", {})
+    a, b, g0 = ctx["S_ma"](), ctx["S_ms"](), ctx["G"]()
+    d, y = load_any(args.ckpt_extra2, dev), args.extra2_site
+    cands = {f"{y} specialist alone": lambda: d,
+             f"market+msmt17+{y} average": lambda: merge_consensus([a, b, d], g0, 1.0),
+             f"market+msmt17+{y} agree + 0.5 conflict": lambda: merge_consensus([a, b, d], g0, 0.5),
+             f"market+msmt17+{y} mean x1.25": lambda: merge_scaled([a, b, d], g0, 1.25),
+             f"market+msmt17+{y} mean x1.5": lambda: merge_scaled([a, b, d], g0, 1.5),
+             f"msmt17+{y} average": lambda: merge_consensus([b, d], g0, 1.0),
+             f"market+{y} average": lambda: merge_consensus([a, d], g0, 1.0)}
+    if args.ckpt_extra:
+        c, x = load_any(args.ckpt_extra, dev), args.extra_site
+        cands.update({f"msmt17+{y}+{x} average": lambda: merge_consensus([b, d, c], g0, 1.0),
+                      f"msmt17+{y}+{x} agree + 0.5 conflict": lambda: merge_consensus([b, d, c], g0, 0.5),
+                      f"msmt17+{y}+{x} mean x1.25": lambda: merge_scaled([b, d, c], g0, 1.25),
+                      f"{y}+{x} average": lambda: merge_consensus([d, c], g0, 1.0),
+                      f"market+msmt17+{y}+{x} average": lambda: merge_consensus([a, b, d, c], g0, 1.0)})
+    for name, make in cands.items():
+        m = make()
+        print(f"[e11] {name}", flush=True)
+        for tgt, (q, g) in ctx["sets"].items():
+            f = [extract(lambda z: m(z)["feat"], sp, dev) for sp in (q, g)]
+            report(name, f[0], f[1], q, g, dev, out.setdefault(tgt, {}))
+        if m is not d:
+            del m
+
+
+def merge_weighted(models, theta0, w):
+    """theta0 + sum_k w_k * (theta_k - theta0). With w on the simplex this is a convex mix of the specialists."""
+    sd0, sds, out = theta0.state_dict(), [m.state_dict() for m in models], {}
+    for k, t0 in sd0.items():
+        if k in ("mean", "std"):
+            out[k] = sds[0][k].clone()
+            continue
+        out[k] = t0.float() + sum(wi * (sd[k].float() - t0.float()) for wi, sd in zip(w, sds))
+    m = ClipReIDTeacher()
+    m.load_state_dict(out)
+    return m.to(next(theta0.parameters()).device).eval()
+
+
+def simplex_grid(k, step):
+    n = int(round(1 / step))
+
+    def rec(k, n):
+        if k == 1:
+            yield (n,)
+            return
+        for i in range(n + 1):
+            for r in rec(k - 1, n - i):
+                yield (i,) + r
+    return [tuple(i / n for i in c) for c in rec(k, n)]
+
+
+class SubSplit:
+    """A fixed subset of a cached split, with the interface extract() needs."""
+
+    def __init__(self, split, idx):
+        self.s, self.idx = split, np.sort(idx)
+        self.pids, self.camids = split.pids[self.idx], split.camids[self.idx]
+
+    def __len__(self):
+        return len(self.idx)
+
+    def batch(self, sl, device):
+        return self.s.batch(self.idx[sl], device)
+
+
+def spearman(a, b):
+    ra, rb = np.argsort(np.argsort(a)).astype(float), np.argsort(np.argsort(b)).astype(float)
+    return float(np.corrcoef(ra, rb)[0, 1])
+
+
+def stage_e12(ctx, res):
+    """Site-calibrated merge. On unlabelled TRAIN-split images of the new site (camera ids only, no identity
+    label, no test image) score every convex mix of the specialists that never saw that site by how well its
+    features predict the camera, and keep the mix that predicts it least. Test mAP is computed for every mix
+    only to report how well the label-free score tracks it."""
+    dev, args = ctx["device"], ctx["args"]
+    out = res.setdefault("e12", {})
+    g0 = ctx["G"]()
+    pool = {"market": ctx["S_ma"](), "msmt17": ctx["S_ms"]()}
+    if args.ckpt_extra:
+        pool[args.extra_site] = load_any(args.ckpt_extra, dev)
+    if args.ckpt_extra2:
+        pool[args.extra2_site] = load_any(args.ckpt_extra2, dev)
+    sites = {"cuhk03-detected": ("cuhk03", os.path.join(args.cuhk, "detected") if args.cuhk else None, "cuhk03d_site"),
+             "market": ("market", args.market, "market")}
+    for tgt, (home, root, cname) in sites.items():
+        names = [n for n in pool if not n.startswith(home)]
+        if tgt not in ctx["sets"] or len(names) < 2:
+            continue
+        train = CachedSplit(prepare_dataset(root, args.cache, cname, splits=("train",))["train"])
+        cal = SubSplit(train, np.random.default_rng(0).choice(len(train), min(args.e12_ncal, len(train)), replace=False))
+        q, g = ctx["sets"][tgt]
+        models = [pool[n] for n in names]
+        grid = simplex_grid(len(names), args.e12_step if len(names) > 2 else 0.1)
+        uni = tuple(1.0 / len(names) for _ in names)
+        if uni not in grid:
+            grid.append(uni)
+        print(f"[e12] target {tgt}: specialists {names}, {len(grid)} mixes, {len(cal)} unlabelled calibration images", flush=True)
+        rows, store = [], {}
+        for w in grid:
+            m = merge_weighted(models, g0, w)
+            cf = extract(lambda z: m(z)["feat"], cal, dev)
+            bias = camera_knn(cf, cal.camids, device=dev)[0]
+            t = torch.from_numpy(cf[:1500]).to(dev)
+            unif = float(torch.log(torch.exp(-2 * torch.cdist(t, t).pow(2)).mean()))
+            name = "+".join(f"{x:.2f}" for x in w)
+            f = [extract(lambda z: m(z)["feat"], sp, dev) for sp in (q, g)]
+            r = report(name, f[0], f[1], q, g, dev, store)
+            rows.append({"w": [round(x, 4) for x in w], "cal_cam_knn": round(bias, 2), "cal_unif": round(unif, 4), **r})
+            print(f"    calibration: cam-kNN {bias:.2f} uniformity {unif:.3f}", flush=True)
+            del m
+        pick = min(rows, key=lambda r: r["cal_cam_knn"])
+        unirow = next(r for r in rows if np.allclose(r["w"], uni, atol=1e-3))
+        best = max(rows, key=lambda r: r["mAP"])
+        rho = spearman([r["cal_cam_knn"] for r in rows], [r["mAP"] for r in rows])
+        out[tgt] = {"specialists": names, "n_cal": len(cal), "mixes": rows, "selected": pick, "uniform": unirow,
+                    "oracle_not_usable": best, "spearman_bias_vs_mAP": round(rho, 3)}
+        print(f"[e12] {tgt}: selected w={pick['w']} mAP {pick['mAP']:.1f} R1 {pick['R1']:.1f} (CCN {pick['mAP_ccn']:.1f}) | "
+              f"uniform mAP {unirow['mAP']:.1f} R1 {unirow['R1']:.1f} (CCN {unirow['mAP_ccn']:.1f}) | "
+              f"best on test (not usable) w={best['w']} mAP {best['mAP']:.1f} | Spearman(bias, mAP) {rho:.2f}", flush=True)
+
+
 def binom_cdf(k, n, p):
     """P(Bin(n, p) <= k), exact, in log space."""
     from math import lgamma, log, exp
@@ -500,6 +823,12 @@ def main(argv=None):
     ap.add_argument("--cuhk", default=None, help="CUHK03-NP root holding detected/ and labeled/")
     ap.add_argument("--ckpt_market", default=None)
     ap.add_argument("--ckpt_msmt", default=None)
+    ap.add_argument("--ckpt_extra", default=None, help="a third specialist, for stage e10")
+    ap.add_argument("--extra_site", default="cuhk03")
+    ap.add_argument("--ckpt_extra2", default=None, help="a specialist for a further site, for stage e11")
+    ap.add_argument("--extra2_site", default="cuhksysu")
+    ap.add_argument("--e12_step", type=float, default=0.25, help="grid step on the simplex for three or more specialists")
+    ap.add_argument("--e12_ncal", type=int, default=3000, help="unlabelled calibration images of the new site")
     ap.add_argument("--out", default="results_v2")
     ap.add_argument("--cache", default="cache")
     ap.add_argument("--stages", nargs="+", default=["e1", "e2", "e3", "e4"])
@@ -547,14 +876,14 @@ def main(argv=None):
            "train": lazy("train", lambda: CachedSplit(caches["market"]["train"])),
            "G": lazy("G", lambda: load_generalist(device, allow_random=args.smoke)),
            "S_ma": lazy("S_ma", lambda: load_specialist(args.ckpt_market, device, allow_random=args.smoke)),
-           "S_ms": lazy("S_ms", lambda: load_specialist(args.ckpt_msmt, device)) if args.ckpt_msmt else None}
+           "S_ms": lazy("S_ms", lambda: load_specialist(args.ckpt_msmt, device, allow_random=args.smoke)) if (args.ckpt_msmt or args.smoke) else None}
 
     path = os.path.join(args.out, "v2_results.json")
     res = json.load(open(path)) if os.path.exists(path) else {}
     for st in args.stages:
         t0 = time.time()
         {"e1": stage_e1, "e2": lambda c, r: stage_e2(c, r, "compose"), "e2self": lambda c, r: stage_e2(c, r, "self"),
-         "e3": stage_e3, "e4": stage_e4, "e5": stage_e5}[st](ctx, res)
+         "e3": stage_e3, "e4": stage_e4, "e5": stage_e5, "e6": stage_e6, "e7": stage_e7, "e8": stage_e8, "e10": stage_e10, "e11": stage_e11, "e12": stage_e12}[st](ctx, res)
         res.setdefault("minutes", {})[st] = round((time.time() - t0) / 60, 1)
         with open(path, "w") as fh:
             json.dump(res, fh, indent=1)
