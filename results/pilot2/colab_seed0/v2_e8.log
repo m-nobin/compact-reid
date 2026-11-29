@@ -1,0 +1,38 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+[e8] kdprune-attn_vit_small_s0 ->market
+  bn keep 100%                       mAP  83.6 R1  93.0 | cam-kNN  42.3 (chance 23) | +CCN mAP  83.8 R1  93.1 cam-kNN  40.5
+  feat keep 100%                     mAP  83.8 R1  92.8 | cam-kNN  41.8 (chance 23) | +CCN mAP  83.8 R1  93.1 cam-kNN  40.7
+  proj keep 100%                     mAP  83.4 R1  92.7 | cam-kNN  41.7 (chance 23) | +CCN mAP  83.2 R1  92.6 cam-kNN  40.9
+  bn keep 50%                        mAP  82.9 R1  92.1 | cam-kNN  42.3 (chance 23)
+  feat keep 50%                      mAP  83.1 R1  92.2 | cam-kNN  41.8 (chance 23)
+  proj keep 50%                      mAP  82.7 R1  92.1 | cam-kNN  41.7 (chance 23)
+  bn keep 35%                        mAP  81.5 R1  91.4 | cam-kNN  42.3 (chance 23)
+  feat keep 35%                      mAP  81.7 R1  91.5 | cam-kNN  41.8 (chance 23)
+  proj keep 35%                      mAP  81.2 R1  91.2 | cam-kNN  41.7 (chance 23)
+[e8] kdprune-attn_vit_small_s0 ->cuhk03-detected
+  bn keep 100%                       mAP  18.0 R1  18.0 | cam-kNN  83.8 (chance 51) | +CCN mAP  21.1 R1  21.1 cam-kNN  79.8
+  feat keep 100%                     mAP  18.1 R1  17.9 | cam-kNN  82.4 (chance 51) | +CCN mAP  21.0 R1  20.9 cam-kNN  79.8
+  proj keep 100%                     mAP  17.8 R1  17.9 | cam-kNN  82.3 (chance 51) | +CCN mAP  20.8 R1  20.5 cam-kNN  79.1
+  bn keep 50%                        mAP  17.2 R1  17.4 | cam-kNN  83.8 (chance 51)
+  feat keep 50%                      mAP  17.2 R1  17.1 | cam-kNN  82.4 (chance 51)
+  proj keep 50%                      mAP  17.0 R1  17.1 | cam-kNN  82.3 (chance 51)
+  bn keep 35%                        mAP  16.3 R1  16.1 | cam-kNN  83.8 (chance 51)
+  feat keep 35%                      mAP  16.1 R1  15.4 | cam-kNN  82.4 (chance 51)
+  proj keep 35%                      mAP  15.8 R1  15.0 | cam-kNN  82.3 (chance 51)
+[e8] kdprune-attn_vit_small_s0 ->cuhk03-labeled
+  bn keep 100%                       mAP  18.4 R1  17.9 | cam-kNN  83.8 (chance 51) | +CCN mAP  21.7 R1  21.9 cam-kNN  79.4
+  feat keep 100%                     mAP  18.5 R1  18.8 | cam-kNN  82.8 (chance 51) | +CCN mAP  21.7 R1  22.0 cam-kNN  79.0
+  proj keep 100%                     mAP  18.3 R1  18.9 | cam-kNN  81.9 (chance 51) | +CCN mAP  21.5 R1  22.3 cam-kNN  78.7
+  bn keep 50%                        mAP  17.8 R1  17.9 | cam-kNN  83.8 (chance 51)
+  feat keep 50%                      mAP  17.7 R1  17.6 | cam-kNN  82.8 (chance 51)
+  proj keep 50%                      mAP  17.5 R1  17.9 | cam-kNN  81.9 (chance 51)
+  bn keep 35%                        mAP  16.9 R1  16.2 | cam-kNN  83.8 (chance 51)
+  feat keep 35%                      mAP  16.7 R1  15.9 | cam-kNN  82.8 (chance 51)
+  proj keep 35%                      mAP  16.6 R1  16.6 | cam-kNN  81.9 (chance 51)
+[v2] stage e8 done in 4.5 min -> /content/work/stu_market/v2_results.json

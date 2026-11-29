@@ -1,0 +1,598 @@
+{
+ "e8": {
+  "kdprune-attn_vit_small_s0": {
+   "market": {
+    "bn keep 100%": {
+     "mAP": 83.2,
+     "R1": 93.05,
+     "cam_knn": 42.3,
+     "cam_chance": 22.8,
+     "mAP_ccn": 83.32,
+     "R1_ccn": 92.9,
+     "cam_knn_ccn": 41.3
+    },
+    "feat keep 100%": {
+     "mAP": 83.12,
+     "R1": 92.9,
+     "cam_knn": 41.9,
+     "cam_chance": 22.8,
+     "mAP_ccn": 83.29,
+     "R1_ccn": 92.93,
+     "cam_knn_ccn": 41.2
+    },
+    "proj keep 100%": {
+     "mAP": 82.64,
+     "R1": 92.7,
+     "cam_knn": 41.7,
+     "cam_chance": 22.8,
+     "mAP_ccn": 82.88,
+     "R1_ccn": 92.58,
+     "cam_knn_ccn": 41.0
+    },
+    "bn keep 50%": {
+     "mAP": 82.32,
+     "R1": 92.37,
+     "cam_knn": 42.3,
+     "cam_chance": 22.8
+    },
+    "feat keep 50%": {
+     "mAP": 82.25,
+     "R1": 92.49,
+     "cam_knn": 41.9,
+     "cam_chance": 22.8
+    },
+    "proj keep 50%": {
+     "mAP": 81.72,
+     "R1": 92.19,
+     "cam_knn": 41.7,
+     "cam_chance": 22.8
+    },
+    "bn keep 35%": {
+     "mAP": 80.68,
+     "R1": 91.12,
+     "cam_knn": 42.3,
+     "cam_chance": 22.8
+    },
+    "feat keep 35%": {
+     "mAP": 80.73,
+     "R1": 91.36,
+     "cam_knn": 41.9,
+     "cam_chance": 22.8
+    },
+    "proj keep 35%": {
+     "mAP": 80.19,
+     "R1": 90.97,
+     "cam_knn": 41.7,
+     "cam_chance": 22.8
+    }
+   },
+   "cuhk03-detected": {
+    "bn keep 100%": {
+     "mAP": 18.22,
+     "R1": 17.93,
+     "cam_knn": 83.0,
+     "cam_chance": 50.9,
+     "mAP_ccn": 21.24,
+     "R1_ccn": 21.43,
+     "cam_knn_ccn": 78.8
+    },
+    "feat keep 100%": {
+     "mAP": 18.46,
+     "R1": 18.43,
+     "cam_knn": 82.5,
+     "cam_chance": 50.9,
+     "mAP_ccn": 21.25,
+     "R1_ccn": 21.5,
+     "cam_knn_ccn": 78.5
+    },
+    "proj keep 100%": {
+     "mAP": 18.15,
+     "R1": 18.0,
+     "cam_knn": 82.9,
+     "cam_chance": 50.9,
+     "mAP_ccn": 20.78,
+     "R1_ccn": 20.71,
+     "cam_knn_ccn": 78.8
+    },
+    "bn keep 50%": {
+     "mAP": 17.5,
+     "R1": 16.93,
+     "cam_knn": 83.0,
+     "cam_chance": 50.9
+    },
+    "feat keep 50%": {
+     "mAP": 17.68,
+     "R1": 17.57,
+     "cam_knn": 82.5,
+     "cam_chance": 50.9
+    },
+    "proj keep 50%": {
+     "mAP": 17.23,
+     "R1": 16.43,
+     "cam_knn": 82.9,
+     "cam_chance": 50.9
+    },
+    "bn keep 35%": {
+     "mAP": 16.55,
+     "R1": 16.21,
+     "cam_knn": 83.0,
+     "cam_chance": 50.9
+    },
+    "feat keep 35%": {
+     "mAP": 16.63,
+     "R1": 15.86,
+     "cam_knn": 82.5,
+     "cam_chance": 50.9
+    },
+    "proj keep 35%": {
+     "mAP": 16.27,
+     "R1": 15.21,
+     "cam_knn": 82.9,
+     "cam_chance": 50.9
+    }
+   },
+   "cuhk03-labeled": {
+    "bn keep 100%": {
+     "mAP": 18.25,
+     "R1": 18.0,
+     "cam_knn": 83.3,
+     "cam_chance": 50.9,
+     "mAP_ccn": 21.41,
+     "R1_ccn": 20.93,
+     "cam_knn_ccn": 78.8
+    },
+    "feat keep 100%": {
+     "mAP": 18.34,
+     "R1": 18.29,
+     "cam_knn": 82.5,
+     "cam_chance": 50.9,
+     "mAP_ccn": 21.34,
+     "R1_ccn": 21.0,
+     "cam_knn_ccn": 78.8
+    },
+    "proj keep 100%": {
+     "mAP": 18.22,
+     "R1": 18.57,
+     "cam_knn": 82.6,
+     "cam_chance": 50.9,
+     "mAP_ccn": 21.08,
+     "R1_ccn": 20.36,
+     "cam_knn_ccn": 78.5
+    },
+    "bn keep 50%": {
+     "mAP": 17.53,
+     "R1": 16.43,
+     "cam_knn": 83.3,
+     "cam_chance": 50.9
+    },
+    "feat keep 50%": {
+     "mAP": 17.71,
+     "R1": 17.0,
+     "cam_knn": 82.5,
+     "cam_chance": 50.9
+    },
+    "proj keep 50%": {
+     "mAP": 17.6,
+     "R1": 16.86,
+     "cam_knn": 82.6,
+     "cam_chance": 50.9
+    },
+    "bn keep 35%": {
+     "mAP": 16.74,
+     "R1": 16.14,
+     "cam_knn": 83.3,
+     "cam_chance": 50.9
+    },
+    "feat keep 35%": {
+     "mAP": 16.98,
+     "R1": 16.64,
+     "cam_knn": 82.5,
+     "cam_chance": 50.9
+    },
+    "proj keep 35%": {
+     "mAP": 16.85,
+     "R1": 16.29,
+     "cam_knn": 82.6,
+     "cam_chance": 50.9
+    }
+   }
+  },
+  "kdprune-attn_vit_small_s0_refresh": {
+   "market": {
+    "bn keep 100%": {
+     "mAP": 80.89,
+     "R1": 91.15,
+     "cam_knn": 42.2,
+     "cam_chance": 22.8,
+     "mAP_ccn": 81.72,
+     "R1_ccn": 91.78,
+     "cam_knn_ccn": 40.9
+    },
+    "feat keep 100%": {
+     "mAP": 80.81,
+     "R1": 91.3,
+     "cam_knn": 41.7,
+     "cam_chance": 22.8,
+     "mAP_ccn": 81.71,
+     "R1_ccn": 91.78,
+     "cam_knn_ccn": 41.0
+    },
+    "proj keep 100%": {
+     "mAP": 80.18,
+     "R1": 91.24,
+     "cam_knn": 41.3,
+     "cam_chance": 22.8,
+     "mAP_ccn": 80.84,
+     "R1_ccn": 91.0,
+     "cam_knn_ccn": 41.1
+    },
+    "bn keep 50%": {
+     "mAP": 79.89,
+     "R1": 90.91,
+     "cam_knn": 42.2,
+     "cam_chance": 22.8
+    },
+    "feat keep 50%": {
+     "mAP": 79.85,
+     "R1": 91.0,
+     "cam_knn": 41.7,
+     "cam_chance": 22.8
+    },
+    "proj keep 50%": {
+     "mAP": 79.19,
+     "R1": 90.35,
+     "cam_knn": 41.3,
+     "cam_chance": 22.8
+    },
+    "bn keep 35%": {
+     "mAP": 78.16,
+     "R1": 89.7,
+     "cam_knn": 42.2,
+     "cam_chance": 22.8
+    },
+    "feat keep 35%": {
+     "mAP": 78.11,
+     "R1": 89.58,
+     "cam_knn": 41.7,
+     "cam_chance": 22.8
+    },
+    "proj keep 35%": {
+     "mAP": 77.46,
+     "R1": 89.25,
+     "cam_knn": 41.3,
+     "cam_chance": 22.8
+    }
+   },
+   "cuhk03-detected": {
+    "bn keep 100%": {
+     "mAP": 25.95,
+     "R1": 25.29,
+     "cam_knn": 78.6,
+     "cam_chance": 50.9,
+     "mAP_ccn": 28.2,
+     "R1_ccn": 28.43,
+     "cam_knn_ccn": 74.1
+    },
+    "feat keep 100%": {
+     "mAP": 25.28,
+     "R1": 24.5,
+     "cam_knn": 77.8,
+     "cam_chance": 50.9,
+     "mAP_ccn": 28.23,
+     "R1_ccn": 28.5,
+     "cam_knn_ccn": 74.2
+    },
+    "proj keep 100%": {
+     "mAP": 25.24,
+     "R1": 24.71,
+     "cam_knn": 77.4,
+     "cam_chance": 50.9,
+     "mAP_ccn": 27.51,
+     "R1_ccn": 27.0,
+     "cam_knn_ccn": 74.3
+    },
+    "bn keep 50%": {
+     "mAP": 25.46,
+     "R1": 25.14,
+     "cam_knn": 78.6,
+     "cam_chance": 50.9
+    },
+    "feat keep 50%": {
+     "mAP": 24.78,
+     "R1": 24.21,
+     "cam_knn": 77.8,
+     "cam_chance": 50.9
+    },
+    "proj keep 50%": {
+     "mAP": 24.77,
+     "R1": 24.71,
+     "cam_knn": 77.4,
+     "cam_chance": 50.9
+    },
+    "bn keep 35%": {
+     "mAP": 24.17,
+     "R1": 22.93,
+     "cam_knn": 78.6,
+     "cam_chance": 50.9
+    },
+    "feat keep 35%": {
+     "mAP": 23.57,
+     "R1": 22.86,
+     "cam_knn": 77.8,
+     "cam_chance": 50.9
+    },
+    "proj keep 35%": {
+     "mAP": 23.56,
+     "R1": 23.43,
+     "cam_knn": 77.4,
+     "cam_chance": 50.9
+    }
+   },
+   "cuhk03-labeled": {
+    "bn keep 100%": {
+     "mAP": 26.13,
+     "R1": 25.71,
+     "cam_knn": 79.5,
+     "cam_chance": 50.9,
+     "mAP_ccn": 28.32,
+     "R1_ccn": 28.64,
+     "cam_knn_ccn": 75.0
+    },
+    "feat keep 100%": {
+     "mAP": 25.66,
+     "R1": 25.14,
+     "cam_knn": 79.0,
+     "cam_chance": 50.9,
+     "mAP_ccn": 28.26,
+     "R1_ccn": 28.57,
+     "cam_knn_ccn": 74.9
+    },
+    "proj keep 100%": {
+     "mAP": 25.73,
+     "R1": 25.57,
+     "cam_knn": 78.4,
+     "cam_chance": 50.9,
+     "mAP_ccn": 27.64,
+     "R1_ccn": 27.93,
+     "cam_knn_ccn": 74.7
+    },
+    "bn keep 50%": {
+     "mAP": 25.43,
+     "R1": 24.93,
+     "cam_knn": 79.5,
+     "cam_chance": 50.9
+    },
+    "feat keep 50%": {
+     "mAP": 24.95,
+     "R1": 24.29,
+     "cam_knn": 79.0,
+     "cam_chance": 50.9
+    },
+    "proj keep 50%": {
+     "mAP": 25.05,
+     "R1": 24.57,
+     "cam_knn": 78.4,
+     "cam_chance": 50.9
+    },
+    "bn keep 35%": {
+     "mAP": 24.06,
+     "R1": 23.43,
+     "cam_knn": 79.5,
+     "cam_chance": 50.9
+    },
+    "feat keep 35%": {
+     "mAP": 23.67,
+     "R1": 22.93,
+     "cam_knn": 79.0,
+     "cam_chance": 50.9
+    },
+    "proj keep 35%": {
+     "mAP": 23.67,
+     "R1": 23.29,
+     "cam_knn": 78.4,
+     "cam_chance": 50.9
+    }
+   }
+  },
+  "kdprune-attn_vit_small_s0_siteonly": {
+   "market": {
+    "bn keep 100%": {
+     "mAP": 27.51,
+     "R1": 50.0,
+     "cam_knn": 62.3,
+     "cam_chance": 22.8,
+     "mAP_ccn": 34.43,
+     "R1_ccn": 58.28,
+     "cam_knn_ccn": 54.0
+    },
+    "feat keep 100%": {
+     "mAP": 27.29,
+     "R1": 49.85,
+     "cam_knn": 61.5,
+     "cam_chance": 22.8,
+     "mAP_ccn": 34.51,
+     "R1_ccn": 58.67,
+     "cam_knn_ccn": 53.9
+    },
+    "proj keep 100%": {
+     "mAP": 27.11,
+     "R1": 49.08,
+     "cam_knn": 61.0,
+     "cam_chance": 22.8,
+     "mAP_ccn": 35.23,
+     "R1_ccn": 59.47,
+     "cam_knn_ccn": 54.1
+    },
+    "bn keep 50%": {
+     "mAP": 27.43,
+     "R1": 49.23,
+     "cam_knn": 62.3,
+     "cam_chance": 22.8
+    },
+    "feat keep 50%": {
+     "mAP": 27.27,
+     "R1": 49.44,
+     "cam_knn": 61.5,
+     "cam_chance": 22.8
+    },
+    "proj keep 50%": {
+     "mAP": 26.97,
+     "R1": 48.75,
+     "cam_knn": 61.0,
+     "cam_chance": 22.8
+    },
+    "bn keep 35%": {
+     "mAP": 25.76,
+     "R1": 46.17,
+     "cam_knn": 62.3,
+     "cam_chance": 22.8
+    },
+    "feat keep 35%": {
+     "mAP": 25.68,
+     "R1": 46.2,
+     "cam_knn": 61.5,
+     "cam_chance": 22.8
+    },
+    "proj keep 35%": {
+     "mAP": 25.38,
+     "R1": 45.31,
+     "cam_knn": 61.0,
+     "cam_chance": 22.8
+    }
+   },
+   "cuhk03-detected": {
+    "bn keep 100%": {
+     "mAP": 16.47,
+     "R1": 13.86,
+     "cam_knn": 86.9,
+     "cam_chance": 50.9,
+     "mAP_ccn": 20.03,
+     "R1_ccn": 19.5,
+     "cam_knn_ccn": 78.3
+    },
+    "feat keep 100%": {
+     "mAP": 16.45,
+     "R1": 14.36,
+     "cam_knn": 86.0,
+     "cam_chance": 50.9,
+     "mAP_ccn": 20.08,
+     "R1_ccn": 19.71,
+     "cam_knn_ccn": 78.3
+    },
+    "proj keep 100%": {
+     "mAP": 16.7,
+     "R1": 14.29,
+     "cam_knn": 85.4,
+     "cam_chance": 50.9,
+     "mAP_ccn": 20.77,
+     "R1_ccn": 20.21,
+     "cam_knn_ccn": 78.1
+    },
+    "bn keep 50%": {
+     "mAP": 17.16,
+     "R1": 15.29,
+     "cam_knn": 86.9,
+     "cam_chance": 50.9
+    },
+    "feat keep 50%": {
+     "mAP": 17.22,
+     "R1": 15.93,
+     "cam_knn": 86.0,
+     "cam_chance": 50.9
+    },
+    "proj keep 50%": {
+     "mAP": 17.41,
+     "R1": 15.86,
+     "cam_knn": 85.4,
+     "cam_chance": 50.9
+    },
+    "bn keep 35%": {
+     "mAP": 16.52,
+     "R1": 14.43,
+     "cam_knn": 86.9,
+     "cam_chance": 50.9
+    },
+    "feat keep 35%": {
+     "mAP": 16.21,
+     "R1": 14.36,
+     "cam_knn": 86.0,
+     "cam_chance": 50.9
+    },
+    "proj keep 35%": {
+     "mAP": 16.51,
+     "R1": 14.5,
+     "cam_knn": 85.4,
+     "cam_chance": 50.9
+    }
+   },
+   "cuhk03-labeled": {
+    "bn keep 100%": {
+     "mAP": 17.26,
+     "R1": 14.64,
+     "cam_knn": 87.0,
+     "cam_chance": 50.9,
+     "mAP_ccn": 20.7,
+     "R1_ccn": 19.14,
+     "cam_knn_ccn": 78.1
+    },
+    "feat keep 100%": {
+     "mAP": 16.89,
+     "R1": 14.71,
+     "cam_knn": 85.6,
+     "cam_chance": 50.9,
+     "mAP_ccn": 20.78,
+     "R1_ccn": 19.5,
+     "cam_knn_ccn": 77.8
+    },
+    "proj keep 100%": {
+     "mAP": 17.19,
+     "R1": 15.29,
+     "cam_knn": 85.2,
+     "cam_chance": 50.9,
+     "mAP_ccn": 21.61,
+     "R1_ccn": 20.93,
+     "cam_knn_ccn": 78.4
+    },
+    "bn keep 50%": {
+     "mAP": 18.06,
+     "R1": 16.5,
+     "cam_knn": 87.0,
+     "cam_chance": 50.9
+    },
+    "feat keep 50%": {
+     "mAP": 17.88,
+     "R1": 16.79,
+     "cam_knn": 85.6,
+     "cam_chance": 50.9
+    },
+    "proj keep 50%": {
+     "mAP": 18.27,
+     "R1": 17.5,
+     "cam_knn": 85.2,
+     "cam_chance": 50.9
+    },
+    "bn keep 35%": {
+     "mAP": 17.23,
+     "R1": 15.64,
+     "cam_knn": 87.0,
+     "cam_chance": 50.9
+    },
+    "feat keep 35%": {
+     "mAP": 17.04,
+     "R1": 15.5,
+     "cam_knn": 85.6,
+     "cam_chance": 50.9
+    },
+    "proj keep 35%": {
+     "mAP": 17.17,
+     "R1": 15.0,
+     "cam_knn": 85.2,
+     "cam_chance": 50.9
+    }
+   }
+  }
+ },
+ "minutes": {
+  "e8": 4.7
+ }
+}

@@ -1,0 +1,46 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[teacher] loaded 152 tensors from merged_market_msmt17.pth
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[train:kdprune-attn_vit_small_s0_siteonly] 751 ids, 12936 images, 115 steps/epoch, device cuda:0
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 1/30 lr 0.002 sec 51.216 kd 0.639 rel 0.054 relev 1.060
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 2/30 lr 0.004 sec 184.388 kd 0.236 rel 0.027 relev 0.727
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 3/30 lr 0.005 sec 31.831 kd 0.207 rel 0.025 relev 0.553
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 4/30 lr 0.007 sec 29.758 kd 0.203 rel 0.022 relev 0.469
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 5/30 lr 0.008 sec 29.801 kd 0.196 rel 0.020 relev 0.427
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 6/30 lr 0.008 sec 30.617 kd 0.187 rel 0.019 relev 0.398
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 7/30 lr 0.008 sec 30.262 kd 0.178 rel 0.018 relev 0.381
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 8/30 lr 0.008 sec 29.965 kd 0.168 rel 0.018 relev 0.362
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 9/30 lr 0.008 sec 30.518 kd 0.160 rel 0.018 relev 0.349
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 10/30 lr 0.007 sec 30.641 kd 0.153 rel 0.017 relev 0.341
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 11/30 lr 0.007 sec 30.115 kd 0.147 rel 0.017 relev 0.331
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 12/30 lr 0.007 sec 30.346 kd 0.142 rel 0.017 relev 0.328
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 13/30 lr 0.006 sec 29.948 kd 0.138 rel 0.017 relev 0.322
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 14/30 lr 0.006 sec 30.358 kd 0.134 rel 0.016 relev 0.317
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 15/30 lr 0.005 sec 30.623 kd 0.131 rel 0.016 relev 0.312
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 16/30 lr 0.005 sec 29.751 kd 0.129 rel 0.016 relev 0.304
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 17/30 lr 0.004 sec 30.142 kd 0.126 rel 0.016 relev 0.297
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 18/30 lr 0.004 sec 30.540 kd 0.124 rel 0.016 relev 0.298
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 19/30 lr 0.003 sec 30.285 kd 0.123 rel 0.015 relev 0.292
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 20/30 lr 0.003 sec 30.233 kd 0.122 rel 0.015 relev 0.290
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 21/30 lr 0.002 sec 29.960 kd 0.121 rel 0.015 relev 0.286
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 22/30 lr 0.002 sec 30.331 kd 0.120 rel 0.015 relev 0.283
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 23/30 lr 0.002 sec 30.324 kd 0.119 rel 0.015 relev 0.280
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 24/30 lr 0.001 sec 30.616 kd 0.118 rel 0.015 relev 0.280
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 25/30 lr 0.001 sec 30.123 kd 0.118 rel 0.015 relev 0.278
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 26/30 lr 0.001 sec 30.288 kd 0.118 rel 0.015 relev 0.275
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 27/30 lr 0.000 sec 30.390 kd 0.118 rel 0.015 relev 0.280
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 28/30 lr 0.000 sec 30.209 kd 0.118 rel 0.015 relev 0.275
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 29/30 lr 0.000 sec 30.628 kd 0.117 rel 0.015 relev 0.273
+[train:kdprune-attn_vit_small_s0_siteonly] epoch 30/30 lr 0.000 sec 30.290 kd 0.117 rel 0.015 relev 0.275
+[train:kdprune-attn_vit_small_s0_siteonly] evaluating (scorer pruning)
+  keep 1.00 [none] mAP 27.5 R1 50.0
+  keep 0.70 [scorer] mAP 28.0 R1 50.6  same-budget mAP 28.1
+  keep 0.50 [scorer] mAP 27.4 R1 49.2  same-budget mAP 27.3
+  keep 0.35 [scorer] mAP 25.8 R1 46.2  same-budget mAP 24.6
+[train:kdprune-attn_vit_small_s0_siteonly] control: random token dropping at test time
+  keep 0.70 [random] mAP 25.6 R1 45.6  same-budget mAP 23.5
+  keep 0.50 [random] mAP 23.1 R1 40.8  same-budget mAP 19.0
+  keep 0.35 [random] mAP 19.4 R1 33.5  same-budget mAP 14.0
+[train:kdprune-attn_vit_small_s0_siteonly] done -> /content/work/results_v2_merged/student_kdprune-attn_vit_small_s0_siteonly.pt

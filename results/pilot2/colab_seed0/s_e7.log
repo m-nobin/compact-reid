@@ -1,0 +1,41 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+[teacher] loaded 152 tensors from ViT-B-16_market.pth
+[teacher] loaded 152 tensors from ViT-B-16_msmt17.pth
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 25602.87it/s]
+[v2] generalist: loaded 152 tensors from openai/clip-vit-base-patch16
+[e7] geometry {"sign_agreement": 0.554, "cosine_all": 0.5652, "per_block_cos": {"block0": 0.4912, "block1": 0.2758, "block2": 0.2504, "block3": 0.1739, "block4": 0.141, "block5": 0.1284, "block6": 0.1129, "block7": 0.1131, "block8": 0.1031, "block9": 0.1009, "block10": 0.1202, "block11": 0.1539}}
+[e7] agree x1 + conflict x0
+  agree x1 + conflict x0 ->market    mAP  85.8 R1  94.0 | cam-kNN  44.1 (chance 23) | +CCN mAP  86.4 R1  94.2 cam-kNN  41.8
+  agree x1 + conflict x0 ->cuhk03-detected mAP  45.5 R1  46.9 | cam-kNN  72.1 (chance 51) | +CCN mAP  48.8 R1  50.8 cam-kNN  64.9
+  agree x1 + conflict x0 ->cuhk03-labeled mAP  47.4 R1  47.4 | cam-kNN  71.9 (chance 51) | +CCN mAP  50.9 R1  51.7 cam-kNN  65.5
+[e7] agree x0 + conflict x1
+  agree x0 + conflict x1 ->market    mAP   3.4 R1  12.2 | cam-kNN  71.2 (chance 23) | +CCN mAP   5.5 R1  16.3 cam-kNN  66.6
+  agree x0 + conflict x1 ->cuhk03-detected mAP   1.1 R1   0.7 | cam-kNN  94.7 (chance 51) | +CCN mAP   2.5 R1   2.2 cam-kNN  93.3
+  agree x0 + conflict x1 ->cuhk03-labeled mAP   1.2 R1   1.1 | cam-kNN  94.9 (chance 51) | +CCN mAP   2.5 R1   1.9 cam-kNN  93.6
+[e7] agree x2 + conflict x0
+  agree x2 + conflict x0 ->market    mAP  75.2 R1  89.0 | cam-kNN  46.1 (chance 23) | +CCN mAP  76.3 R1  89.9 cam-kNN  44.6
+  agree x2 + conflict x0 ->cuhk03-detected mAP  31.5 R1  33.2 | cam-kNN  73.7 (chance 51) | +CCN mAP  33.2 R1  35.3 cam-kNN  70.9
+  agree x2 + conflict x0 ->cuhk03-labeled mAP  32.7 R1  34.6 | cam-kNN  73.6 (chance 51) | +CCN mAP  34.3 R1  35.6 cam-kNN  70.6
+[e7] agree x2 + conflict x1
+  agree x2 + conflict x1 ->market    mAP  71.1 R1  86.7 | cam-kNN  47.6 (chance 23) | +CCN mAP  72.8 R1  87.9 cam-kNN  45.5
+  agree x2 + conflict x1 ->cuhk03-detected mAP  31.2 R1  33.1 | cam-kNN  74.0 (chance 51) | +CCN mAP  32.7 R1  34.6 cam-kNN  71.7
+  agree x2 + conflict x1 ->cuhk03-labeled mAP  32.0 R1  33.4 | cam-kNN  74.2 (chance 51) | +CCN mAP  33.5 R1  35.1 cam-kNN  71.7
+[e7] agree x1.5 + conflict x1
+  agree x1.5 + conflict x1 ->market  mAP  80.8 R1  91.7 | cam-kNN  45.6 (chance 23) | +CCN mAP  81.7 R1  92.1 cam-kNN  43.3
+  agree x1.5 + conflict x1 ->cuhk03-detected mAP  42.1 R1  43.7 | cam-kNN  71.0 (chance 51) | +CCN mAP  43.7 R1  45.4 cam-kNN  66.9
+  agree x1.5 + conflict x1 ->cuhk03-labeled mAP  43.7 R1  43.7 | cam-kNN  70.0 (chance 51) | +CCN mAP  45.5 R1  46.6 cam-kNN  66.3
+[e7] agree x1.5 + conflict x0.5
+  agree x1.5 + conflict x0.5 ->market mAP  82.7 R1  92.5 | cam-kNN  44.8 (chance 23) | +CCN mAP  83.3 R1  92.9 cam-kNN  42.6
+  agree x1.5 + conflict x0.5 ->cuhk03-detected mAP  42.5 R1  44.2 | cam-kNN  70.6 (chance 51) | +CCN mAP  44.1 R1  46.0 cam-kNN  66.6
+  agree x1.5 + conflict x0.5 ->cuhk03-labeled mAP  44.1 R1  44.8 | cam-kNN  69.9 (chance 51) | +CCN mAP  45.9 R1  47.1 cam-kNN  65.7
+[e7] agree x1 + conflict x0.5
+  agree x1 + conflict x0.5 ->market  mAP  84.4 R1  93.7 | cam-kNN  44.9 (chance 23) | +CCN mAP  85.4 R1  94.1 cam-kNN  42.3
+  agree x1 + conflict x0.5 ->cuhk03-detected mAP  46.3 R1  48.3 | cam-kNN  71.2 (chance 51) | +CCN mAP  49.3 R1  51.1 cam-kNN  64.5
+  agree x1 + conflict x0.5 ->cuhk03-labeled mAP  48.1 R1  47.6 | cam-kNN  71.3 (chance 51) | +CCN mAP  51.4 R1  52.0 cam-kNN  64.2
+[v2] stage e7 done in 10.4 min -> /content/work/results_v2/v2_results.json

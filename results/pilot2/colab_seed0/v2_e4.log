@@ -1,0 +1,69 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[teacher] loaded 152 tensors from ViT-B-16_market.pth
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 18794.14it/s]
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 15781.18it/s]
+[train:kdprune-attn_vit_small_s0] 751 ids, 12936 images, 182 steps/epoch, device cuda:0
+[train:kdprune-attn_vit_small_s0] epoch 1/20 lr 0.002 sec 49.723 id 6.493 tri 0.372 kd 0.603 rel 0.041 relev 0.766
+[train:kdprune-attn_vit_small_s0] epoch 2/20 lr 0.004 sec 47.894 id 5.556 tri 0.277 kd 0.266 rel 0.029 relev 0.483
+[train:kdprune-attn_vit_small_s0] epoch 3/20 lr 0.005 sec 48.248 id 4.302 tri 0.222 kd 0.225 rel 0.020 relev 0.372
+[train:kdprune-attn_vit_small_s0] epoch 4/20 lr 0.007 sec 48.176 id 3.322 tri 0.189 kd 0.211 rel 0.015 relev 0.327
+[train:kdprune-attn_vit_small_s0] epoch 5/20 lr 0.008 sec 47.672 id 2.639 tri 0.169 kd 0.202 rel 0.013 relev 0.307
+[train:kdprune-attn_vit_small_s0] epoch 6/20 lr 0.008 sec 48.577 id 2.158 tri 0.162 kd 0.195 rel 0.012 relev 0.288
+[train:kdprune-attn_vit_small_s0] epoch 7/20 lr 0.008 sec 48.404 id 1.833 tri 0.145 kd 0.190 rel 0.011 relev 0.272
+[train:kdprune-attn_vit_small_s0] epoch 8/20 lr 0.007 sec 48.126 id 1.655 tri 0.135 kd 0.186 rel 0.011 relev 0.260
+[train:kdprune-attn_vit_small_s0] epoch 9/20 lr 0.007 sec 48.257 id 1.533 tri 0.128 kd 0.183 rel 0.011 relev 0.251
+[train:kdprune-attn_vit_small_s0] epoch 10/20 lr 0.006 sec 47.998 id 1.451 tri 0.123 kd 0.180 rel 0.011 relev 0.242
+[train:kdprune-attn_vit_small_s0] epoch 11/20 lr 0.005 sec 48.147 id 1.384 tri 0.114 kd 0.178 rel 0.010 relev 0.233
+[train:kdprune-attn_vit_small_s0] epoch 12/20 lr 0.004 sec 48.482 id 1.340 tri 0.107 kd 0.176 rel 0.010 relev 0.227
+[train:kdprune-attn_vit_small_s0] epoch 13/20 lr 0.004 sec 48.174 id 1.300 tri 0.100 kd 0.174 rel 0.010 relev 0.220
+[train:kdprune-attn_vit_small_s0] epoch 14/20 lr 0.003 sec 48.263 id 1.277 tri 0.093 kd 0.173 rel 0.010 relev 0.215
+[train:kdprune-attn_vit_small_s0] epoch 15/20 lr 0.002 sec 48.746 id 1.251 tri 0.088 kd 0.172 rel 0.009 relev 0.212
+[train:kdprune-attn_vit_small_s0] epoch 16/20 lr 0.001 sec 48.376 id 1.245 tri 0.086 kd 0.171 rel 0.009 relev 0.208
+[train:kdprune-attn_vit_small_s0] epoch 17/20 lr 0.001 sec 48.407 id 1.224 tri 0.083 kd 0.171 rel 0.009 relev 0.204
+[train:kdprune-attn_vit_small_s0] epoch 18/20 lr 0.000 sec 48.315 id 1.219 tri 0.077 kd 0.170 rel 0.009 relev 0.201
+[train:kdprune-attn_vit_small_s0] epoch 19/20 lr 0.000 sec 48.266 id 1.216 tri 0.079 kd 0.170 rel 0.009 relev 0.202
+[train:kdprune-attn_vit_small_s0] epoch 20/20 lr 0.000 sec 48.378 id 1.217 tri 0.083 kd 0.170 rel 0.009 relev 0.202
+[train:kdprune-attn_vit_small_s0] evaluating (scorer pruning)
+  keep 1.00 [none] mAP 83.6 R1 93.0
+  keep 0.70 [scorer] mAP 83.4 R1 92.6  same-budget mAP 83.2
+  keep 0.50 [scorer] mAP 82.9 R1 92.1  same-budget mAP 82.1
+  keep 0.35 [scorer] mAP 81.5 R1 91.4  same-budget mAP 79.2
+[train:kdprune-attn_vit_small_s0] control: random token dropping at test time
+  keep 0.70 [random] mAP 81.5 R1 90.8  same-budget mAP 79.7
+  keep 0.50 [random] mAP 78.7 R1 89.6  same-budget mAP 74.0
+  keep 0.35 [random] mAP 74.1 R1 84.8  same-budget mAP 64.7
+[train:kdprune-attn_vit_small_s0] done -> /content/work/results_v2/student_kdprune-attn_vit_small_s0.pt
+[e4] market->market
+  fixed keep 35%                     mAP  81.5 R1  91.4 | cam-kNN  42.3 (chance 23)
+  fixed keep 50%                     mAP  82.9 R1  92.1 | cam-kNN  42.3 (chance 23)
+  fixed keep 70%                     mAP  83.4 R1  92.6 | cam-kNN  42.3 (chance 23)
+  fixed keep 100%                    mAP  83.6 R1  93.0 | cam-kNN  42.3 (chance 23) | +CCN mAP  83.8 R1  93.1 cam-kNN  40.5
+  adaptive delta=0.1: {'delta': 0.1, 'lambda': 0.8848878592252731, 'mean_keep': 0.669, 'hist': {'0.35': 0, '0.5': 518, '0.7': 2850, '1.0': 0}, 'mAP': 83.35, 'R1': 92.49, 'query_top1_disagreement': 0.0143, 'random_assign_mAP': 83.36, 'random_assign_R1': 92.52}
+  adaptive delta=0.2: {'delta': 0.2, 'lambda': 0.7907338932156562, 'mean_keep': 0.465, 'hist': {'0.35': 801, '0.5': 2559, '0.7': 8, '1.0': 0}, 'mAP': 82.64, 'R1': 92.01, 'query_top1_disagreement': 0.0321, 'random_assign_mAP': 82.57, 'random_assign_R1': 91.81}
+  adaptive delta=0.3: {'delta': 0.3, 'lambda': 0.6042715311050415, 'mean_keep': 0.35, 'hist': {'0.35': 3368, '0.5': 0, '0.7': 0, '1.0': 0}, 'mAP': 81.5, 'R1': 91.42, 'query_top1_disagreement': 0.0508, 'random_assign_mAP': 81.5, 'random_assign_R1': 91.42}
+[e4] market->cuhk03-detected
+  fixed keep 35%                     mAP  16.3 R1  16.1 | cam-kNN  83.8 (chance 51)
+  fixed keep 50%                     mAP  17.2 R1  17.4 | cam-kNN  83.8 (chance 51)
+  fixed keep 70%                     mAP  17.7 R1  17.8 | cam-kNN  83.8 (chance 51)
+  fixed keep 100%                    mAP  18.0 R1  18.0 | cam-kNN  83.8 (chance 51) | +CCN mAP  21.1 R1  21.1 cam-kNN  79.8
+  adaptive delta=0.1: {'delta': 0.1, 'lambda': 0.8670209795236586, 'mean_keep': 0.689, 'hist': {'0.35': 0, '0.5': 75, '0.7': 1325, '1.0': 0}, 'mAP': 17.58, 'R1': 17.71, 'query_top1_disagreement': 0.1107, 'random_assign_mAP': 17.61, 'random_assign_R1': 17.64}
+  adaptive delta=0.2: {'delta': 0.2, 'lambda': 0.7521245330572128, 'mean_keep': 0.46, 'hist': {'0.35': 369, '0.5': 1031, '0.7': 0, '1.0': 0}, 'mAP': 16.93, 'R1': 16.79, 'query_top1_disagreement': 0.2107, 'random_assign_mAP': 16.98, 'random_assign_R1': 16.93}
+  adaptive delta=0.3: {'delta': 0.3, 'lambda': 0.627189040184021, 'mean_keep': 0.35, 'hist': {'0.35': 1400, '0.5': 0, '0.7': 0, '1.0': 0}, 'mAP': 16.34, 'R1': 16.07, 'query_top1_disagreement': 0.2836, 'random_assign_mAP': 16.34, 'random_assign_R1': 16.07}
+[e4] market->cuhk03-labeled
+  fixed keep 35%                     mAP  16.9 R1  16.2 | cam-kNN  83.8 (chance 51)
+  fixed keep 50%                     mAP  17.8 R1  17.9 | cam-kNN  83.8 (chance 51)
+  fixed keep 70%                     mAP  18.4 R1  18.3 | cam-kNN  83.8 (chance 51)
+  fixed keep 100%                    mAP  18.4 R1  17.9 | cam-kNN  83.8 (chance 51) | +CCN mAP  21.7 R1  21.9 cam-kNN  79.4
+  adaptive delta=0.1: {'delta': 0.1, 'lambda': 0.8989093199372292, 'mean_keep': 0.711, 'hist': {'0.35': 0, '0.5': 0, '0.7': 1349, '1.0': 51}, 'mAP': 18.36, 'R1': 18.29, 'query_top1_disagreement': 0.095, 'random_assign_mAP': 18.37, 'random_assign_R1': 18.21}
+  adaptive delta=0.2: {'delta': 0.2, 'lambda': 0.7434945851564407, 'mean_keep': 0.45, 'hist': {'0.35': 464, '0.5': 935, '0.7': 1, '1.0': 0}, 'mAP': 17.59, 'R1': 17.14, 'query_top1_disagreement': 0.2236, 'random_assign_mAP': 17.5, 'random_assign_R1': 17.64}
+  adaptive delta=0.3: {'delta': 0.3, 'lambda': 0.627189040184021, 'mean_keep': 0.35, 'hist': {'0.35': 1399, '0.5': 1, '0.7': 0, '1.0': 0}, 'mAP': 16.86, 'R1': 16.21, 'query_top1_disagreement': 0.2879, 'random_assign_mAP': 16.86, 'random_assign_R1': 16.21}
+[v2] stage e4 done in 21.6 min -> /content/work/results_v2/v2_results.json

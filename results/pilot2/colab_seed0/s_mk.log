@@ -1,0 +1,5 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[teacher] loaded 152 tensors from ViT-B-16_msmt17.pth
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 23009.73it/s]
+[v2] generalist: loaded 152 tensors from openai/clip-vit-base-patch16
+MK_OK

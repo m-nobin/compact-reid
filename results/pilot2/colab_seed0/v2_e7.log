@@ -1,0 +1,13 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+[teacher] loaded 152 tensors from ViT-B-16_market.pth
+[teacher] loaded 152 tensors from ViT-B-16_msmt17.pth
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 12317.16it/s]
+[v2] generalist: loaded 152 tensors from openai/clip-vit-base-patch16
+[e7] geometry {"sign_agreement": 0.554, "cosine_all": 0.5652, "per_block_cos": {"block0": 0.4912, "block1": 0.2758, "block2": 0.2504, "block3": 0.1739, "block4": 0.141, "block5": 0.1284, "block6": 0.1129, "block7": 0.1131, "block8": 0.1031, "block9": 0.1009, "block10": 0.1202, "block11": 0.1539}}
+[e7] agree x1 + conflict x0

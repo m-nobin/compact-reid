@@ -1,0 +1,26 @@
+[data] market/train: 7365 images, 767 identities
+[data] market/query: 1400 images, 700 identities
+[data] market/gallery: 5332 images, 700 identities
+[teacher] loaded 152 tensors from merged_msmt17_cuhk03.pth
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 13139.18it/s]
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 25256.19it/s]
+[teacher] loaded 152 tensors from merged_msmt17_cuhk03.pth
+[train:kdprune-attn_inherit12_s0] 767 ids, 7365 images, 93 steps/epoch, device cuda:0
+[train:kdprune-attn_inherit12_s0] epoch 1/8 lr 0.001 sec 47.877 kd 0.039 rel 0.005 relev 0.326
+[train:kdprune-attn_inherit12_s0] epoch 2/8 lr 0.001 sec 45.287 kd 0.030 rel 0.003 relev 0.199
+[train:kdprune-attn_inherit12_s0] epoch 3/8 lr 0.001 sec 46.173 kd 0.028 rel 0.003 relev 0.178
+[train:kdprune-attn_inherit12_s0] epoch 4/8 lr 0.001 sec 45.535 kd 0.024 rel 0.002 relev 0.165
+[train:kdprune-attn_inherit12_s0] epoch 5/8 lr 0.000 sec 45.450 kd 0.021 rel 0.002 relev 0.152
+[train:kdprune-attn_inherit12_s0] epoch 6/8 lr 0.000 sec 46.093 kd 0.019 rel 0.002 relev 0.143
+[train:kdprune-attn_inherit12_s0] epoch 7/8 lr 0.000 sec 45.404 kd 0.017 rel 0.001 relev 0.136
+[train:kdprune-attn_inherit12_s0] epoch 8/8 lr 0.000 sec 46.523 kd 0.015 rel 0.001 relev 0.134
+[train:kdprune-attn_inherit12_s0] evaluating (scorer pruning)
+  keep 1.00 [none] mAP 71.5 R1 73.4
+  keep 0.70 [scorer] mAP 71.2 R1 73.1  same-budget mAP 70.8
+  keep 0.50 [scorer] mAP 70.1 R1 72.1  same-budget mAP 68.6
+  keep 0.35 [scorer] mAP 67.1 R1 69.3  same-budget mAP 63.5
+[train:kdprune-attn_inherit12_s0] control: random token dropping at test time
+  keep 0.70 [random] mAP 68.9 R1 71.6  same-budget mAP 66.1
+  keep 0.50 [random] mAP 65.4 R1 66.6  same-budget mAP 58.7
+  keep 0.35 [random] mAP 58.7 R1 59.9  same-budget mAP 46.6
+[train:kdprune-attn_inherit12_s0] done -> /content/work/results_v2_inh/msc3/student_kdprune-attn_inherit12_s0.pt

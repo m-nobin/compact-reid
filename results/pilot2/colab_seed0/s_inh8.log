@@ -1,0 +1,24 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[teacher] loaded 152 tensors from merged_market_msmt17.pth
+[teacher] loaded 152 tensors from merged_market_msmt17.pth
+[train:kdprune-attn_inherit8_s0] 751 ids, 12936 images, 182 steps/epoch, device cuda:0
+[train:kdprune-attn_inherit8_s0] epoch 1/8 lr 0.001 sec 76.104 kd 0.258 rel 0.029 relev 0.268
+[train:kdprune-attn_inherit8_s0] epoch 2/8 lr 0.001 sec 74.247 kd 0.116 rel 0.013 relev 0.177
+[train:kdprune-attn_inherit8_s0] epoch 3/8 lr 0.001 sec 74.012 kd 0.090 rel 0.009 relev 0.159
+[train:kdprune-attn_inherit8_s0] epoch 4/8 lr 0.001 sec 74.583 kd 0.079 rel 0.007 relev 0.145
+[train:kdprune-attn_inherit8_s0] epoch 5/8 lr 0.000 sec 73.891 kd 0.072 rel 0.006 relev 0.133
+[train:kdprune-attn_inherit8_s0] epoch 6/8 lr 0.000 sec 74.842 kd 0.068 rel 0.006 relev 0.123
+[train:kdprune-attn_inherit8_s0] epoch 7/8 lr 0.000 sec 74.404 kd 0.065 rel 0.005 relev 0.115
+[train:kdprune-attn_inherit8_s0] epoch 8/8 lr 0.000 sec 73.823 kd 0.064 rel 0.005 relev 0.112
+[train:kdprune-attn_inherit8_s0] evaluating (scorer pruning)
+  keep 1.00 [none] mAP 64.6 R1 81.8
+  keep 0.70 [scorer] mAP 64.5 R1 81.7  same-budget mAP 64.4
+  keep 0.50 [scorer] mAP 64.0 R1 81.2  same-budget mAP 63.3
+  keep 0.35 [scorer] mAP 62.5 R1 79.5  same-budget mAP 60.2
+[train:kdprune-attn_inherit8_s0] control: random token dropping at test time
+  keep 0.70 [random] mAP 61.4 R1 78.9  same-budget mAP 58.5
+  keep 0.50 [random] mAP 56.9 R1 72.9  same-budget mAP 50.5
+  keep 0.35 [random] mAP 49.0 R1 63.8  same-budget mAP 39.0
+[train:kdprune-attn_inherit8_s0] done -> /content/work/results_v2_inh/inh8/student_kdprune-attn_inherit8_s0.pt

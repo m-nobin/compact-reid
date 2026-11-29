@@ -1,0 +1,38 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+[teacher] loaded 152 tensors from ViT-B-16_market.pth
+[teacher] loaded 152 tensors from ViT-B-16_msmt17.pth
+[e5] market+msmt17->market
+  concat(S_market, S_msmt17)         mAP  84.0 R1  93.6 | cam-kNN  47.4 (chance 23) | +CCN mAP  83.7 R1  93.3 cam-kNN  45.4
+  weight average 0.5                 mAP  82.8 R1  93.0 | cam-kNN  45.5 (chance 23) | +CCN mAP  84.1 R1  93.7 cam-kNN  42.7
+  weight average 0.7                 mAP  87.9 R1  94.6 | cam-kNN  42.9 (chance 23) | +CCN mAP  88.0 R1  94.7 cam-kNN  40.9
+[e5] market+msmt17->cuhk03-detected
+  concat(S_market, S_msmt17)         mAP  44.1 R1  45.9 | cam-kNN  73.9 (chance 51) | +CCN mAP  47.4 R1  49.7 cam-kNN  67.7
+  weight average 0.5                 mAP  46.7 R1  48.6 | cam-kNN  71.0 (chance 51) | +CCN mAP  49.2 R1  51.3 cam-kNN  64.2
+  weight average 0.7                 mAP  44.9 R1  46.1 | cam-kNN  71.5 (chance 51) | +CCN mAP  48.2 R1  50.5 cam-kNN  65.2
+[e5] market+msmt17->cuhk03-labeled
+  concat(S_market, S_msmt17)         mAP  45.7 R1  47.2 | cam-kNN  74.0 (chance 51) | +CCN mAP  48.9 R1  50.1 cam-kNN  67.2
+  weight average 0.5                 mAP  48.6 R1  48.7 | cam-kNN  71.1 (chance 51) | +CCN mAP  51.5 R1  52.4 cam-kNN  64.1
+  weight average 0.7                 mAP  46.6 R1  47.6 | cam-kNN  72.0 (chance 51) | +CCN mAP  50.0 R1  51.6 cam-kNN  65.4
+[e2:compose] trainable parameters: 11.6 M
+[e2:compose] epoch 1 sec 98.9 id 6.2079 tri 0.1449 cons 0.0943
+[e2:compose] epoch 2 sec 98.2 id 4.0021 tri 0.1265 cons 0.1085
+[e2:compose] epoch 3 sec 98.2 id 2.1213 tri 0.1154 cons 0.1141
+[e2:compose] epoch 4 sec 98.0 id 1.5285 tri 0.1137 cons 0.1083
+[e2:compose] epoch 5 sec 97.5 id 1.3463 tri 0.1113 cons 0.102
+[e2:compose] epoch 6 sec 98.1 id 1.2807 tri 0.109 cons 0.0977
+[e2:compose] epoch 7 sec 98.1 id 1.2491 tri 0.1107 cons 0.0951
+[e2:compose] epoch 8 sec 98.1 id 1.2236 tri 0.1003 cons 0.092
+[e2:compose] epoch 9 sec 97.5 id 1.214 tri 0.0989 cons 0.0883
+[e2:compose] epoch 10 sec 98.1 id 1.2002 tri 0.093 cons 0.0862
+[e2:compose] epoch 11 sec 98.0 id 1.192 tri 0.0933 cons 0.0854
+[e2:compose] epoch 12 sec 98.2 id 1.1882 tri 0.0908 cons 0.0844
+  compose_msmt17: market->market     mAP  89.0 R1  95.0 | cam-kNN  40.3 (chance 23) | +CCN mAP  89.1 R1  94.9 cam-kNN  39.4
+  compose_msmt17: market->cuhk03-detected mAP  40.4 R1  41.3 | cam-kNN  72.4 (chance 51) | +CCN mAP  43.2 R1  44.9 cam-kNN  66.6
+  compose_msmt17: market->cuhk03-labeled mAP  42.3 R1  44.1 | cam-kNN  72.9 (chance 51) | +CCN mAP  44.9 R1  46.6 cam-kNN  67.7
+[v2] stage e5 done in 27.8 min -> /content/work/results_v2/v2_results.json

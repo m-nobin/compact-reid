@@ -1,0 +1,27 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[teacher] loaded 152 tensors from merged_market_msmt17.pth
+[train:kdprune-attn_vit_small_s0_refresh] student initialised from /content/work/results_v2_merged/student_kdprune-attn_vit_small_s0.pt
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[train:kdprune-attn_vit_small_s0_refresh] 751 ids, 12936 images, 115 steps/epoch, device cuda:0
+[train:kdprune-attn_vit_small_s0_refresh] epoch 1/10 lr 0.002 sec 35.531 kd 0.167 rel 0.116 relev 0.362
+[train:kdprune-attn_vit_small_s0_refresh] epoch 2/10 lr 0.002 sec 30.359 kd 0.182 rel 0.018 relev 0.340
+[train:kdprune-attn_vit_small_s0_refresh] epoch 3/10 lr 0.002 sec 29.454 kd 0.174 rel 0.016 relev 0.330
+[train:kdprune-attn_vit_small_s0_refresh] epoch 4/10 lr 0.002 sec 30.192 kd 0.169 rel 0.015 relev 0.319
+[train:kdprune-attn_vit_small_s0_refresh] epoch 5/10 lr 0.001 sec 30.429 kd 0.165 rel 0.014 relev 0.314
+[train:kdprune-attn_vit_small_s0_refresh] epoch 6/10 lr 0.001 sec 29.981 kd 0.163 rel 0.014 relev 0.313
+[train:kdprune-attn_vit_small_s0_refresh] epoch 7/10 lr 0.001 sec 30.180 kd 0.161 rel 0.014 relev 0.307
+[train:kdprune-attn_vit_small_s0_refresh] epoch 8/10 lr 0.000 sec 30.176 kd 0.160 rel 0.014 relev 0.305
+[train:kdprune-attn_vit_small_s0_refresh] epoch 9/10 lr 0.000 sec 30.523 kd 0.160 rel 0.014 relev 0.303
+[train:kdprune-attn_vit_small_s0_refresh] epoch 10/10 lr 0.000 sec 30.533 kd 0.159 rel 0.014 relev 0.303
+[train:kdprune-attn_vit_small_s0_refresh] evaluating (scorer pruning)
+  keep 1.00 [none] mAP 80.9 R1 91.2
+  keep 0.70 [scorer] mAP 80.7 R1 91.2  same-budget mAP 80.4
+  keep 0.50 [scorer] mAP 79.9 R1 90.9  same-budget mAP 79.0
+  keep 0.35 [scorer] mAP 78.2 R1 89.7  same-budget mAP 75.7
+[train:kdprune-attn_vit_small_s0_refresh] control: random token dropping at test time
+  keep 0.70 [random] mAP 78.8 R1 90.1  same-budget mAP 76.7
+  keep 0.50 [random] mAP 75.7 R1 87.0  same-budget mAP 70.3
+  keep 0.35 [random] mAP 69.9 R1 81.5  same-budget mAP 59.9
+[train:kdprune-attn_vit_small_s0_refresh] done -> /content/work/results_v2_merged/student_kdprune-attn_vit_small_s0_refresh.pt

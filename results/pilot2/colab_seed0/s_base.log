@@ -1,0 +1,35 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[teacher] loaded 152 tensors from merged_market_msmt17.pth
+[train:kdprune-attn_vit_small_s0] 751 ids, 12936 images, 182 steps/epoch, device cuda:0
+[train:kdprune-attn_vit_small_s0] epoch 1/20 lr 0.002 sec 53.447 id 6.493 tri 0.376 kd 0.529 rel 0.037 relev 0.894
+[train:kdprune-attn_vit_small_s0] epoch 2/20 lr 0.004 sec 47.160 id 5.561 tri 0.286 kd 0.190 rel 0.020 relev 0.544
+[train:kdprune-attn_vit_small_s0] epoch 3/20 lr 0.005 sec 48.523 id 4.342 tri 0.236 kd 0.165 rel 0.012 relev 0.406
+[train:kdprune-attn_vit_small_s0] epoch 4/20 lr 0.007 sec 47.796 id 3.371 tri 0.205 kd 0.155 rel 0.009 relev 0.363
+[train:kdprune-attn_vit_small_s0] epoch 5/20 lr 0.008 sec 47.915 id 2.687 tri 0.187 kd 0.149 rel 0.009 relev 0.348
+[train:kdprune-attn_vit_small_s0] epoch 6/20 lr 0.008 sec 48.654 id 2.204 tri 0.181 kd 0.143 rel 0.009 relev 0.331
+[train:kdprune-attn_vit_small_s0] epoch 7/20 lr 0.008 sec 48.290 id 1.863 tri 0.164 kd 0.140 rel 0.009 relev 0.313
+[train:kdprune-attn_vit_small_s0] epoch 8/20 lr 0.007 sec 47.987 id 1.682 tri 0.156 kd 0.138 rel 0.009 relev 0.300
+[train:kdprune-attn_vit_small_s0] epoch 9/20 lr 0.007 sec 48.287 id 1.553 tri 0.150 kd 0.136 rel 0.009 relev 0.289
+[train:kdprune-attn_vit_small_s0] epoch 10/20 lr 0.006 sec 47.866 id 1.464 tri 0.143 kd 0.134 rel 0.009 relev 0.280
+[train:kdprune-attn_vit_small_s0] epoch 11/20 lr 0.005 sec 48.601 id 1.396 tri 0.135 kd 0.133 rel 0.009 relev 0.271
+[train:kdprune-attn_vit_small_s0] epoch 12/20 lr 0.004 sec 48.089 id 1.349 tri 0.128 kd 0.132 rel 0.009 relev 0.265
+[train:kdprune-attn_vit_small_s0] epoch 13/20 lr 0.004 sec 48.069 id 1.311 tri 0.122 kd 0.131 rel 0.009 relev 0.257
+[train:kdprune-attn_vit_small_s0] epoch 14/20 lr 0.003 sec 48.168 id 1.285 tri 0.114 kd 0.130 rel 0.009 relev 0.253
+[train:kdprune-attn_vit_small_s0] epoch 15/20 lr 0.002 sec 48.504 id 1.258 tri 0.107 kd 0.129 rel 0.008 relev 0.248
+[train:kdprune-attn_vit_small_s0] epoch 16/20 lr 0.001 sec 48.130 id 1.252 tri 0.106 kd 0.129 rel 0.008 relev 0.242
+[train:kdprune-attn_vit_small_s0] epoch 17/20 lr 0.001 sec 48.130 id 1.229 tri 0.103 kd 0.129 rel 0.008 relev 0.240
+[train:kdprune-attn_vit_small_s0] epoch 18/20 lr 0.000 sec 48.119 id 1.224 tri 0.095 kd 0.129 rel 0.008 relev 0.234
+[train:kdprune-attn_vit_small_s0] epoch 19/20 lr 0.000 sec 48.143 id 1.222 tri 0.099 kd 0.129 rel 0.008 relev 0.237
+[train:kdprune-attn_vit_small_s0] epoch 20/20 lr 0.000 sec 48.210 id 1.225 tri 0.102 kd 0.129 rel 0.008 relev 0.237
+[train:kdprune-attn_vit_small_s0] evaluating (scorer pruning)
+  keep 1.00 [none] mAP 83.2 R1 93.1
+  keep 0.70 [scorer] mAP 83.0 R1 92.7  same-budget mAP 82.8
+  keep 0.50 [scorer] mAP 82.3 R1 92.4  same-budget mAP 81.5
+  keep 0.35 [scorer] mAP 80.7 R1 91.1  same-budget mAP 78.3
+[train:kdprune-attn_vit_small_s0] control: random token dropping at test time
+  keep 0.70 [random] mAP 81.2 R1 91.2  same-budget mAP 79.2
+  keep 0.50 [random] mAP 78.2 R1 89.3  same-budget mAP 73.3
+  keep 0.35 [random] mAP 73.6 R1 84.3  same-budget mAP 63.9
+[train:kdprune-attn_vit_small_s0] done -> /content/work/results_v2_merged/student_kdprune-attn_vit_small_s0.pt

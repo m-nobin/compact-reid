@@ -1,0 +1,38 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+[e8] kdprune-attn_inherit12_s0 ->market
+  bn keep 100%                       mAP  65.1 R1  83.5 | cam-kNN  53.0 (chance 23) | +CCN mAP  70.3 R1  86.9 cam-kNN  48.1
+  feat keep 100%                     mAP  65.0 R1  84.0 | cam-kNN  53.3 (chance 23) | +CCN mAP  70.3 R1  86.9 cam-kNN  48.0
+  proj keep 100%                     mAP  65.0 R1  84.0 | cam-kNN  53.3 (chance 23) | +CCN mAP  70.3 R1  86.9 cam-kNN  48.0
+  bn keep 50%                        mAP  63.3 R1  82.1 | cam-kNN  53.0 (chance 23)
+  feat keep 50%                      mAP  63.2 R1  82.8 | cam-kNN  53.3 (chance 23)
+  proj keep 50%                      mAP  63.2 R1  82.8 | cam-kNN  53.3 (chance 23)
+  bn keep 35%                        mAP  60.3 R1  79.7 | cam-kNN  53.0 (chance 23)
+  feat keep 35%                      mAP  60.2 R1  79.8 | cam-kNN  53.3 (chance 23)
+  proj keep 35%                      mAP  60.2 R1  79.8 | cam-kNN  53.3 (chance 23)
+[e8] kdprune-attn_inherit12_s0 ->cuhk03-detected
+  bn keep 100%                       mAP  70.8 R1  72.6 | cam-kNN  61.3 (chance 51) | +CCN mAP  72.0 R1  74.4 cam-kNN  57.7
+  feat keep 100%                     mAP  71.5 R1  73.4 | cam-kNN  60.3 (chance 51) | +CCN mAP  72.0 R1  74.4 cam-kNN  57.7
+  proj keep 100%                     mAP  71.5 R1  73.4 | cam-kNN  60.3 (chance 51) | +CCN mAP  72.0 R1  74.4 cam-kNN  57.7
+  bn keep 50%                        mAP  69.4 R1  71.3 | cam-kNN  61.3 (chance 51)
+  feat keep 50%                      mAP  70.1 R1  72.1 | cam-kNN  60.3 (chance 51)
+  proj keep 50%                      mAP  70.1 R1  72.1 | cam-kNN  60.3 (chance 51)
+  bn keep 35%                        mAP  66.5 R1  68.6 | cam-kNN  61.3 (chance 51)
+  feat keep 35%                      mAP  67.1 R1  69.3 | cam-kNN  60.3 (chance 51)
+  proj keep 35%                      mAP  67.1 R1  69.3 | cam-kNN  60.3 (chance 51)
+[e8] kdprune-attn_inherit12_s0 ->cuhk03-labeled
+  bn keep 100%                       mAP  71.6 R1  72.1 | cam-kNN  60.3 (chance 51) | +CCN mAP  72.9 R1  74.0 cam-kNN  56.9
+  feat keep 100%                     mAP  72.3 R1  73.3 | cam-kNN  60.4 (chance 51) | +CCN mAP  72.8 R1  73.9 cam-kNN  56.9
+  proj keep 100%                     mAP  72.3 R1  73.3 | cam-kNN  60.4 (chance 51) | +CCN mAP  72.8 R1  73.9 cam-kNN  56.9
+  bn keep 50%                        mAP  70.2 R1  70.9 | cam-kNN  60.3 (chance 51)
+  feat keep 50%                      mAP  70.8 R1  71.4 | cam-kNN  60.4 (chance 51)
+  proj keep 50%                      mAP  70.8 R1  71.4 | cam-kNN  60.4 (chance 51)
+  bn keep 35%                        mAP  67.4 R1  68.1 | cam-kNN  60.3 (chance 51)
+  feat keep 35%                      mAP  68.0 R1  69.4 | cam-kNN  60.4 (chance 51)
+  proj keep 35%                      mAP  68.0 R1  69.4 | cam-kNN  60.4 (chance 51)
+[v2] stage e8 done in 2.9 min -> /content/work/results_v2_inh/msc3/v2_results.json

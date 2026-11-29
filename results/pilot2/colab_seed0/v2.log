@@ -1,0 +1,114 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 25527.70it/s]
+[v2] generalist: loaded 152 tensors from openai/clip-vit-base-patch16
+[teacher] loaded 152 tensors from ViT-B-16_market.pth
+[e1] market->market
+  S (CLIP-ReID specialist)           mAP  89.7 R1  95.4 | cam-kNN  40.8 (chance 23) | +CCN mAP  89.4 R1  95.2 cam-kNN  39.4
+  G (original CLIP, zero-shot)       mAP   3.5 R1  12.2 | cam-kNN  70.8 (chance 23) | +CCN mAP   5.8 R1  16.5 cam-kNN  65.8
+  concat(S, G)                       mAP  52.6 R1  78.4 | cam-kNN  57.7 (chance 23) | +CCN mAP  66.5 R1  85.3 cam-kNN  48.7
+  WiSE-FT alpha=0.9                  mAP  89.2 R1  95.3 | cam-kNN  41.6 (chance 23) | +CCN mAP  89.1 R1  95.0 cam-kNN  40.0
+  WiSE-FT alpha=0.7                  mAP  84.3 R1  93.2 | cam-kNN  44.6 (chance 23) | +CCN mAP  85.3 R1  93.8 cam-kNN  41.4
+  WiSE-FT alpha=0.5                  mAP  64.5 R1  84.5 | cam-kNN  52.7 (chance 23) | +CCN mAP  71.3 R1  87.9 cam-kNN  45.7
+[e1] market->cuhk03-detected
+  S (CLIP-ReID specialist)           mAP  38.7 R1  40.4 | cam-kNN  74.4 (chance 51) | +CCN mAP  42.0 R1  44.4 cam-kNN  67.6
+  G (original CLIP, zero-shot)       mAP   1.4 R1   1.0 | cam-kNN  94.0 (chance 51) | +CCN mAP   2.6 R1   2.6 cam-kNN  92.9
+  concat(S, G)                       mAP  17.5 R1  19.0 | cam-kNN  89.4 (chance 51) | +CCN mAP  26.3 R1  27.4 cam-kNN  82.6
+  WiSE-FT alpha=0.9                  mAP  38.5 R1  39.7 | cam-kNN  75.7 (chance 51) | +CCN mAP  42.4 R1  44.3 cam-kNN  67.7
+  WiSE-FT alpha=0.7                  mAP  32.9 R1  34.2 | cam-kNN  80.8 (chance 51) | +CCN mAP  39.1 R1  40.6 cam-kNN  71.6
+  WiSE-FT alpha=0.5                  mAP  18.0 R1  18.2 | cam-kNN  88.5 (chance 51) | +CCN mAP  25.7 R1  26.1 cam-kNN  82.6
+[e1] market->cuhk03-labeled
+  S (CLIP-ReID specialist)           mAP  40.2 R1  42.1 | cam-kNN  74.9 (chance 51) | +CCN mAP  43.4 R1  45.1 cam-kNN  68.1
+  G (original CLIP, zero-shot)       mAP   1.4 R1   1.1 | cam-kNN  94.0 (chance 51) | +CCN mAP   2.8 R1   2.7 cam-kNN  92.7
+  concat(S, G)                       mAP  18.3 R1  20.9 | cam-kNN  90.0 (chance 51) | +CCN mAP  27.9 R1  29.5 cam-kNN  82.6
+  WiSE-FT alpha=0.9                  mAP  39.7 R1  41.1 | cam-kNN  76.8 (chance 51) | +CCN mAP  43.9 R1  45.7 cam-kNN  68.6
+  WiSE-FT alpha=0.7                  mAP  34.4 R1  35.8 | cam-kNN  81.6 (chance 51) | +CCN mAP  41.2 R1  43.1 cam-kNN  72.4
+  WiSE-FT alpha=0.5                  mAP  18.6 R1  20.0 | cam-kNN  88.8 (chance 51) | +CCN mAP  27.2 R1  28.6 cam-kNN  82.4
+[teacher] loaded 152 tensors from ViT-B-16_msmt17.pth
+[e1] msmt17->market
+  S (CLIP-ReID specialist)           mAP  50.2 R1  75.3 | cam-kNN  55.0 (chance 23) | +CCN mAP  56.7 R1  78.9 cam-kNN  51.1
+  G (original CLIP, zero-shot)       mAP   3.5 R1  12.2 | cam-kNN  70.8 (chance 23) | +CCN mAP   5.8 R1  16.5 cam-kNN  65.8
+  concat(S, G)                       mAP  21.1 R1  47.1 | cam-kNN  68.6 (chance 23) | +CCN mAP  38.7 R1  63.5 cam-kNN  58.6
+  WiSE-FT alpha=0.9                  mAP  52.8 R1  77.2 | cam-kNN  54.7 (chance 23) | +CCN mAP  59.4 R1  81.1 cam-kNN  50.4
+  WiSE-FT alpha=0.7                  mAP  53.1 R1  77.4 | cam-kNN  55.9 (chance 23) | +CCN mAP  60.8 R1  81.7 cam-kNN  49.2
+  WiSE-FT alpha=0.5                  mAP  38.3 R1  65.0 | cam-kNN  62.8 (chance 23) | +CCN mAP  49.7 R1  74.3 cam-kNN  53.6
+[e1] msmt17->cuhk03-detected
+  S (CLIP-ReID specialist)           mAP  37.1 R1  38.3 | cam-kNN  75.1 (chance 51) | +CCN mAP  39.9 R1  41.5 cam-kNN  69.4
+  G (original CLIP, zero-shot)       mAP   1.4 R1   1.0 | cam-kNN  94.0 (chance 51) | +CCN mAP   2.6 R1   2.6 cam-kNN  92.9
+  concat(S, G)                       mAP  14.5 R1  15.0 | cam-kNN  91.9 (chance 51) | +CCN mAP  24.5 R1  25.1 cam-kNN  84.6
+  WiSE-FT alpha=0.9                  mAP  37.7 R1  39.1 | cam-kNN  76.2 (chance 51) | +CCN mAP  41.0 R1  43.0 cam-kNN  69.1
+  WiSE-FT alpha=0.7                  mAP  35.4 R1  35.7 | cam-kNN  80.0 (chance 51) | +CCN mAP  40.2 R1  41.7 cam-kNN  70.8
+  WiSE-FT alpha=0.5                  mAP  21.7 R1  22.1 | cam-kNN  87.7 (chance 51) | +CCN mAP  28.9 R1  29.8 cam-kNN  79.3
+[e1] msmt17->cuhk03-labeled
+  S (CLIP-ReID specialist)           mAP  38.3 R1  39.7 | cam-kNN  74.7 (chance 51) | +CCN mAP  41.5 R1  43.3 cam-kNN  68.5
+  G (original CLIP, zero-shot)       mAP   1.4 R1   1.1 | cam-kNN  94.0 (chance 51) | +CCN mAP   2.8 R1   2.7 cam-kNN  92.7
+  concat(S, G)                       mAP  15.3 R1  16.1 | cam-kNN  92.1 (chance 51) | +CCN mAP  26.3 R1  27.2 cam-kNN  84.0
+  WiSE-FT alpha=0.9                  mAP  39.2 R1  40.9 | cam-kNN  75.6 (chance 51) | +CCN mAP  42.9 R1  44.6 cam-kNN  67.9
+  WiSE-FT alpha=0.7                  mAP  37.5 R1  39.6 | cam-kNN  78.8 (chance 51) | +CCN mAP  42.5 R1  44.2 cam-kNN  70.4
+  WiSE-FT alpha=0.5                  mAP  23.6 R1  25.0 | cam-kNN  87.6 (chance 51) | +CCN mAP  31.9 R1  33.9 cam-kNN  78.9
+[v2] stage e1 done in 13.6 min -> /content/work/results_v2/v2_results.json
+[teacher] loaded 152 tensors from ViT-B-16_market.pth
+[e3] market->cuhk03-detected
+  no pruning (128 tokens)            mAP  38.7 R1  40.4 | cam-kNN  74.4 (chance 51) | +CCN mAP  42.0 R1  44.4 cam-kNN  67.6
+  keep 50% by attn_last              mAP  36.0 R1  38.0 | cam-kNN  72.6 (chance 51) | +CCN mAP  38.7 R1  41.4 cam-kNN  67.5
+  keep 50% by random                 mAP  24.5 R1  25.8 | cam-kNN  76.3 (chance 51) | +CCN mAP  27.1 R1  29.2 cam-kNN  71.1
+  keep 35% by attn_last              mAP  31.3 R1  33.9 | cam-kNN  72.7 (chance 51) | +CCN mAP  33.5 R1  35.2 cam-kNN  67.9
+  keep 35% by random                 mAP  15.4 R1  16.3 | cam-kNN  76.5 (chance 51) | +CCN mAP  17.5 R1  18.6 cam-kNN  72.2
+[teacher] loaded 152 tensors from ViT-B-16_msmt17.pth
+[e3] msmt17->market
+  no pruning (128 tokens)            mAP  50.2 R1  75.3 | cam-kNN  55.0 (chance 23) | +CCN mAP  56.7 R1  78.9 cam-kNN  51.1
+  keep 50% by attn_last              mAP  44.1 R1  70.3 | cam-kNN  52.8 (chance 23) | +CCN mAP  48.6 R1  72.7 cam-kNN  49.5
+  keep 50% by random                 mAP  31.2 R1  56.2 | cam-kNN  54.6 (chance 23) | +CCN mAP  35.8 R1  59.9 cam-kNN  50.4
+  keep 35% by attn_last              mAP  36.4 R1  63.5 | cam-kNN  53.4 (chance 23) | +CCN mAP  40.1 R1  66.0 cam-kNN  49.8
+  keep 35% by random                 mAP  18.6 R1  41.5 | cam-kNN  51.9 (chance 23) | +CCN mAP  21.5 R1  44.1 cam-kNN  47.9
+[v2] stage e3 done in 5.4 min -> /content/work/results_v2/v2_results.json
+[teacher] loaded 152 tensors from ViT-B-16_market.pth
+[e2:compose] trainable parameters: 11.6 M
+[e2:compose] epoch 1 sec 99.1 id 6.2135 tri 0.1476 cons 0.0939
+[e2:compose] epoch 2 sec 98.3 id 4.0191 tri 0.1313 cons 0.1064
+[e2:compose] epoch 3 sec 98.1 id 2.1229 tri 0.1214 cons 0.1113
+[e2:compose] epoch 4 sec 97.8 id 1.5321 tri 0.1211 cons 0.1055
+[e2:compose] epoch 5 sec 97.4 id 1.3602 tri 0.1199 cons 0.1004
+[e2:compose] epoch 6 sec 98.1 id 1.2931 tri 0.1189 cons 0.097
+[e2:compose] epoch 7 sec 98.2 id 1.2571 tri 0.1202 cons 0.0927
+[e2:compose] epoch 8 sec 98.0 id 1.2377 tri 0.1107 cons 0.0904
+[e2:compose] epoch 9 sec 97.5 id 1.2272 tri 0.1114 cons 0.0878
+[e2:compose] epoch 10 sec 98.0 id 1.212 tri 0.1078 cons 0.0859
+[e2:compose] epoch 11 sec 98.0 id 1.203 tri 0.1048 cons 0.0839
+[e2:compose] epoch 12 sec 98.1 id 1.2 tri 0.1018 cons 0.0829
+  compose: market->market            mAP  88.7 R1  95.1 | cam-kNN  40.3 (chance 23) | +CCN mAP  88.8 R1  94.9 cam-kNN  38.7
+  compose: market->cuhk03-detected   mAP  38.8 R1  39.6 | cam-kNN  74.2 (chance 51) | +CCN mAP  41.9 R1  43.2 cam-kNN  67.8
+  compose: market->cuhk03-labeled    mAP  40.5 R1  42.1 | cam-kNN  74.6 (chance 51) | +CCN mAP  43.6 R1  44.8 cam-kNN  68.7
+[v2] stage e2 done in 22.4 min -> /content/work/results_v2/v2_results.json
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[teacher] loaded 152 tensors from ViT-B-16_market.pth
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 21954.80it/s]
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/content/work/reid-pilot/reid_pilot/v2.py", line 545, in <module>
+    main()
+    ~~~~^^
+  File "/content/work/reid-pilot/reid_pilot/v2.py", line 535, in main
+    {"e1": stage_e1, "e2": lambda c, r: stage_e2(c, r, "compose"), "e2self": lambda c, r: stage_e2(c, r, "self"),
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     "e3": stage_e3, "e4": stage_e4}[st](ctx, res)
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/content/work/reid-pilot/reid_pilot/v2.py", line 403, in stage_e4
+    r = train_mod.main(targv)
+  File "/content/work/reid-pilot/reid_pilot/train.py", line 106, in main
+    teacher = build_teacher(args.ckpt, device, os.path.join(args.cache, "text"), allow_random=args.smoke) if use_teacher else None
+              ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/work/reid-pilot/reid_pilot/teacher.py", line 240, in build_teacher
+    pos = encode_phrases(PERSON_PHRASES, device, cache_path=text_cache and text_cache + ".pos.pt")
+  File "/content/work/reid-pilot/reid_pilot/teacher.py", line 223, in encode_phrases
+    emb = model.get_text_features(**inp).float().cpu()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'BaseModelOutputWithPooling' object has no attribute 'float'
