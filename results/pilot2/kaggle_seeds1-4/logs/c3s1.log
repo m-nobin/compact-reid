@@ -1,0 +1,37 @@
+[data] market/train: 7365 images, 767 identities
+[data] market/query: 1400 images, 700 identities
+[data] market/gallery: 5332 images, 700 identities
+[teacher] loaded 152 tensors from clip_init.pth
+[train:base_inherit12_s1] 767 ids, 7365 images, 92 steps/epoch, device cuda:0
+[train:base_inherit12_s1] epoch 1/25 lr 0.001 sec 47.480 id 6.377 tri 0.318
+[train:base_inherit12_s1] epoch 2/25 lr 0.001 sec 47.427 id 4.496 tri 0.207
+[train:base_inherit12_s1] epoch 3/25 lr 0.001 sec 47.531 id 2.496 tri 0.162
+[train:base_inherit12_s1] epoch 4/25 lr 0.001 sec 47.668 id 1.744 tri 0.138
+[train:base_inherit12_s1] epoch 5/25 lr 0.001 sec 47.567 id 1.500 tri 0.119
+[train:base_inherit12_s1] epoch 6/25 lr 0.001 sec 46.773 id 1.405 tri 0.104
+[train:base_inherit12_s1] epoch 7/25 lr 0.001 sec 45.277 id 1.325 tri 0.090
+[train:base_inherit12_s1] epoch 8/25 lr 0.001 sec 44.599 id 1.290 tri 0.079
+[train:base_inherit12_s1] epoch 9/25 lr 0.001 sec 44.317 id 1.246 tri 0.067
+[train:base_inherit12_s1] epoch 10/25 lr 0.001 sec 44.387 id 1.233 tri 0.057
+[train:base_inherit12_s1] epoch 11/25 lr 0.001 sec 44.646 id 1.200 tri 0.050
+[train:base_inherit12_s1] epoch 12/25 lr 0.001 sec 43.833 id 1.184 tri 0.049
+[train:base_inherit12_s1] epoch 13/25 lr 0.001 sec 43.741 id 1.167 tri 0.042
+[train:base_inherit12_s1] epoch 14/25 lr 0.000 sec 43.640 id 1.153 tri 0.037
+[train:base_inherit12_s1] epoch 15/25 lr 0.000 sec 43.643 id 1.134 tri 0.037
+[train:base_inherit12_s1] epoch 16/25 lr 0.000 sec 43.562 id 1.115 tri 0.030
+[train:base_inherit12_s1] epoch 17/25 lr 0.000 sec 43.592 id 1.108 tri 0.027
+[train:base_inherit12_s1] epoch 18/25 lr 0.000 sec 43.656 id 1.102 tri 0.029
+[train:base_inherit12_s1] epoch 19/25 lr 0.000 sec 43.685 id 1.096 tri 0.028
+[train:base_inherit12_s1] epoch 20/25 lr 0.000 sec 43.731 id 1.090 tri 0.024
+[train:base_inherit12_s1] epoch 21/25 lr 0.000 sec 44.136 id 1.087 tri 0.026
+[train:base_inherit12_s1] epoch 22/25 lr 0.000 sec 43.610 id 1.080 tri 0.023
+[train:base_inherit12_s1] epoch 23/25 lr 0.000 sec 43.439 id 1.081 tri 0.024
+[train:base_inherit12_s1] epoch 24/25 lr 0.000 sec 43.719 id 1.081 tri 0.023
+[train:base_inherit12_s1] epoch 25/25 lr 0.000 sec 45.592 id 1.077 tri 0.023
+[train:base_inherit12_s1] evaluating
+  keep 1.00 [none] mAP 82.0 R1 83.4
+[train:base_inherit12_s1] control: random token dropping at test time
+  keep 0.70 [random] mAP 79.5 R1 81.9  same-budget mAP 76.2
+  keep 0.50 [random] mAP 75.3 R1 76.9  same-budget mAP 67.1
+  keep 0.35 [random] mAP 67.9 R1 69.1  same-budget mAP 53.9
+[train:base_inherit12_s1] done -> /kaggle/working/spec_c3/s1/student_base_inherit12_s1.pt

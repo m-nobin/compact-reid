@@ -1,0 +1,40 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+[teacher] loaded 152 tensors from ViT-B-16_market.pth
+[teacher] loaded 152 tensors from ViT-B-16_msmt17.pth
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 13542.53it/s]
+[v2] generalist: loaded 152 tensors from openai/clip-vit-base-patch16
+[e10] marketown specialist alone
+  marketown specialist alone         mAP  89.0 R1  95.0 | cam-kNN  41.3 (chance 23) | +CCN mAP  88.9 R1  95.0 cam-kNN  39.8
+  marketown specialist alone         mAP  33.2 R1  34.1 | cam-kNN  77.6 (chance 51) | +CCN mAP  36.5 R1  38.0 cam-kNN  72.4
+  marketown specialist alone         mAP  33.8 R1  34.8 | cam-kNN  77.9 (chance 51) | +CCN mAP  37.5 R1  39.8 cam-kNN  72.4
+[e10] msmt17+marketown average
+  msmt17+marketown average           mAP  85.7 R1  94.0 | cam-kNN  44.2 (chance 23) | +CCN mAP  86.4 R1  94.2 cam-kNN  42.0
+  msmt17+marketown average           mAP  45.1 R1  46.0 | cam-kNN  71.7 (chance 51) | +CCN mAP  48.4 R1  50.4 cam-kNN  65.7
+  msmt17+marketown average           mAP  46.6 R1  47.2 | cam-kNN  71.2 (chance 51) | +CCN mAP  49.9 R1  51.8 cam-kNN  65.0
+[e10] msmt17+marketown agree + 0.5 conflict
+  msmt17+marketown agree + 0.5 conflict mAP  85.4 R1  93.8 | cam-kNN  44.6 (chance 23) | +CCN mAP  86.2 R1  94.0 cam-kNN  42.0
+  msmt17+marketown agree + 0.5 conflict mAP  45.0 R1  45.7 | cam-kNN  72.6 (chance 51) | +CCN mAP  48.5 R1  49.7 cam-kNN  65.9
+  msmt17+marketown agree + 0.5 conflict mAP  46.4 R1  47.0 | cam-kNN  72.0 (chance 51) | +CCN mAP  50.0 R1  51.4 cam-kNN  66.0
+[e10] msmt17+marketown agree only
+  msmt17+marketown agree only        mAP  84.8 R1  93.5 | cam-kNN  44.4 (chance 23) | +CCN mAP  85.8 R1  93.9 cam-kNN  42.1
+  msmt17+marketown agree only        mAP  44.4 R1  45.1 | cam-kNN  73.7 (chance 51) | +CCN mAP  48.4 R1  49.4 cam-kNN  66.2
+  msmt17+marketown agree only        mAP  45.7 R1  45.9 | cam-kNN  73.1 (chance 51) | +CCN mAP  49.6 R1  51.0 cam-kNN  66.2
+[e10] market+marketown average
+  market+marketown average           mAP  89.9 R1  95.2 | cam-kNN  40.7 (chance 23) | +CCN mAP  89.9 R1  95.2 cam-kNN  39.2
+  market+marketown average           mAP  38.6 R1  40.2 | cam-kNN  74.2 (chance 51) | +CCN mAP  42.0 R1  43.4 cam-kNN  68.5
+  market+marketown average           mAP  39.5 R1  41.0 | cam-kNN  74.8 (chance 51) | +CCN mAP  43.2 R1  45.1 cam-kNN  68.6
+[e10] market+msmt17+marketown average
+  market+msmt17+marketown average    mAP  88.1 R1  94.8 | cam-kNN  43.2 (chance 23) | +CCN mAP  88.5 R1  95.0 cam-kNN  40.9
+  market+msmt17+marketown average    mAP  45.1 R1  45.7 | cam-kNN  71.9 (chance 51) | +CCN mAP  48.3 R1  49.7 cam-kNN  65.4
+  market+msmt17+marketown average    mAP  46.2 R1  46.7 | cam-kNN  72.0 (chance 51) | +CCN mAP  49.9 R1  51.6 cam-kNN  65.1
+[e10] market+msmt17+marketown agree + 0.5 conflict
+  market+msmt17+marketown agree + 0.5 conflict mAP  86.8 R1  94.2 | cam-kNN  43.6 (chance 23) | +CCN mAP  87.5 R1  94.4 cam-kNN  41.1
+  market+msmt17+marketown agree + 0.5 conflict mAP  43.9 R1  44.8 | cam-kNN  73.4 (chance 51) | +CCN mAP  48.0 R1  49.4 cam-kNN  66.2
+  market+msmt17+marketown agree + 0.5 conflict mAP  45.2 R1  46.2 | cam-kNN  73.9 (chance 51) | +CCN mAP  49.6 R1  51.1 cam-kNN  66.2
+[v2] stage e10 done in 10.3 min -> /kaggle/working/spec_ma/s2/v2_results.json

@@ -1,0 +1,14 @@
+COMPACT-ReID pilot: saved results (29-30 Nov 2026)
+
+pilot2_results_part1..4.tgz, part1..4/   Colab runs, seed 0 (result JSON, logs, code)
+kaggle_results_k3_k9.tgz, kaggle_k3_k9/   Kaggle runs, seeds 1-4 (all result JSON, logs, scripts). Earlier k3_k6 and k3_k8 archives are subsets.
+compact-reid-pilot3.zip                   code, notebooks, the Kaggle scripts k4-k9, README
+select_mix.py                             the two merge-weight rules applied to stage e12 results
+checkpoints/                              Colab checkpoints (seed 0) and ckpts_kaggle.tar (all Kaggle specialists and pruned models, seeds 1-4)
+
+Where each number in the doc comes from:
+ E5-E9   part*/work/results_v2*/v2_results.json, kaggle_k3_k9/results_v2*/...
+ E10     part3/work/results_v2/v2_results.json (seed 0), kaggle_k3_k9/spec_c3/s1,s2 (seeds 1, 2), spec_ma/s1,s2 (own Market specialist)
+ E11     kaggle_k3_k9/spec_cs/s1,s2/v2_results.json  (s2 is the collapsed CUHK-SYSU run)
+ E12     kaggle_k3_k9/spec_cs/s1..s4/v2_results.json, then: python3 select_mix.py kaggle_k3_k9/spec_cs/s*/v2_results.json
+Not saved as a file: the seed-0 run of our own Market specialist (Colab runtime ended); its numbers were read from the run log.

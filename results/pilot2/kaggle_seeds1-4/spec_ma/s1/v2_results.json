@@ -1,0 +1,202 @@
+{
+ "e10": {
+  "market": {
+   "marketown specialist alone": {
+    "mAP": 88.68,
+    "R1": 94.39,
+    "cam_knn": 41.1,
+    "cam_chance": 22.8,
+    "mAP_ccn": 88.62,
+    "R1_ccn": 94.33,
+    "cam_knn_ccn": 39.7
+   },
+   "msmt17+marketown average": {
+    "mAP": 85.42,
+    "R1": 93.59,
+    "cam_knn": 44.5,
+    "cam_chance": 22.8,
+    "mAP_ccn": 86.18,
+    "R1_ccn": 93.85,
+    "cam_knn_ccn": 42.5
+   },
+   "msmt17+marketown agree + 0.5 conflict": {
+    "mAP": 85.14,
+    "R1": 93.5,
+    "cam_knn": 44.7,
+    "cam_chance": 22.8,
+    "mAP_ccn": 85.98,
+    "R1_ccn": 93.88,
+    "cam_knn_ccn": 42.4
+   },
+   "msmt17+marketown agree only": {
+    "mAP": 84.56,
+    "R1": 93.38,
+    "cam_knn": 44.8,
+    "cam_chance": 22.8,
+    "mAP_ccn": 85.53,
+    "R1_ccn": 93.71,
+    "cam_knn_ccn": 42.2
+   },
+   "market+marketown average": {
+    "mAP": 89.85,
+    "R1": 94.89,
+    "cam_knn": 40.5,
+    "cam_chance": 22.8,
+    "mAP_ccn": 89.84,
+    "R1_ccn": 95.07,
+    "cam_knn_ccn": 38.8
+   },
+   "market+msmt17+marketown average": {
+    "mAP": 87.85,
+    "R1": 94.39,
+    "cam_knn": 43.0,
+    "cam_chance": 22.8,
+    "mAP_ccn": 88.3,
+    "R1_ccn": 94.86,
+    "cam_knn_ccn": 41.1
+   },
+   "market+msmt17+marketown agree + 0.5 conflict": {
+    "mAP": 86.65,
+    "R1": 93.79,
+    "cam_knn": 43.7,
+    "cam_chance": 22.8,
+    "mAP_ccn": 87.39,
+    "R1_ccn": 94.48,
+    "cam_knn_ccn": 41.4
+   }
+  },
+  "cuhk03-detected": {
+   "marketown specialist alone": {
+    "mAP": 32.57,
+    "R1": 33.21,
+    "cam_knn": 78.7,
+    "cam_chance": 50.9,
+    "mAP_ccn": 36.16,
+    "R1_ccn": 37.5,
+    "cam_knn_ccn": 74.0
+   },
+   "msmt17+marketown average": {
+    "mAP": 44.61,
+    "R1": 45.36,
+    "cam_knn": 72.8,
+    "cam_chance": 50.9,
+    "mAP_ccn": 48.27,
+    "R1_ccn": 50.14,
+    "cam_knn_ccn": 66.7
+   },
+   "msmt17+marketown agree + 0.5 conflict": {
+    "mAP": 44.46,
+    "R1": 45.43,
+    "cam_knn": 73.7,
+    "cam_chance": 50.9,
+    "mAP_ccn": 48.33,
+    "R1_ccn": 49.86,
+    "cam_knn_ccn": 66.6
+   },
+   "msmt17+marketown agree only": {
+    "mAP": 43.68,
+    "R1": 44.64,
+    "cam_knn": 74.5,
+    "cam_chance": 50.9,
+    "mAP_ccn": 48.17,
+    "R1_ccn": 49.29,
+    "cam_knn_ccn": 66.9
+   },
+   "market+marketown average": {
+    "mAP": 38.26,
+    "R1": 39.79,
+    "cam_knn": 75.0,
+    "cam_chance": 50.9,
+    "mAP_ccn": 42.06,
+    "R1_ccn": 44.14,
+    "cam_knn_ccn": 69.8
+   },
+   "market+msmt17+marketown average": {
+    "mAP": 44.99,
+    "R1": 47.0,
+    "cam_knn": 72.3,
+    "cam_chance": 50.9,
+    "mAP_ccn": 48.49,
+    "R1_ccn": 50.5,
+    "cam_knn_ccn": 66.0
+   },
+   "market+msmt17+marketown agree + 0.5 conflict": {
+    "mAP": 43.52,
+    "R1": 44.07,
+    "cam_knn": 74.0,
+    "cam_chance": 50.9,
+    "mAP_ccn": 48.07,
+    "R1_ccn": 50.29,
+    "cam_knn_ccn": 66.3
+   }
+  },
+  "cuhk03-labeled": {
+   "marketown specialist alone": {
+    "mAP": 33.01,
+    "R1": 33.57,
+    "cam_knn": 78.8,
+    "cam_chance": 50.9,
+    "mAP_ccn": 37.23,
+    "R1_ccn": 37.86,
+    "cam_knn_ccn": 72.7
+   },
+   "msmt17+marketown average": {
+    "mAP": 46.62,
+    "R1": 47.93,
+    "cam_knn": 72.0,
+    "cam_chance": 50.9,
+    "mAP_ccn": 50.27,
+    "R1_ccn": 51.21,
+    "cam_knn_ccn": 65.8
+   },
+   "msmt17+marketown agree + 0.5 conflict": {
+    "mAP": 46.22,
+    "R1": 47.36,
+    "cam_knn": 72.7,
+    "cam_chance": 50.9,
+    "mAP_ccn": 50.42,
+    "R1_ccn": 51.79,
+    "cam_knn_ccn": 65.5
+   },
+   "msmt17+marketown agree only": {
+    "mAP": 45.55,
+    "R1": 46.64,
+    "cam_knn": 74.0,
+    "cam_chance": 50.9,
+    "mAP_ccn": 50.08,
+    "R1_ccn": 51.29,
+    "cam_knn_ccn": 66.4
+   },
+   "market+marketown average": {
+    "mAP": 39.08,
+    "R1": 40.21,
+    "cam_knn": 75.6,
+    "cam_chance": 50.9,
+    "mAP_ccn": 43.36,
+    "R1_ccn": 44.64,
+    "cam_knn_ccn": 69.1
+   },
+   "market+msmt17+marketown average": {
+    "mAP": 46.49,
+    "R1": 48.57,
+    "cam_knn": 72.3,
+    "cam_chance": 50.9,
+    "mAP_ccn": 50.48,
+    "R1_ccn": 51.14,
+    "cam_knn_ccn": 65.1
+   },
+   "market+msmt17+marketown agree + 0.5 conflict": {
+    "mAP": 45.2,
+    "R1": 46.5,
+    "cam_knn": 74.3,
+    "cam_chance": 50.9,
+    "mAP_ccn": 49.98,
+    "R1_ccn": 51.21,
+    "cam_knn_ccn": 66.4
+   }
+  }
+ },
+ "minutes": {
+  "e10": 10.7
+ }
+}

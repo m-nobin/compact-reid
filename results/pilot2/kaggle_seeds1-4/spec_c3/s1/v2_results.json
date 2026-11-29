@@ -1,0 +1,202 @@
+{
+ "e10": {
+  "market": {
+   "cuhk03 specialist alone": {
+    "mAP": 52.08,
+    "R1": 73.13,
+    "cam_knn": 58.5,
+    "cam_chance": 22.8,
+    "mAP_ccn": 59.85,
+    "R1_ccn": 79.13,
+    "cam_knn_ccn": 52.4
+   },
+   "msmt17+cuhk03 average": {
+    "mAP": 64.6,
+    "R1": 83.76,
+    "cam_knn": 53.5,
+    "cam_chance": 22.8,
+    "mAP_ccn": 70.19,
+    "R1_ccn": 87.02,
+    "cam_knn_ccn": 47.8
+   },
+   "msmt17+cuhk03 agree + 0.5 conflict": {
+    "mAP": 64.22,
+    "R1": 83.34,
+    "cam_knn": 53.7,
+    "cam_chance": 22.8,
+    "mAP_ccn": 69.99,
+    "R1_ccn": 86.73,
+    "cam_knn_ccn": 47.5
+   },
+   "msmt17+cuhk03 agree only": {
+    "mAP": 63.24,
+    "R1": 82.45,
+    "cam_knn": 54.3,
+    "cam_chance": 22.8,
+    "mAP_ccn": 69.29,
+    "R1_ccn": 86.1,
+    "cam_knn_ccn": 47.9
+   },
+   "market+cuhk03 average": {
+    "mAP": 79.01,
+    "R1": 89.85,
+    "cam_knn": 48.5,
+    "cam_chance": 22.8,
+    "mAP_ccn": 81.35,
+    "R1_ccn": 91.69,
+    "cam_knn_ccn": 44.4
+   },
+   "market+msmt17+cuhk03 average": {
+    "mAP": 78.4,
+    "R1": 90.44,
+    "cam_knn": 48.6,
+    "cam_chance": 22.8,
+    "mAP_ccn": 81.12,
+    "R1_ccn": 92.16,
+    "cam_knn_ccn": 44.6
+   },
+   "market+msmt17+cuhk03 agree + 0.5 conflict": {
+    "mAP": 77.25,
+    "R1": 89.85,
+    "cam_knn": 49.0,
+    "cam_chance": 22.8,
+    "mAP_ccn": 80.49,
+    "R1_ccn": 91.89,
+    "cam_knn_ccn": 44.6
+   }
+  },
+  "cuhk03-detected": {
+   "cuhk03 specialist alone": {
+    "mAP": 82.02,
+    "R1": 83.36,
+    "cam_knn": 55.3,
+    "cam_chance": 50.9,
+    "mAP_ccn": 81.79,
+    "R1_ccn": 83.14,
+    "cam_knn_ccn": 54.4
+   },
+   "msmt17+cuhk03 average": {
+    "mAP": 71.07,
+    "R1": 73.07,
+    "cam_knn": 60.0,
+    "cam_chance": 50.9,
+    "mAP_ccn": 71.29,
+    "R1_ccn": 72.86,
+    "cam_knn_ccn": 57.0
+   },
+   "msmt17+cuhk03 agree + 0.5 conflict": {
+    "mAP": 70.35,
+    "R1": 73.07,
+    "cam_knn": 60.9,
+    "cam_chance": 50.9,
+    "mAP_ccn": 70.7,
+    "R1_ccn": 72.57,
+    "cam_knn_ccn": 57.9
+   },
+   "msmt17+cuhk03 agree only": {
+    "mAP": 68.92,
+    "R1": 71.14,
+    "cam_knn": 62.9,
+    "cam_chance": 50.9,
+    "mAP_ccn": 69.61,
+    "R1_ccn": 71.93,
+    "cam_knn_ccn": 59.1
+   },
+   "market+cuhk03 average": {
+    "mAP": 70.6,
+    "R1": 72.29,
+    "cam_knn": 58.9,
+    "cam_chance": 50.9,
+    "mAP_ccn": 70.71,
+    "R1_ccn": 72.14,
+    "cam_knn_ccn": 56.9
+   },
+   "market+msmt17+cuhk03 average": {
+    "mAP": 63.53,
+    "R1": 65.5,
+    "cam_knn": 62.6,
+    "cam_chance": 50.9,
+    "mAP_ccn": 65.33,
+    "R1_ccn": 67.21,
+    "cam_knn_ccn": 58.8
+   },
+   "market+msmt17+cuhk03 agree + 0.5 conflict": {
+    "mAP": 58.4,
+    "R1": 59.57,
+    "cam_knn": 66.8,
+    "cam_chance": 50.9,
+    "mAP_ccn": 60.87,
+    "R1_ccn": 61.93,
+    "cam_knn_ccn": 62.2
+   }
+  },
+  "cuhk03-labeled": {
+   "cuhk03 specialist alone": {
+    "mAP": 82.45,
+    "R1": 83.57,
+    "cam_knn": 56.0,
+    "cam_chance": 50.9,
+    "mAP_ccn": 82.48,
+    "R1_ccn": 83.79,
+    "cam_knn_ccn": 54.5
+   },
+   "msmt17+cuhk03 average": {
+    "mAP": 72.29,
+    "R1": 73.64,
+    "cam_knn": 60.6,
+    "cam_chance": 50.9,
+    "mAP_ccn": 72.81,
+    "R1_ccn": 74.5,
+    "cam_knn_ccn": 56.8
+   },
+   "msmt17+cuhk03 agree + 0.5 conflict": {
+    "mAP": 71.51,
+    "R1": 73.29,
+    "cam_knn": 61.5,
+    "cam_chance": 50.9,
+    "mAP_ccn": 72.03,
+    "R1_ccn": 73.57,
+    "cam_knn_ccn": 57.5
+   },
+   "msmt17+cuhk03 agree only": {
+    "mAP": 70.07,
+    "R1": 72.64,
+    "cam_knn": 62.6,
+    "cam_chance": 50.9,
+    "mAP_ccn": 70.94,
+    "R1_ccn": 73.0,
+    "cam_knn_ccn": 58.5
+   },
+   "market+cuhk03 average": {
+    "mAP": 71.54,
+    "R1": 73.21,
+    "cam_knn": 59.8,
+    "cam_chance": 50.9,
+    "mAP_ccn": 72.13,
+    "R1_ccn": 73.14,
+    "cam_knn_ccn": 57.5
+   },
+   "market+msmt17+cuhk03 average": {
+    "mAP": 65.0,
+    "R1": 66.07,
+    "cam_knn": 62.6,
+    "cam_chance": 50.9,
+    "mAP_ccn": 66.71,
+    "R1_ccn": 67.71,
+    "cam_knn_ccn": 58.4
+   },
+   "market+msmt17+cuhk03 agree + 0.5 conflict": {
+    "mAP": 59.36,
+    "R1": 59.71,
+    "cam_knn": 67.1,
+    "cam_chance": 50.9,
+    "mAP_ccn": 62.31,
+    "R1_ccn": 63.29,
+    "cam_knn_ccn": 62.0
+   }
+  }
+ },
+ "minutes": {
+  "e10": 10.7
+ }
+}

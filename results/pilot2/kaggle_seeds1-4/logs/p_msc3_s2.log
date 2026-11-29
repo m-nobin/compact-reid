@@ -1,0 +1,26 @@
+[data] market/train: 7365 images, 767 identities
+[data] market/query: 1400 images, 700 identities
+[data] market/gallery: 5332 images, 700 identities
+[teacher] loaded 152 tensors from merged_msmt17_cuhk03.pth
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 10233.58it/s]
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 6854.62it/s]
+[teacher] loaded 152 tensors from merged_msmt17_cuhk03.pth
+[train:kdprune-attn_inherit12_s2] 767 ids, 7365 images, 93 steps/epoch, device cuda:0
+[train:kdprune-attn_inherit12_s2] epoch 1/8 lr 0.001 sec 40.905 kd 0.038 rel 0.004 relev 0.320
+[train:kdprune-attn_inherit12_s2] epoch 2/8 lr 0.001 sec 42.176 kd 0.029 rel 0.003 relev 0.190
+[train:kdprune-attn_inherit12_s2] epoch 3/8 lr 0.001 sec 43.014 kd 0.029 rel 0.003 relev 0.170
+[train:kdprune-attn_inherit12_s2] epoch 4/8 lr 0.001 sec 44.925 kd 0.022 rel 0.002 relev 0.158
+[train:kdprune-attn_inherit12_s2] epoch 5/8 lr 0.000 sec 46.109 kd 0.020 rel 0.002 relev 0.148
+[train:kdprune-attn_inherit12_s2] epoch 6/8 lr 0.000 sec 47.576 kd 0.017 rel 0.001 relev 0.138
+[train:kdprune-attn_inherit12_s2] epoch 7/8 lr 0.000 sec 47.894 kd 0.015 rel 0.001 relev 0.130
+[train:kdprune-attn_inherit12_s2] epoch 8/8 lr 0.000 sec 46.966 kd 0.017 rel 0.001 relev 0.128
+[train:kdprune-attn_inherit12_s2] evaluating (scorer pruning)
+  keep 1.00 [none] mAP 72.1 R1 73.9
+  keep 0.70 [scorer] mAP 71.8 R1 73.9  same-budget mAP 71.5
+  keep 0.50 [scorer] mAP 71.0 R1 73.3  same-budget mAP 69.2
+  keep 0.35 [scorer] mAP 68.1 R1 70.6  same-budget mAP 64.1
+[train:kdprune-attn_inherit12_s2] control: random token dropping at test time
+  keep 0.70 [random] mAP 69.5 R1 71.1  same-budget mAP 66.6
+  keep 0.50 [random] mAP 65.2 R1 65.9  same-budget mAP 58.4
+  keep 0.35 [random] mAP 59.5 R1 60.9  same-budget mAP 46.2
+[train:kdprune-attn_inherit12_s2] done -> /kaggle/working/results_v2_inh/msc3_s2/student_kdprune-attn_inherit12_s2.pt

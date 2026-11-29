@@ -1,0 +1,4 @@
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[teacher] loaded 152 tensors from ViT-B-16_market.pth
+[teacher] loaded 152 tensors from ViT-B-16_msmt17.pth
+PREP_OK

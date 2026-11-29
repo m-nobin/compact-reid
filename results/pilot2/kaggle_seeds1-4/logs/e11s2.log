@@ -1,0 +1,60 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+[teacher] loaded 152 tensors from ViT-B-16_market.pth
+[teacher] loaded 152 tensors from ViT-B-16_msmt17.pth
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 11676.27it/s]
+[v2] generalist: loaded 152 tensors from openai/clip-vit-base-patch16
+[e11] cuhksysu specialist alone
+  cuhksysu specialist alone          mAP  13.7 R1  33.9 | cam-kNN  82.4 (chance 23) | +CCN mAP  26.0 R1  48.3 cam-kNN  73.9
+  cuhksysu specialist alone          mAP   1.4 R1   0.9 | cam-kNN  99.1 (chance 51) | +CCN mAP   5.9 R1   4.6 cam-kNN  98.3
+  cuhksysu specialist alone          mAP   1.7 R1   1.1 | cam-kNN  99.1 (chance 51) | +CCN mAP   6.4 R1   5.1 cam-kNN  97.8
+[e11] market+msmt17+cuhksysu average
+  market+msmt17+cuhksysu average     mAP   1.6 R1   7.5 | cam-kNN  72.5 (chance 23) | +CCN mAP   5.0 R1  17.2 cam-kNN  64.3
+  market+msmt17+cuhksysu average     mAP   1.1 R1   1.0 | cam-kNN  95.0 (chance 51) | +CCN mAP   2.9 R1   2.6 cam-kNN  92.8
+  market+msmt17+cuhksysu average     mAP   1.0 R1   0.6 | cam-kNN  94.8 (chance 51) | +CCN mAP   2.7 R1   1.8 cam-kNN  92.9
+[e11] market+msmt17+cuhksysu agree + 0.5 conflict
+  market+msmt17+cuhksysu agree + 0.5 conflict mAP  53.0 R1  75.4 | cam-kNN  58.8 (chance 23) | +CCN mAP  65.4 R1  83.8 cam-kNN  50.0
+  market+msmt17+cuhksysu agree + 0.5 conflict mAP  13.8 R1  14.3 | cam-kNN  91.8 (chance 51) | +CCN mAP  25.3 R1  25.8 cam-kNN  82.4
+  market+msmt17+cuhksysu agree + 0.5 conflict mAP  14.4 R1  14.6 | cam-kNN  91.9 (chance 51) | +CCN mAP  26.6 R1  27.1 cam-kNN  82.3
+[e11] market+msmt17+cuhksysu mean x1.25
+  market+msmt17+cuhksysu mean x1.25  mAP   1.9 R1   7.8 | cam-kNN  83.3 (chance 23) | +CCN mAP   5.8 R1  16.8 cam-kNN  76.0
+  market+msmt17+cuhksysu mean x1.25  mAP   0.5 R1   0.1 | cam-kNN  97.4 (chance 51) | +CCN mAP   1.2 R1   0.7 cam-kNN  95.6
+  market+msmt17+cuhksysu mean x1.25  mAP   0.5 R1   0.4 | cam-kNN  97.3 (chance 51) | +CCN mAP   1.3 R1   0.7 cam-kNN  95.7
+[e11] market+msmt17+cuhksysu mean x1.5
+  market+msmt17+cuhksysu mean x1.5   mAP   3.6 R1  12.6 | cam-kNN  86.1 (chance 23) | +CCN mAP   9.8 R1  23.4 cam-kNN  79.9
+  market+msmt17+cuhksysu mean x1.5   mAP   0.6 R1   0.4 | cam-kNN  98.7 (chance 51) | +CCN mAP   2.0 R1   1.4 cam-kNN  97.9
+  market+msmt17+cuhksysu mean x1.5   mAP   0.7 R1   0.3 | cam-kNN  98.9 (chance 51) | +CCN mAP   2.1 R1   1.4 cam-kNN  98.1
+[e11] msmt17+cuhksysu average
+  msmt17+cuhksysu average            mAP   3.3 R1  12.0 | cam-kNN  85.9 (chance 23) | +CCN mAP   9.1 R1  23.1 cam-kNN  79.4
+  msmt17+cuhksysu average            mAP   0.6 R1   0.4 | cam-kNN  98.6 (chance 51) | +CCN mAP   2.1 R1   1.6 cam-kNN  97.4
+  msmt17+cuhksysu average            mAP   0.7 R1   0.2 | cam-kNN  98.8 (chance 51) | +CCN mAP   2.0 R1   1.3 cam-kNN  97.9
+[e11] market+cuhksysu average
+  market+cuhksysu average            mAP   3.7 R1  12.8 | cam-kNN  85.7 (chance 23) | +CCN mAP  10.2 R1  24.5 cam-kNN  79.3
+  market+cuhksysu average            mAP   0.6 R1   0.1 | cam-kNN  98.9 (chance 51) | +CCN mAP   2.1 R1   1.2 cam-kNN  97.6
+  market+cuhksysu average            mAP   0.7 R1   0.4 | cam-kNN  98.9 (chance 51) | +CCN mAP   2.1 R1   1.2 cam-kNN  98.1
+[e11] msmt17+cuhksysu+cuhk03 average
+  msmt17+cuhksysu+cuhk03 average     mAP   3.1 R1  13.4 | cam-kNN  68.0 (chance 23) | +CCN mAP   7.9 R1  25.0 cam-kNN  60.6
+  msmt17+cuhksysu+cuhk03 average     mAP   2.3 R1   1.7 | cam-kNN  94.2 (chance 51) | +CCN mAP   6.3 R1   5.5 cam-kNN  90.8
+  msmt17+cuhksysu+cuhk03 average     mAP   2.6 R1   2.8 | cam-kNN  94.0 (chance 51) | +CCN mAP   6.4 R1   6.4 cam-kNN  91.4
+[e11] msmt17+cuhksysu+cuhk03 agree + 0.5 conflict
+  msmt17+cuhksysu+cuhk03 agree + 0.5 conflict mAP  43.6 R1  67.0 | cam-kNN  63.0 (chance 23) | +CCN mAP  58.0 R1  78.7 cam-kNN  53.2
+  msmt17+cuhksysu+cuhk03 agree + 0.5 conflict mAP  28.1 R1  29.5 | cam-kNN  88.4 (chance 51) | +CCN mAP  40.7 R1  41.4 cam-kNN  76.8
+  msmt17+cuhksysu+cuhk03 agree + 0.5 conflict mAP  28.9 R1  29.4 | cam-kNN  88.6 (chance 51) | +CCN mAP  42.5 R1  43.2 cam-kNN  76.4
+[e11] msmt17+cuhksysu+cuhk03 mean x1.25
+  msmt17+cuhksysu+cuhk03 mean x1.25  mAP   2.0 R1   8.4 | cam-kNN  81.9 (chance 23) | +CCN mAP   5.6 R1  16.9 cam-kNN  74.3
+  msmt17+cuhksysu+cuhk03 mean x1.25  mAP   0.5 R1   0.2 | cam-kNN  96.9 (chance 51) | +CCN mAP   1.5 R1   0.9 cam-kNN  95.0
+  msmt17+cuhksysu+cuhk03 mean x1.25  mAP   0.5 R1   0.3 | cam-kNN  96.5 (chance 51) | +CCN mAP   1.7 R1   1.4 cam-kNN  95.8
+[e11] cuhksysu+cuhk03 average
+  cuhksysu+cuhk03 average            mAP   2.9 R1  10.2 | cam-kNN  85.8 (chance 23) | +CCN mAP   8.0 R1  20.1 cam-kNN  79.9
+  cuhksysu+cuhk03 average            mAP   0.6 R1   0.3 | cam-kNN  98.8 (chance 51) | +CCN mAP   2.0 R1   1.1 cam-kNN  97.9
+  cuhksysu+cuhk03 average            mAP   0.7 R1   0.4 | cam-kNN  98.8 (chance 51) | +CCN mAP   2.0 R1   1.0 cam-kNN  97.7
+[e11] market+msmt17+cuhksysu+cuhk03 average
+  market+msmt17+cuhksysu+cuhk03 average mAP  49.3 R1  72.0 | cam-kNN  59.2 (chance 23) | +CCN mAP  63.5 R1  82.5 cam-kNN  50.9
+  market+msmt17+cuhksysu+cuhk03 average mAP  26.7 R1  28.1 | cam-kNN  87.5 (chance 51) | +CCN mAP  38.4 R1  39.6 cam-kNN  76.1
+  market+msmt17+cuhksysu+cuhk03 average mAP  27.4 R1  28.2 | cam-kNN  87.7 (chance 51) | +CCN mAP  40.4 R1  41.2 cam-kNN  76.1
+[v2] stage e11 done in 17.1 min -> /kaggle/working/spec_cs/s2/v2_results.json
