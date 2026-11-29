@@ -165,11 +165,15 @@ class ClipReIDTeacher(nn.Module):
                 else:
                     raise ValueError(criterion)
                 t, keep_idx = select_tokens(t, s, keep_ratio, fuse=fuse)
-            want = need_maps or (criterion == "attn" and i == prune_layer - 1)
+            if need_maps == "last":  # only the last block's CLS attention (cheaper than every block)
+                want_map = i == self.depth - 1
+            else:
+                want_map = bool(need_maps)
+            want = want_map or (criterion == "attn" and i == prune_layer - 1)
             t, a = blk(t, need_cls_attn=want)
             if want:
                 last_attn = a[:, :N_PATCH] if a is not None else None
-                if need_maps:
+                if want_map:
                     maps.append(a)
         out = self.head(t)
         out["keep_idx"] = keep_idx
@@ -178,8 +182,12 @@ class ClipReIDTeacher(nn.Module):
         return out
 
     @torch.no_grad()
-    def kd_targets(self, x):
-        """One unpruned pass -> (1280-d feature, language relevance map B x 128) for distillation."""
+    def kd_targets(self, x, target="lang"):
+        """One unpruned pass -> (1280-d feature, relevance map B x 128) for distillation.
+        target='lang': language relevance map. target='attn': log of the last block's CLS attention."""
+        if target == "attn":
+            out = self.forward(x, need_maps="last")
+            return out["feat"].float(), torch.log(out["cls_attn"][-1].float() + 1e-8)
         out = self.forward(x)
         tok = F.normalize(out["tokens_proj"][:, 1:].float(), dim=-1)
         lang = (tok @ self.text_pos.T).amax(-1) - (tok @ self.text_neg.T).amax(-1)

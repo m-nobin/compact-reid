@@ -80,6 +80,8 @@ def main(argv=None):
     ap.add_argument("--w_kd", type=float, default=1.0)
     ap.add_argument("--w_rel", type=float, default=5.0)
     ap.add_argument("--w_relev", type=float, default=1.0)
+    ap.add_argument("--relev", choices=("lang", "attn"), default="lang",
+                    help="what the token scorer learns: the language relevance map or the teacher's last-block CLS attention")
     ap.add_argument("--teacher_feats", default=None, help="teacher_features_market.pt from the pilot (asymmetric eval)")
     ap.add_argument("--gpu", type=int, default=0)
     ap.add_argument("--out", default="results")
@@ -93,7 +95,7 @@ def main(argv=None):
     np.random.seed(args.seed)
     device = torch.device(f"cuda:{args.gpu}" if torch.cuda.is_available() else "cpu")
     os.makedirs(args.out, exist_ok=True)
-    tag = f"{args.variant}_{args.arch}_s{args.seed}"
+    tag = f"{args.variant}{'-attn' if args.relev == 'attn' and args.variant == 'kdprune' else ''}_{args.arch}_s{args.seed}"
     if args.smoke:
         args.data = args.data or make_synthetic_market(os.path.join(args.cache, "synthetic"))
         args.epochs, args.p, args.no_pretrained = min(args.epochs, 2), 4, True
@@ -137,14 +139,14 @@ def main(argv=None):
             keep = float(rng.choice(args.keeps)) if prune else 1.0
             with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=device.type == "cuda"):
                 if teacher is not None:
-                    t_feat, t_lang = teacher.kd_targets(x)
+                    t_feat, t_lang = teacher.kd_targets(x, args.relev if args.variant == "kdprune" else "lang")
                 o = model(x, keep, "scorer" if args.variant == "kdprune" else "random")
                 losses = {"id": args.w_id * ce(o["logits"], y), "tri": args.w_tri * triplet_hard(o["feat"], y)}
                 if teacher is not None:
                     losses["kd"] = args.w_kd * kd_embed(o["proj"], t_feat)
                     losses["rel"] = args.w_rel * kd_relation(o["feat"], t_feat)
                 if args.variant == "kdprune":
-                    losses["relev"] = args.w_relev * kd_relevance(o["scores"], t_lang)
+                    losses["relev"] = args.w_relev * kd_relevance(o["scores"], t_lang, tau_t=1.0 if args.relev == "attn" else 0.05)
                 loss = sum(losses.values())
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()

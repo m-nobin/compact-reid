@@ -1,0 +1,566 @@
+"""Pilot 2: cross-dataset person ReID with a composed teacher, token pruning and confident adaptive budgets.
+
+Stages (each writes into <out>/v2_results.json, so a stage can be re-run alone):
+  e1  cross-dataset baselines without any training:
+        S   = CLIP-ReID specialist (Market or MSMT17 weights)
+        G   = original OpenAI CLIP ViT-B/16 image encoder (generalist, never fine-tuned for ReID)
+        cat = concat(S, G) features;  wise = weight-space interpolation (1-a)*G + a*S  (WiSE-FT)
+      each with and without per-camera feature normalisation (CCN, Song et al., ICLR 2025),
+      plus a camera-bias score (how well a 10-NN vote on the features predicts the camera).
+  e2  composed teacher: frozen S reads frozen G through small cross-attention bridges (in the spirit of
+      CALM, Bansal et al., ICLR 2024). Only the bridges train, on the source set, with ID losses and a
+      consistency loss under simulated camera changes. 'self' is the control with no G (S reads itself).
+  e3  does dropping background tokens reduce camera bias on an unseen dataset? (teacher, training-free)
+  e4  student with an attention-taught token scorer, then per-image token budgets with a threshold
+      calibrated on UNLABELLED target images (Learn-then-Test, as in Confident Adaptive Language Modeling,
+      Schuster et al., NeurIPS 2022): the pruned result must agree with the full-token result.
+
+No target labels are used for training, model selection or calibration. Labels of the target test split are
+read only to report mAP / Rank-1.
+"""
+import argparse
+import json
+import math
+import os
+import time
+
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+from .data import CachedSplit, PKSampler, gpu_augment, make_synthetic_market, prepare_dataset
+from .evaluate import evaluate, extract
+from .losses import CrossEntropyLabelSmooth, triplet_hard
+from .prune import N_PATCH, random_scores
+from .teacher import ClipReIDTeacher
+
+OPENAI_MEAN = (0.48145466, 0.4578275, 0.40821073)
+OPENAI_STD = (0.26862954, 0.26130258, 0.27577711)
+
+
+# ====================================================================== models
+def load_specialist(path, device, allow_random=False):
+    if path and os.path.exists(path):
+        m = ClipReIDTeacher.from_checkpoint(path)
+    elif allow_random:
+        print(f"[v2] WARNING: {path} not found, RANDOM specialist (smoke test only)")
+        m = ClipReIDTeacher()
+    else:
+        raise FileNotFoundError(path)
+    for p in m.parameters():
+        p.requires_grad_(False)
+    return m.to(device).eval()
+
+
+def _resize_pos(pos, new_hw=(16, 8)):
+    """197 x D CLIP position embedding (14 x 14 grid) -> (1 + 16*8) x D, bilinear, as CLIP-ReID does."""
+    cls, grid = pos[:1], pos[1:]
+    g = int(round(grid.shape[0] ** 0.5))
+    grid = grid.reshape(1, g, g, -1).permute(0, 3, 1, 2)
+    grid = F.interpolate(grid, size=new_hw, mode="bilinear", align_corners=False)
+    return torch.cat([cls, grid.permute(0, 2, 3, 1).reshape(new_hw[0] * new_hw[1], -1)], 0)
+
+
+def load_generalist(device, name="openai/clip-vit-base-patch16", allow_random=False):
+    """Original CLIP ViT-B/16 image encoder in the same module layout as the specialist."""
+    g = ClipReIDTeacher()
+    try:
+        from transformers import CLIPModel
+        sd = CLIPModel.from_pretrained(name).state_dict()
+        v, new = "vision_model.", {}
+        new["class_embedding"] = sd[v + "embeddings.class_embedding"]
+        new["conv1.weight"] = sd[v + "embeddings.patch_embedding.weight"]
+        new["positional_embedding"] = _resize_pos(sd[v + "embeddings.position_embedding.weight"].float())
+        for a, b in (("ln_pre", "pre_layrnorm"), ("ln_post", "post_layernorm")):
+            new[a + ".weight"], new[a + ".bias"] = sd[v + b + ".weight"], sd[v + b + ".bias"]
+        for i in range(12):
+            p, q = f"{v}encoder.layers.{i}.", f"transformer.resblocks.{i}."
+            new[q + "attn.in_proj_weight"] = torch.cat([sd[p + f"self_attn.{n}_proj.weight"] for n in "qkv"])
+            new[q + "attn.in_proj_bias"] = torch.cat([sd[p + f"self_attn.{n}_proj.bias"] for n in "qkv"])
+            new[q + "attn.out_proj.weight"], new[q + "attn.out_proj.bias"] = sd[p + "self_attn.out_proj.weight"], sd[p + "self_attn.out_proj.bias"]
+            for a, b in (("ln_1", "layer_norm1"), ("ln_2", "layer_norm2"), ("mlp.c_fc", "mlp.fc1"), ("mlp.c_proj", "mlp.fc2")):
+                new[q + a + ".weight"], new[q + a + ".bias"] = sd[p + b + ".weight"], sd[p + b + ".bias"]
+        new["proj"] = sd["visual_projection.weight"].T.contiguous()
+        missing, unexpected = g.load_state_dict({k: t.float() for k, t in new.items()}, strict=False)
+        missing = [m for m in missing if m not in ("mean", "std")]
+        assert not missing and not unexpected, (missing[:4], unexpected[:4])
+        print(f"[v2] generalist: loaded {len(new)} tensors from {name}")
+    except Exception as e:
+        if not allow_random:
+            raise
+        print(f"[v2] WARNING: generalist unavailable ({type(e).__name__}), RANDOM weights (smoke test only)")
+    g.mean.copy_(torch.tensor(OPENAI_MEAN).view(1, 3, 1, 1))
+    g.std.copy_(torch.tensor(OPENAI_STD).view(1, 3, 1, 1))
+    for p in g.parameters():
+        p.requires_grad_(False)
+    return g.to(device).eval()
+
+
+def wise_ft(s, g, alpha):
+    """Weight-space ensemble: (1 - alpha) * generalist + alpha * specialist (Wortsman et al., CVPR 2022)."""
+    m = ClipReIDTeacher()
+    sd_s, sd_g = s.state_dict(), g.state_dict()
+    out = {}
+    for k, t in sd_s.items():
+        out[k] = t.clone() if k in ("mean", "std") else (1 - alpha) * sd_g[k].to(t.device) + alpha * t
+    m.load_state_dict(out)
+    return m.to(next(s.parameters()).device).eval()
+
+
+def run_blocks(model, t, start, end, collect=()):
+    """Run transformer blocks [start, end); return (tokens, {layer: tokens after that many blocks})."""
+    got = {}
+    for i in range(start, end):
+        t, _ = model.transformer.resblocks[i](t)
+        if i + 1 in collect:
+            got[i + 1] = t
+    return t, got
+
+
+class Bridge(nn.Module):
+    """Anchor tokens read augmenting-model tokens: x <- x + CrossAttn(LN(x), LN(W g)). Starts as identity."""
+
+    def __init__(self, d=768, d_aug=768, heads=8):
+        super().__init__()
+        self.proj = nn.Linear(d_aug, d)
+        self.ln_q, self.ln_kv = nn.LayerNorm(d), nn.LayerNorm(d)
+        self.attn = nn.MultiheadAttention(d, heads, batch_first=True)
+        self.out = nn.Linear(d, d)
+        nn.init.zeros_(self.out.weight)
+        nn.init.zeros_(self.out.bias)
+
+    def forward(self, x, g):
+        kv = self.ln_kv(self.proj(g))
+        a = self.attn(self.ln_q(x), kv, kv, need_weights=False)[0]
+        return x + self.out(a)
+
+
+class Composer(nn.Module):
+    """Frozen specialist S (anchor) + frozen generalist G (augmenting model) + trainable bridges.
+
+    mode='compose': bridges read G's tokens.  mode='self': bridges read S's own earlier tokens (control:
+    same number of new parameters, no second model)."""
+
+    def __init__(self, s, g, num_classes, anchor_layers=(9, 10, 11), aug_layers=(6, 9, 12), mode="compose"):
+        super().__init__()
+        self.s, self.g, self.mode = s, g, mode
+        self.anchor_layers, self.aug_layers = tuple(anchor_layers), tuple(aug_layers)
+        self.bridges = nn.ModuleList([Bridge() for _ in anchor_layers])
+        self.bn = nn.BatchNorm1d(1280)
+        self.bn.bias.requires_grad_(False)
+        self.classifier = nn.Linear(1280, num_classes, bias=False)
+        nn.init.normal_(self.classifier.weight, std=0.001)
+
+    def trainable(self):
+        return [p for n, p in self.named_parameters() if not n.startswith(("s.", "g.")) and p.requires_grad]
+
+    def forward(self, x):
+        first = min(self.anchor_layers)
+        with torch.no_grad():
+            if self.mode == "compose":
+                _, aug = run_blocks(self.g, self.g.embed(x), 0, max(self.aug_layers), collect=self.aug_layers)
+                t, _ = run_blocks(self.s, self.s.embed(x), 0, first)
+            else:  # self: read the specialist's own tokens from earlier layers
+                lay = tuple(min(l, first) for l in self.aug_layers)
+                t, aug = run_blocks(self.s, self.s.embed(x), 0, first, collect=lay)
+                aug = {l: aug[min(l, first)] for l in self.aug_layers}
+        for i in range(first, self.s.depth):
+            if i in self.anchor_layers:
+                j = self.anchor_layers.index(i)
+                t = self.bridges[j](t, aug[self.aug_layers[j]])
+            t, _ = self.s.transformer.resblocks[i](t)
+        out = self.s.head(t)
+        if self.training:
+            out["logits"] = self.classifier(self.bn(out["feat"].float()))
+        return out
+
+
+def virtual_camera(x):
+    """Simulate a different camera: per-image brightness, contrast, gamma, colour cast, saturation, blur, noise.
+    x: B x 3 x H x W in [0, 1]."""
+    b, dev = x.shape[0], x.device
+    u = lambda lo, hi: torch.empty(b, 1, 1, 1, device=dev).uniform_(lo, hi)
+    x = x.clamp(1e-4, 1) ** u(0.7, 1.5)
+    x = x * torch.empty(b, 3, 1, 1, device=dev).uniform_(0.8, 1.2)  # colour temperature
+    grey = x.mean(1, keepdim=True)
+    x = grey + (x - grey) * u(0.4, 1.4)
+    mean = x.mean((1, 2, 3), keepdim=True)
+    x = (mean + (x - mean) * u(0.6, 1.4)) * u(0.7, 1.3)
+    h, w = x.shape[-2:]
+    f = float(np.random.uniform(1.0, 2.5))  # resolution loss (one factor per batch keeps it fast)
+    if f > 1.1:
+        x = F.interpolate(F.interpolate(x, size=(int(h / f), int(w / f)), mode="bilinear", align_corners=False),
+                          size=(h, w), mode="bilinear", align_corners=False)
+    x = x + torch.randn_like(x) * u(0.0, 0.03)
+    return x.clamp(0, 1)
+
+
+# ====================================================================== test-time tools
+def ccn(feats, cams):
+    """Camera-specific feature normalisation: per camera, subtract the mean and divide by the std of the
+    (unlabelled) features from that camera. feats: list of arrays sharing a camera vocabulary."""
+    allf, allc = np.concatenate(feats), np.concatenate(cams)
+    out = np.empty_like(allf)
+    for c in np.unique(allc):
+        m = allc == c
+        out[m] = (allf[m] - allf[m].mean(0)) / (allf[m].std(0) + 1e-6)
+    out /= np.linalg.norm(out, axis=1, keepdims=True) + 1e-12
+    res, s = [], 0
+    for f in feats:
+        res.append(out[s:s + len(f)])
+        s += len(f)
+    return res
+
+
+def camera_knn(gf, cams, k=10, device="cpu", chunk=2048):
+    """Camera bias: accuracy of predicting an image's camera from its k nearest neighbours' cameras.
+    Returns (accuracy %, chance % = share of the largest camera)."""
+    g = torch.from_numpy(gf).to(device)
+    c = torch.from_numpy(cams).to(device)
+    ncam = int(cams.max()) + 1
+    hit = 0
+    for s in range(0, len(g), chunk):
+        sim = g[s:s + chunk] @ g.T
+        sim[torch.arange(sim.shape[0]), torch.arange(s, s + sim.shape[0])] = -2  # leave one out
+        nn_c = c[sim.topk(k, dim=1).indices]
+        votes = F.one_hot(nn_c, ncam).sum(1)
+        hit += (votes.argmax(1) == c[s:s + chunk]).sum().item()
+    return 100.0 * hit / len(g), 100.0 * np.bincount(cams).max() / len(cams)
+
+
+def report(name, qf, gf, q, g, device, store, with_ccn=True):
+    m = evaluate(qf, gf, q.pids, g.pids, q.camids, g.camids)
+    row = {"mAP": round(m["mAP"], 2), "R1": round(m["R1"], 2)}
+    acc, chance = camera_knn(gf, g.camids, device=device)
+    row["cam_knn"], row["cam_chance"] = round(acc, 1), round(chance, 1)
+    if with_ccn:
+        q2, g2 = ccn([qf, gf], [q.camids, g.camids])
+        m2 = evaluate(q2, g2, q.pids, g.pids, q.camids, g.camids)
+        row["mAP_ccn"], row["R1_ccn"] = round(m2["mAP"], 2), round(m2["R1"], 2)
+        row["cam_knn_ccn"] = round(camera_knn(g2, g.camids, device=device)[0], 1)
+    store[name] = row
+    print(f"  {name:34s} mAP {row['mAP']:5.1f} R1 {row['R1']:5.1f} | cam-kNN {row['cam_knn']:5.1f} (chance {row['cam_chance']:.0f})"
+          + (f" | +CCN mAP {row['mAP_ccn']:5.1f} R1 {row['R1_ccn']:5.1f} cam-kNN {row['cam_knn_ccn']:5.1f}" if with_ccn else ""), flush=True)
+    return row
+
+
+def l2(a):
+    return a / (np.linalg.norm(a, axis=1, keepdims=True) + 1e-12)
+
+
+# ====================================================================== stages
+def stage_e1(ctx, res):
+    dev, sets = ctx["device"], ctx["sets"]
+    g_model = ctx["G"]()
+    out = res.setdefault("e1", {})
+    for src, s_key in (("market", "S_ma"), ("msmt17", "S_ms")):
+        if ctx[s_key] is None:
+            continue
+        s_model = ctx[s_key]()
+        wise = {a: wise_ft(s_model, g_model, a) for a in (0.9, 0.7, 0.5)}
+        for tgt, (q, g) in sets.items():
+            key = f"{src}->{tgt}"
+            print(f"[e1] {key}", flush=True)
+            store = out.setdefault(key, {})
+            fs = [extract(lambda x: s_model(x)["feat"], sp, dev) for sp in (q, g)]
+            fg = ctx["gfeat"].get(tgt)
+            if fg is None:
+                fg = ctx["gfeat"][tgt] = [extract(lambda x: g_model(x)["feat"], sp, dev) for sp in (q, g)]
+            report("S (CLIP-ReID specialist)", fs[0], fs[1], q, g, dev, store)
+            report("G (original CLIP, zero-shot)", fg[0], fg[1], q, g, dev, store)
+            report("concat(S, G)", l2(np.concatenate([fs[0], fg[0]], 1)), l2(np.concatenate([fs[1], fg[1]], 1)), q, g, dev, store)
+            for a, wm in wise.items():
+                fw = [extract(lambda x: wm(x)["feat"], sp, dev) for sp in (q, g)]
+                report(f"WiSE-FT alpha={a}", fw[0], fw[1], q, g, dev, store)
+            ctx["sfeat"][key] = fs
+        del wise
+        ctx["free"](s_key)
+
+
+def stage_e2(ctx, res, mode="compose", tag=None):
+    """Train the bridges on Market train only; evaluate on every test set. Fixed schedule, no target peeking."""
+    dev, args = ctx["device"], ctx["args"]
+    train = ctx["train"]()
+    n_cls = int(train.pids.max()) + 1
+    model = Composer(ctx["S_ma"](), ctx["G"](), n_cls, mode=mode).to(dev)
+    params = model.trainable()
+    print(f"[e2:{mode}] trainable parameters: {sum(p.numel() for p in params) / 1e6:.1f} M", flush=True)
+    opt = torch.optim.AdamW(params, lr=args.e2_lr, weight_decay=0.05)
+    scaler = torch.amp.GradScaler("cuda", enabled=dev.type == "cuda")
+    ce = CrossEntropyLabelSmooth()
+    sampler = PKSampler(train.pids, 16, 4, seed=args.seed)
+    spe = len(sampler.epoch())
+    total, step, log = args.e2_epochs * spe, 0, []
+    for ep in range(args.e2_epochs):
+        model.train()
+        model.s.eval(); model.g.eval()
+        t0, sums, n = time.time(), {}, 0
+        for idx in sampler.epoch():
+            lr = args.e2_lr * (0.02 + 0.98 * 0.5 * (1 + math.cos(math.pi * step / total))) * min(1.0, (step + 1) / (2 * spe))
+            for gr in opt.param_groups:
+                gr["lr"] = lr
+            xw = gpu_augment(train.batch(idx, dev), erase_p=0.0)       # same geometry for both views
+            xs = gpu_augment(virtual_camera(xw), flip_p=0.0, pad=0, erase_p=0.5)  # new "camera" + erasing
+            y = torch.as_tensor(train.pids[idx], device=dev)
+            with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+                with torch.no_grad():
+                    clean = model.s(xw)["feat"].float()
+                o = model(xs)
+                f = o["feat"].float()
+                losses = {"id": ce(o["logits"], y), "tri": triplet_hard(f, y),
+                          "cons": args.e2_w_cons * (1 - F.cosine_similarity(f, clean, dim=1)).mean()}
+                loss = sum(losses.values())
+            opt.zero_grad(set_to_none=True)
+            scaler.scale(loss).backward()
+            scaler.step(opt)
+            scaler.update()
+            for k, v in losses.items():
+                sums[k] = sums.get(k, 0.0) + v.item()
+            n += 1
+            step += 1
+            if args.smoke and n >= 2:
+                break
+        rec = {"epoch": ep + 1, "sec": round(time.time() - t0, 1), **{k: round(v / n, 4) for k, v in sums.items()}}
+        log.append(rec)
+        print(f"[e2:{mode}] " + " ".join(f"{k} {v}" for k, v in rec.items()), flush=True)
+    model.eval()
+    out = res.setdefault("e2", {}).setdefault(tag or mode, {"log": log})
+    for tgt, (q, g) in ctx["sets"].items():
+        fq, fg = (extract(lambda x: model(x)["feat"], sp, dev) for sp in (q, g))
+        report(f"{tag or mode}: market->{tgt}", fq, fg, q, g, dev, out)
+    torch.save({k: v for k, v in model.state_dict().items() if not k.startswith(("s.", "g."))},
+               os.path.join(args.out, f"composer_{mode}.pt"))
+    del model
+    ctx["free"]("train")
+
+
+def stage_e3(ctx, res):
+    """Teacher, training-free: prune query AND gallery to the same budget; does camera bias drop?"""
+    dev, out = ctx["device"], res.setdefault("e3", {})
+    pairs = [("market", "S_ma", [t for t in ctx["sets"] if t != "market"][:1])]
+    if ctx["S_ms"] is not None:
+        pairs.append(("msmt17", "S_ms", ["market"]))
+    for src, s_key, tgts in pairs:
+        s_model = ctx[s_key]()
+
+        def pruned(x, keep, crit):
+            if crit == "attn_last":
+                sc = s_model(x, need_maps="last")["cls_attn"][-1].float()
+                return s_model(x, keep, 4, "given", scores=sc)["feat"]
+            return s_model(x, keep, 4, "random")["feat"]
+
+        for tgt in tgts:
+            q, g = ctx["sets"][tgt]
+            store = out.setdefault(f"{src}->{tgt}", {})
+            print(f"[e3] {src}->{tgt}", flush=True)
+            fs = ctx["sfeat"].get(f"{src}->{tgt}") or [extract(lambda x: s_model(x)["feat"], sp, dev) for sp in (q, g)]
+            report("no pruning (128 tokens)", fs[0], fs[1], q, g, dev, store)
+            for keep in (0.5, 0.35):
+                for crit in ("attn_last", "random"):
+                    fq, fg = (extract(lambda x: pruned(x, keep, crit), sp, dev) for sp in (q, g))
+                    report(f"keep {int(keep * 100)}% by {crit}", fq, fg, q, g, dev, store)
+        ctx["free"](s_key)
+
+
+def stage_e5(ctx, res):
+    """Two specialists from different sites (Market-1501 and MSMT17 weights), no MSMT17 data used here:
+    feature concat, weight averaging, then bridges that let the Market model read the MSMT17 model."""
+    dev, out = ctx["device"], res.setdefault("e5", {})
+    a, b = ctx["S_ma"](), ctx["S_ms"]()
+    soups = {w: wise_ft(a, b, w) for w in (0.5, 0.7)}  # w = weight of the Market model
+    for tgt, (q, g) in ctx["sets"].items():
+        store = out.setdefault(f"market+msmt17->{tgt}", {})
+        print(f"[e5] market+msmt17->{tgt}", flush=True)
+        fa = [extract(lambda x: a(x)["feat"], sp, dev) for sp in (q, g)]
+        fb = [extract(lambda x: b(x)["feat"], sp, dev) for sp in (q, g)]
+        report("concat(S_market, S_msmt17)", l2(np.concatenate([fa[0], fb[0]], 1)), l2(np.concatenate([fa[1], fb[1]], 1)), q, g, dev, store)
+        for w, m in soups.items():
+            f = [extract(lambda x: m(x)["feat"], sp, dev) for sp in (q, g)]
+            report(f"weight average {w}", f[0], f[1], q, g, dev, store)
+    del soups
+    ctx["G"] = ctx["S_ms"]  # the augmenting model is now the MSMT17 specialist
+    stage_e2(ctx, res, "compose", tag="compose_msmt17")
+
+
+def binom_cdf(k, n, p):
+    """P(Bin(n, p) <= k), exact, in log space."""
+    from math import lgamma, log, exp
+    if p <= 0:
+        return 1.0
+    tot = 0.0
+    for i in range(0, int(k) + 1):
+        tot += exp(lgamma(n + 1) - lgamma(i + 1) - lgamma(n - i + 1) + i * log(p) + (n - i) * log(1 - p))
+    return min(1.0, tot)
+
+
+def top1(qf, gf, exclude_self=None, device="cpu", chunk=2048):
+    g = torch.from_numpy(gf).to(device)
+    out = []
+    for s in range(0, len(qf), chunk):
+        sim = torch.from_numpy(qf[s:s + chunk]).to(device) @ g.T
+        if exclude_self is not None:
+            sim[torch.arange(sim.shape[0]), torch.from_numpy(exclude_self[s:s + chunk]).to(device)] = -2
+        out.append(sim.argmax(1).cpu())
+    return torch.cat(out).numpy()
+
+
+def stage_e4(ctx, res):
+    """Student with an attention-taught scorer (Market only), then label-free calibrated adaptive budgets."""
+    from . import train as train_mod
+    from .student import StudentReID
+    dev, args = ctx["device"], ctx["args"]
+    tag = f"kdprune-attn_vit_small_s{args.seed}"
+    ck = os.path.join(args.out, f"student_{tag}.pt")
+    if not os.path.exists(ck):
+        ctx["free"]("S_ma"); ctx["free"]("G"); ctx["free"]("train")
+        targv = ["--data", args.market, "--ckpt", args.ckpt_market or "none", "--variant", "kdprune", "--relev", "attn",
+                 "--epochs", str(args.e4_epochs), "--out", args.out, "--cache", args.cache, "--seed", str(args.seed)]
+        if args.smoke:
+            targv += ["--smoke", "--arch", "vit_tiny"]
+            tag = f"kdprune-attn_vit_tiny_s{args.seed}"
+            ck = os.path.join(args.out, f"student_{tag}.pt")
+        r = train_mod.main(targv)
+        res.setdefault("e4", {})["market_in_domain"] = r["eval"]
+        res["e4"]["market_random_drop"] = r.get("eval_random_drop")
+    st = torch.load(ck, map_location="cpu")
+    model = StudentReID(st["args"]["arch"], st["num_classes"], st["args"]["layer"], teacher_dim=1280, pretrained=False, scorer=True)
+    model.load_state_dict(st["model"])
+    model = model.to(dev).eval()
+    keeps = [0.35, 0.5, 0.7, 1.0]
+    out = res.setdefault("e4", {})
+
+    def feats_and_conf(split):
+        """Features at every budget + the scorer's confidence: softmax score mass inside the kept tokens."""
+        fs = {k: extract(lambda x: model.embed(x, k, "scorer" if k < 1 else "none"), split, dev) for k in keeps}
+        conf = []
+        with torch.no_grad():
+            for s in range(0, len(split), 256):
+                x = split.batch(slice(s, s + 256), dev)
+                with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=dev.type == "cuda"):
+                    sc = model(x, 1.0, "none")["scores"].float()
+                p = torch.softmax(sc, 1).sort(1, descending=True).values.cumsum(1)
+                conf.append(torch.stack([p[:, max(1, int(k * N_PATCH + 0.5)) - 1] for k in keeps[:-1]], 1).cpu())
+        return fs, torch.cat(conf).numpy()
+
+    for tgt, (q, g) in ctx["sets"].items():
+        print(f"[e4] market->{tgt}", flush=True)
+        store = out.setdefault(f"market->{tgt}", {})
+        gfs, gconf = feats_and_conf(g)
+        qfs, qconf = feats_and_conf(q)
+        g_full = gfs[1.0]
+        for k in keeps:  # fixed budgets: query pruned, gallery indexed once at full tokens
+            report(f"fixed keep {int(k * 100)}%", qfs[k], g_full, q, g, dev, store, with_ccn=(k == 1.0))
+        # ---- calibration on unlabelled gallery images of the target site (no identity labels)
+        rng = np.random.default_rng(args.seed)
+        cal = rng.choice(len(g), size=min(args.e4_ncal, len(g)), replace=False)
+        ref = top1(g_full[cal], g_full, exclude_self=cal, device=dev)
+        disagree = {k: (top1(gfs[k][cal], g_full, exclude_self=cal, device=dev) != ref) for k in keeps[:-1]}
+
+        def assign(conf, lam):
+            """Smallest budget whose kept-score mass reaches lam; otherwise all tokens."""
+            b = np.full(len(conf), 1.0)
+            for j in reversed(range(len(keeps) - 1)):
+                b[conf[:, j] >= lam] = keeps[j]
+            return b
+
+        q_ref = top1(qfs[1.0], g_full, device=dev)
+        q_dis = {k: (top1(qfs[k], g_full, device=dev) != q_ref) for k in keeps[:-1]}
+        grid = np.unique(np.quantile(gconf[cal].ravel(), np.linspace(1, 0, 41)))[::-1]
+        for delta in args.e4_deltas:
+            chosen = None
+            for lam in grid:  # fixed-sequence testing from the safest threshold downwards (Learn then Test)
+                b = assign(gconf[cal], lam)
+                errs = sum(int(disagree[k][b == k].sum()) for k in keeps[:-1])
+                if binom_cdf(errs, len(cal), delta) > args.e4_eps:
+                    break
+                chosen = lam
+            row = {"delta": delta, "lambda": None if chosen is None else float(chosen)}
+            if chosen is not None:
+                bq = assign(qconf, chosen)
+                fq = np.stack([qfs[k][i] for i, k in enumerate(bq)])
+                m = evaluate(fq, g_full, q.pids, g.pids, q.camids, g.camids)
+                risk = float(np.mean([q_dis[k][i] if k < 1 else False for i, k in enumerate(bq)]))
+                perm = rng.permutation(bq)  # control: same budget histogram, assigned at random
+                fr = np.stack([qfs[k][i] for i, k in enumerate(perm)])
+                mr = evaluate(fr, g_full, q.pids, g.pids, q.camids, g.camids)
+                row.update({"mean_keep": round(float(bq.mean()), 3), "hist": {str(k): int((bq == k).sum()) for k in keeps},
+                            "mAP": round(m["mAP"], 2), "R1": round(m["R1"], 2), "query_top1_disagreement": round(risk, 4),
+                            "random_assign_mAP": round(mr["mAP"], 2), "random_assign_R1": round(mr["R1"], 2)})
+            store.setdefault("adaptive", []).append(row)
+            print(f"  adaptive delta={delta}: {row}", flush=True)
+        store["calibration"] = {"n": int(len(cal)), "eps": args.e4_eps,
+                                "top1_disagreement_fixed": {str(k): round(float(disagree[k].mean()), 4) for k in keeps[:-1]}}
+
+
+# ====================================================================== main
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--market", default=None)
+    ap.add_argument("--cuhk", default=None, help="CUHK03-NP root holding detected/ and labeled/")
+    ap.add_argument("--ckpt_market", default=None)
+    ap.add_argument("--ckpt_msmt", default=None)
+    ap.add_argument("--out", default="results_v2")
+    ap.add_argument("--cache", default="cache")
+    ap.add_argument("--stages", nargs="+", default=["e1", "e2", "e3", "e4"])
+    ap.add_argument("--e2_epochs", type=int, default=12)
+    ap.add_argument("--e2_lr", type=float, default=3e-4)
+    ap.add_argument("--e2_w_cons", type=float, default=2.0)
+    ap.add_argument("--e4_epochs", type=int, default=20)
+    ap.add_argument("--e4_ncal", type=int, default=2000)
+    ap.add_argument("--e4_eps", type=float, default=0.1)
+    ap.add_argument("--e4_deltas", type=float, nargs="+", default=[0.1, 0.2, 0.3])
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--smoke", action="store_true")
+    args = ap.parse_args(argv)
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    os.makedirs(args.out, exist_ok=True)
+    if args.smoke:
+        args.market = args.market or make_synthetic_market(os.path.join(args.cache, "synthetic"))
+        args.e2_epochs, args.e4_epochs, args.e4_ncal = 1, 1, 40
+
+    caches = {"market": prepare_dataset(args.market, args.cache, "market")}
+    if args.cuhk:
+        for sub in ("detected", "labeled"):
+            p = os.path.join(args.cuhk, sub)
+            if os.path.isdir(p):
+                caches[f"cuhk03-{sub}"] = prepare_dataset(p, args.cache, f"cuhk03{sub[0]}", splits=("query", "gallery"))
+    sets = {k: (CachedSplit(v["query"]), CachedSplit(v["gallery"])) for k, v in caches.items()}
+
+    live = {}
+
+    def lazy(key, make):
+        def get():
+            if key not in live:
+                live[key] = make()
+            return live[key]
+        return get
+
+    def free(key):
+        live.pop(key, None)
+        if device.type == "cuda":
+            torch.cuda.empty_cache()
+
+    ctx = {"device": device, "args": args, "sets": sets, "gfeat": {}, "sfeat": {}, "free": free,
+           "train": lazy("train", lambda: CachedSplit(caches["market"]["train"])),
+           "G": lazy("G", lambda: load_generalist(device, allow_random=args.smoke)),
+           "S_ma": lazy("S_ma", lambda: load_specialist(args.ckpt_market, device, allow_random=args.smoke)),
+           "S_ms": lazy("S_ms", lambda: load_specialist(args.ckpt_msmt, device)) if args.ckpt_msmt else None}
+
+    path = os.path.join(args.out, "v2_results.json")
+    res = json.load(open(path)) if os.path.exists(path) else {}
+    for st in args.stages:
+        t0 = time.time()
+        {"e1": stage_e1, "e2": lambda c, r: stage_e2(c, r, "compose"), "e2self": lambda c, r: stage_e2(c, r, "self"),
+         "e3": stage_e3, "e4": stage_e4, "e5": stage_e5}[st](ctx, res)
+        res.setdefault("minutes", {})[st] = round((time.time() - t0) / 60, 1)
+        with open(path, "w") as fh:
+            json.dump(res, fh, indent=1)
+        print(f"[v2] stage {st} done in {res['minutes'][st]} min -> {path}", flush=True)
+    return res
+
+
+if __name__ == "__main__":
+    main()
