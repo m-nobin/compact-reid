@@ -1,0 +1,22 @@
+== market__ms_c3v.npz | query 3368, gallery 15913, train-split pool 12936 | cameras: 6 in the cohort, 6 in the test set
+    raw                                                    draw 0:  67.8 /  84.6 | 5 draws: 67.82 +- 0.00 / 84.62 +- 0.00
+    camera statistics + re-ranking                         draw 0:  85.6 /  89.7
+    camera statistics + cohort normalisation + re-ranking  draw 0:  87.0 /  90.9
+    camera statistics                                      draw 0:  71.8 /  87.3 | 5 draws: 71.71 +- 0.03 / 87.25 +- 0.08
+    camera statistics + cohort normalisation (frozen)      draw 0:  73.0 /  87.9 | 5 draws: 72.99 +- 0.10 / 87.85 +- 0.15
+    camera statistics + cohort without camera ids          draw 0:  72.6 /  87.7 | 5 draws: 72.58 +- 0.03 / 87.29 +- 0.24
+    raw + cohort normalisation                             draw 0:  72.4 /  87.1 | 5 draws: 72.47 +- 0.11 / 87.45 +- 0.29
+    gain of the frozen method over camera statistics, draw 0: +1.20 mAP  ->  FAIL (bar +2.0)
+== market__m3v.npz | query 3368, gallery 15913, train-split pool 12936 | cameras: 6 in the cohort, 6 in the test set
+    raw                                                    draw 0:  68.6 /  84.6 | 5 draws: 68.57 +- 0.00 / 84.59 +- 0.00
+    camera statistics + re-ranking                         draw 0:  88.8 /  91.0
+    camera statistics + cohort normalisation + re-ranking  draw 0:  90.5 /  92.4
+    camera statistics                                      draw 0:  76.2 /  89.5 | 5 draws: 76.19 +- 0.04 / 89.36 +- 0.14
+    camera statistics + cohort normalisation (frozen)      draw 0:  78.0 /  90.5 | 5 draws: 78.00 +- 0.12 / 90.53 +- 0.14
+    camera statistics + cohort without camera ids          draw 0:  76.5 /  88.9 | 5 draws: 76.49 +- 0.04 / 89.06 +- 0.21
+    raw + cohort normalisation                             draw 0:  77.3 /  89.9 | 5 draws: 77.34 +- 0.09 / 90.27 +- 0.20
+    gain of the frozen method over camera statistics, draw 0: +1.75 mAP  ->  FAIL (bar +2.0)
+
+real	4m16.412s
+user	6m50.427s
+sys	1m5.388s

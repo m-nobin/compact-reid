@@ -245,6 +245,73 @@ def ccn_from(cal_feats, cal_cams, feats, cams):
     return res
 
 
+def evaluate_sim(sim, q_pids, g_pids, q_cams, g_cams, chunk=512):
+    """mAP and Rank-1 from a query x gallery similarity matrix (same protocol as evaluate(): a gallery image with the
+    query's identity AND camera is ignored)."""
+    sim = torch.as_tensor(sim, dtype=torch.float32).cpu()
+    qp, gp, qc, gc = (torch.as_tensor(np.asarray(x)) for x in (q_pids, g_pids, q_cams, g_cams))
+    aps, r1 = [], []
+    for s0 in range(0, sim.shape[0], chunk):
+        sm = sim[s0:s0 + chunk].clone()
+        same = gp[None, :] == qp[s0:s0 + chunk, None]
+        junk = same & (gc[None, :] == qc[s0:s0 + chunk, None])
+        sm[junk] = -1e9
+        order = sm.argsort(dim=1, descending=True)
+        rel = (same & ~junk).gather(1, order).float()
+        nrel = rel.sum(1)
+        ok = nrel > 0
+        prec = rel.cumsum(1) / torch.arange(1, rel.shape[1] + 1)[None, :]
+        aps.append(((prec * rel).sum(1) / nrel.clamp(min=1))[ok])
+        r1.append(rel[:, 0][ok])
+    return {"mAP": float(torch.cat(aps).mean()) * 100, "R1": float(torch.cat(r1).mean()) * 100}
+
+
+def cohort_r(f, cf, cc, k=10):
+    """For every image (rows of f) and every camera c of the cohort: mean similarity to its k nearest cohort images of
+    camera c. Returns (R: n x C tensor, cams: the C camera ids, r_any: the same without camera ids, as a fallback)."""
+    sim = torch.as_tensor(f) @ torch.as_tensor(cf).T
+    cams = [int(c) for c in np.unique(cc)]
+    cols = [torch.from_numpy(np.nonzero(np.asarray(cc) == c)[0]) for c in cams]
+    R = torch.stack([sim[:, ix].topk(min(k, len(ix)), dim=1).values.mean(1) for ix in cols], 1)
+    return R, cams, sim.topk(min(k, sim.shape[1]), dim=1).values.mean(1)
+
+
+def cohort_norm_scores(qf, gf, q_cams, g_cams, cf, cc, k=10, lam=1.0, paired=True):
+    """Cross-camera cohort normalisation of retrieval scores (site calibration, no training, no identity label):
+        s'(q, g) = s(q, g) - lam/2 * [ r(q, camera of g) + r(g, camera of q) ]
+    r(x, c) = mean similarity of x to its k nearest unlabelled cohort images from camera c (the site's calibration
+    images). It is CSLS with cameras as the domains and a cohort in place of the test set. A camera without cohort
+    images falls back to the whole cohort. paired=False ignores camera ids (the plain cohort / QB-Norm-style ablation)."""
+    s = torch.as_tensor(qf) @ torch.as_tensor(gf).T
+    Rq, cams, aq = cohort_r(qf, cf, cc, k)
+    Rg, _, ag = cohort_r(gf, cf, cc, k)
+    if not paired:
+        return s - 0.5 * lam * (aq[:, None] + ag[None, :])
+    Rq, Rg = torch.cat([Rq, aq[:, None]], 1), torch.cat([Rg, ag[:, None]], 1)     # last column = fallback
+    pos = {c: i for i, c in enumerate(cams)}
+    gi = torch.as_tensor([pos.get(int(c), len(cams)) for c in g_cams])
+    qi = torch.as_tensor([pos.get(int(c), len(cams)) for c in q_cams])
+    return s - 0.5 * lam * (Rq[:, gi] + Rg[:, qi].T)
+
+
+def cohort_reciprocity(cf, cc, k=10, r=3):
+    """Cross-camera reciprocity inside the cohort, measured on the cohort-normalised scores (each image's own entry
+    is left out of its neighbour means). Label-free: uses camera ids only."""
+    f = torch.as_tensor(cf)
+    S = f @ f.T
+    S2 = S.clone()
+    S2.fill_diagonal_(-9.0)
+    cams = np.unique(cc)
+    R = torch.stack([S2[:, torch.from_numpy(np.nonzero(np.asarray(cc) == c)[0])].topk(k, dim=1).values.mean(1) for c in cams], 1)
+    ci = torch.from_numpy(np.searchsorted(cams, np.asarray(cc)))
+    A = R[:, ci]
+    Sn = S - 0.5 * (A + A.T)
+    c = torch.from_numpy(np.asarray(cc))
+    Sn = Sn.masked_fill(c[:, None] == c[None, :], -9.0)
+    top = Sn.topk(r, dim=1).indices
+    return 100 * float((top[top[:, 0]] == torch.arange(len(f))[:, None]).any(1).float().mean())
+
+
 def camera_knn(gf, cams, k=10, device="cpu", chunk=2048):
     """Camera bias: accuracy of predicting an image's camera from its k nearest neighbours' cameras.
     Returns (accuracy %, chance % = share of the largest camera)."""
@@ -752,6 +819,11 @@ def stage_e12(ctx, res):
             q2, g2 = ccn_from(cf, cal.camids, [f[0], f[1]], [q.camids, g.camids])   # camera statistics from the calibration images
             m2 = evaluate(q2, g2, q.pids, g.pids, q.camids, g.camids)
             r["mAP_ccn_cal"], r["R1_ccn_cal"] = round(m2["mAP"], 2), round(m2["R1"], 2)
+            c2 = ccn_from(cf, cal.camids, [cf], [cal.camids])[0]                     # the cohort itself, camera-normalised
+            m3 = evaluate_sim(cohort_norm_scores(q2, g2, q.camids, g.camids, c2, cal.camids), q.pids, g.pids, q.camids, g.camids)
+            r["mAP_cal"], r["R1_cal"] = round(m3["mAP"], 2), round(m3["R1"], 2)     # camera statistics + cohort normalisation
+            r["cal_xrecip_ccn"] = xcam_scores(c2, cal.camids, dev)["cal_xrecip"]     # label-free scores after each calibration step
+            r["cal_xrecip_norm"] = round(cohort_reciprocity(c2, cal.camids), 2)
             xs = xcam_scores(cf, cal.camids, dev)
             rows.append({"w": [round(x, 4) for x in w], "cal_cam_knn": round(bias, 2), "cal_unif": round(unif, 4), **xs, **r})
             print(f"    calibration: cam-kNN {bias:.2f} uniformity {unif:.3f} " + " ".join(f"{a[4:]} {b}" for a, b in xs.items()), flush=True)
