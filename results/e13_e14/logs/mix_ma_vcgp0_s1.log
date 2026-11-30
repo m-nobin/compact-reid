@@ -1,0 +1,15 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 7848.30it/s]
+[v2] generalist: loaded 152 tensors from openai/clip-vit-base-patch16
+[mix] own: 1 model(s), rule scale 1.0 {}
+  own                                mAP  34.6 R1  35.8 | cam-kNN  77.2 (chance 51) | +CCN mAP  37.9 R1  39.4 cam-kNN  71.9
+[teacher] loaded 152 tensors from ViT-B-16_msmt17.pth
+[mix] ms+own: 2 model(s), rule scale 1.0 {}
+  ms+own                             mAP  45.9 R1  47.0 | cam-kNN  71.4 (chance 51) | +CCN mAP  49.1 R1  50.0 cam-kNN  65.3
+[v2] stage mix done in 0.7 min -> /kaggle/working/e13/ma_vcgp0_s1/v2_results.json
