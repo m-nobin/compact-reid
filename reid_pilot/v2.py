@@ -769,6 +769,7 @@ def merge_rule(models, theta0, rule, p=1.0):
     """Data-free server rules, applied per weight tensor to the updates tau_k = theta_k - theta0.
       scale  theta0 + p * mean(tau)                                   (p = 1 is the plain average)
       norm   the merged update is rescaled so that its norm is p x the mean norm of the single-site updates
+      bal    each site's update is first rescaled to the mean norm of the sites' updates, then averaged (x p)
       stock  Model Stock (Jang et al., ECCV 2024): shrink mean(tau) by t = K cos / (1 + (K-1) cos), cos = mean pairwise
              cosine of the updates; here t ** p
       spec   spectral consensus: SVD of mean(tau); each singular direction is kept in proportion to how equally the
@@ -791,6 +792,11 @@ def merge_rule(models, theta0, rule, p=1.0):
             sc = float((p * f.norm(dim=1).mean() / (mean.norm() + 1e-12)).clamp(max=2.0))
             new = sc * mean
             fac.append(sc)
+        elif rule == "bal":   # every site's update is first brought to the same norm (their mean norm), then averaged
+            nk = f.norm(dim=1)
+            w = (nk.mean() / (nk + 1e-12)).clamp(max=4.0)
+            new = p * (taus * w.view(-1, *([1] * (taus.dim() - 1)))).mean(0)
+            fac.append(float(w.max()))
         elif rule == "stock":
             u = f / (f.norm(dim=1, keepdim=True) + 1e-12)
             c = u @ u.T

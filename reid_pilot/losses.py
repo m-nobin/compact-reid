@@ -17,14 +17,31 @@ class CrossEntropyLabelSmooth(nn.Module):
         return (-y * logp).sum(1).mean()
 
 
-def triplet_hard(feat, target, margin=0.3):
-    """Batch-hard triplet loss on L2-normalised features (Euclidean distance)."""
+def triplet_hard(feat, target, margin=0.3, scale_free=False, stats=None, floor=0.5):
+    """Batch-hard triplet loss on L2-normalised features (Euclidean distance).
+
+    scale_free=True is the scale-normalised form: every distance is divided by the mean pairwise distance of the batch
+    (and multiplied by sqrt(2), the mean distance of unrelated points on a sphere, so the margin keeps its meaning).
+    The plain form can be lowered by shrinking ALL distances whenever the hardest positive is farther than the hardest
+    negative (loss above the margin slides down to exactly the margin), and with a BN neck the identity loss does not
+    see that shrinkage; that is the collapse we observed. The scale-normalised form is unchanged by a global shrink, and
+    a small floor term pushes the mean distance back up if it falls under `floor`.
+    stats (dict) receives the mean pairwise distance and the share of inverted hardest triplets."""
     f = F.normalize(feat.float(), dim=1)
     d = torch.cdist(f, f)
     same = target[:, None] == target[None, :]
+    n = d.shape[0]
+    mu = (d.sum() - d.diagonal().sum()) / max(n * (n - 1), 1)
+    extra = 0.0
+    if scale_free:
+        d = d * (2 ** 0.5) / (mu + 1e-6)
+        extra = F.relu(floor - mu) ** 2
     ap = (d * same).amax(1)
     an = d.masked_fill(same, float("inf")).amin(1)
-    return F.relu(ap - an + margin).mean()
+    if stats is not None:
+        stats["dmean"] = float(mu.detach())
+        stats["inv"] = float((ap > an).float().mean().detach())
+    return F.relu(ap - an + margin).mean() + extra
 
 
 def kd_embed(student_proj, teacher_feat):

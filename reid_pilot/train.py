@@ -120,6 +120,9 @@ def main(argv=None):
     ap.add_argument("--init_head", default=None, help="take neck and classifier from this earlier checkpoint of the same site")
     ap.add_argument("--aug_vcam", type=float, default=0.0,
                     help="E13: share of each batch shown through a simulated camera change (colour, contrast, blur, noise)")
+    ap.add_argument("--tri", choices=("bh", "sn"), default="bh",
+                    help="bh: batch-hard triplet; sn: its scale-normalised form (cannot be lowered by shrinking all distances)")
+    ap.add_argument("--stop_after", type=int, default=0, help="stop after this many epochs without saving or testing (collapse trials)")
     ap.add_argument("--lp_epochs", type=float, default=0.0,
                     help="head first: for this many epochs only the neck and classifier train, then everything (LP-FT, Kumar et al. 2022)")
     ap.add_argument("--anchor_rel", type=float, default=0.0,
@@ -291,7 +294,9 @@ def main(argv=None):
                 if teacher is not None:
                     t_feat, t_lang = teacher.kd_targets(x, args.relev if args.variant == "kdprune" else "lang")
                 o = model(xs, keep, "scorer" if args.variant == "kdprune" else "random")
-                losses = {} if args.kd_only else {"id": args.w_id * ce(o["logits"][:n_l], y), "tri": args.w_tri * triplet_hard(o["feat"][:n_l], y)}
+                tstat = {}
+                losses = {} if args.kd_only else {"id": args.w_id * ce(o["logits"][:n_l], y),
+                                                  "tri": args.w_tri * triplet_hard(o["feat"][:n_l], y, scale_free=(args.tri == "sn"), stats=tstat)}
                 if frozen0 is not None:
                     with torch.no_grad():
                         f0 = frozen0.head(run_frozen(frozen0, xs))["feat"]
@@ -317,6 +322,8 @@ def main(argv=None):
             scaler.update()
             for k, v in losses.items():
                 sums[k] = sums.get(k, 0.0) + v.item()
+            for k, v in tstat.items():                # diagnostics, not losses
+                sums[k] = sums.get(k, 0.0) + v
             n += 1
             step += 1
             if args.guard and snap is not None and "tri" in losses and retries < 5:
@@ -357,6 +364,10 @@ def main(argv=None):
         if (epoch + 1) % 10 == 0 and epoch + 1 < args.epochs:
             torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "epoch": epoch + 1}, ckpt_path + ".partial")
         epoch += 1
+        if args.stop_after and epoch >= args.stop_after:
+            print(f"[train:{tag}] STOPPED after epoch {epoch}: tri {rec.get('tri', 0):.3f} dmean {rec.get('dmean', 0):.3f} "
+                  f"inv {rec.get('inv', 0):.3f} collapsed {int(rec.get('dmean', 1) < 0.1)}", flush=True)
+            return rec
 
     torch.save({"model": model.state_dict(), "args": vars(args), "num_classes": n_cls}, ckpt_path)
     if os.path.exists(ckpt_path + ".partial"):
