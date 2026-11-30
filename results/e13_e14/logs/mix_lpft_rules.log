@@ -1,0 +1,21 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 14083.16it/s]
+[v2] generalist: loaded 152 tensors from openai/clip-vit-base-patch16
+[teacher] loaded 152 tensors from ViT-B-16_msmt17.pth
+[mix] lp x1.25: 2 model(s), rule scale 1.25 {}
+  lp x1.25                           mAP  44.7 R1  46.1 | cam-kNN  70.8 (chance 51) | +CCN mAP  47.5 R1  49.0 cam-kNN  65.3
+[mix] lp norm0.8: 2 model(s), rule norm 0.8 {'factor_mean': 0.93, 'factor_min': 0.804, 'factor_max': 1.523}
+  lp norm0.8                         mAP  45.4 R1  46.3 | cam-kNN  71.8 (chance 51) | +CCN mAP  48.6 R1  49.4 cam-kNN  65.8
+[mix] lp norm1.0: 2 model(s), rule norm 1.0 {'factor_mean': 1.163, 'factor_min': 1.005, 'factor_max': 1.904}
+  lp norm1.0                         mAP  44.2 R1  45.6 | cam-kNN  70.8 (chance 51) | +CCN mAP  47.0 R1  48.4 cam-kNN  65.4
+[mix] lp bal: 2 model(s), rule bal 1.0 {'factor_mean': 2.623, 'factor_min': 1.102, 'factor_max': 4.0}
+  lp bal                             mAP  43.9 R1  45.9 | cam-kNN  72.8 (chance 51) | +CCN mAP  47.2 R1  48.5 cam-kNN  66.7
+[mix] plain bal: 2 model(s), rule bal 1.0 {'factor_mean': 2.269, 'factor_min': 1.0, 'factor_max': 4.0}
+  plain bal                          mAP  44.4 R1  45.6 | cam-kNN  72.7 (chance 51) | +CCN mAP  47.9 R1  50.0 cam-kNN  66.2
+[v2] stage mix done in 1.4 min -> /kaggle/working/e13/lpft_rules/v2_results.json

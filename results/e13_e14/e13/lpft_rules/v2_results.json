@@ -1,0 +1,76 @@
+{
+ "mix": {
+  "cuhk03-detected": {
+   "lp x1.25": {
+    "mAP": 44.68,
+    "R1": 46.14,
+    "cam_knn": 70.8,
+    "cam_chance": 50.9,
+    "mAP_ccn": 47.52,
+    "R1_ccn": 49.0,
+    "cam_knn_ccn": 65.3
+   },
+   "lp norm0.8": {
+    "mAP": 45.42,
+    "R1": 46.29,
+    "cam_knn": 71.8,
+    "cam_chance": 50.9,
+    "mAP_ccn": 48.61,
+    "R1_ccn": 49.36,
+    "cam_knn_ccn": 65.8
+   },
+   "lp norm1.0": {
+    "mAP": 44.24,
+    "R1": 45.64,
+    "cam_knn": 70.8,
+    "cam_chance": 50.9,
+    "mAP_ccn": 46.97,
+    "R1_ccn": 48.36,
+    "cam_knn_ccn": 65.4
+   },
+   "lp bal": {
+    "mAP": 43.94,
+    "R1": 45.86,
+    "cam_knn": 72.8,
+    "cam_chance": 50.9,
+    "mAP_ccn": 47.17,
+    "R1_ccn": 48.5,
+    "cam_knn_ccn": 66.7
+   },
+   "plain bal": {
+    "mAP": 44.41,
+    "R1": 45.57,
+    "cam_knn": 72.7,
+    "cam_chance": 50.9,
+    "mAP_ccn": 47.86,
+    "R1_ccn": 50.0,
+    "cam_knn_ccn": 66.2
+   }
+  }
+ },
+ "mix_rule_stats": {
+  "lp norm0.8": {
+   "factor_mean": 0.93,
+   "factor_min": 0.804,
+   "factor_max": 1.523
+  },
+  "lp norm1.0": {
+   "factor_mean": 1.163,
+   "factor_min": 1.005,
+   "factor_max": 1.904
+  },
+  "lp bal": {
+   "factor_mean": 2.623,
+   "factor_min": 1.102,
+   "factor_max": 4.0
+  },
+  "plain bal": {
+   "factor_mean": 2.269,
+   "factor_min": 1.0,
+   "factor_max": 4.0
+  }
+ },
+ "minutes": {
+  "mix": 1.4
+ }
+}
