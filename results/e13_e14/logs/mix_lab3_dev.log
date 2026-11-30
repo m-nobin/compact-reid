@@ -5,25 +5,21 @@
 [data] cuhk03d/gallery: 5332 images, 700 identities
 [data] cuhk03l/query: 1400 images, 700 identities
 [data] cuhk03l/gallery: 5328 images, 700 identities
-Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 10263.53it/s]
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 9033.58it/s]
 [v2] generalist: loaded 152 tensors from openai/clip-vit-base-patch16
 [teacher] loaded 152 tensors from ViT-B-16_msmt17.pth
 [mix] m3 x1.0: 3 model(s), rule scale 1.0 {}
-  m3 x1.0                            mAP   0.5 R1   0.2 | cam-kNN  99.0 (chance 51) | +CCN mAP   2.0 R1   1.4 cam-kNN  98.3
+  m3 x1.0                            mAP   0.4 R1   0.1 | cam-kNN  95.9 (chance 51) | +CCN mAP   1.3 R1   0.9 cam-kNN  94.5
 [mix] m3 x0.8: 3 model(s), rule scale 0.8 {}
-  m3 x0.8                            mAP   0.6 R1   0.4 | cam-kNN  98.5 (chance 51) | +CCN mAP   2.0 R1   1.5 cam-kNN  97.1
+  m3 x0.8                            mAP   0.5 R1   0.3 | cam-kNN  97.0 (chance 51) | +CCN mAP   1.7 R1   1.3 cam-kNN  95.7
 [mix] m3 x1.22: 3 model(s), rule scale 1.22 {}
-  m3 x1.22                           mAP   0.4 R1   0.1 | cam-kNN  99.3 (chance 51) | +CCN mAP   1.8 R1   1.1 cam-kNN  98.8
+  m3 x1.22                           mAP   0.3 R1   0.0 | cam-kNN  96.1 (chance 51) | +CCN mAP   0.7 R1   0.5 cam-kNN  90.8
 [mix] m3 x1.5: 3 model(s), rule scale 1.5 {}
-  m3 x1.5                            mAP   0.4 R1   0.1 | cam-kNN  99.5 (chance 51) | +CCN mAP   1.7 R1   0.8 cam-kNN  99.1
-[mix] m3 norm0.6: 3 model(s), rule norm 0.6 {'factor_mean': 0.829, 'factor_min': 0.612, 'factor_max': 1.213}
-  m3 norm0.6                         mAP   0.6 R1   0.3 | cam-kNN  98.8 (chance 51) | +CCN mAP   2.0 R1   1.6 cam-kNN  97.9
-[mix] m3 norm0.7: 3 model(s), rule norm 0.7 {'factor_mean': 0.967, 'factor_min': 0.714, 'factor_max': 1.415}
-  m3 norm0.7                         mAP   0.5 R1   0.0 | cam-kNN  99.2 (chance 51) | +CCN mAP   1.9 R1   1.1 cam-kNN  98.3
-[mix] m3 norm0.8: 3 model(s), rule norm 0.8 {'factor_mean': 1.106, 'factor_min': 0.816, 'factor_max': 1.617}
-  m3 norm0.8                         mAP   0.4 R1   0.1 | cam-kNN  99.3 (chance 51) | +CCN mAP   1.8 R1   0.9 cam-kNN  98.8
-[mix] m3 stock: 3 model(s), rule stock 1.0 {'factor_mean': 0.275, 'factor_min': 0.0, 'factor_max': 0.944}
-  m3 stock                           mAP   1.8 R1   1.7 | cam-kNN  95.1 (chance 51) | +CCN mAP   4.2 R1   4.0 cam-kNN  92.8
-[mix] m3 stock0.5: 3 model(s), rule stock 0.5 {'factor_mean': 0.445, 'factor_min': 0.0, 'factor_max': 0.972}
-  m3 stock0.5                        mAP   8.6 R1   8.8 | cam-kNN  93.4 (chance 51) | +CCN mAP  15.6 R1  15.4 cam-kNN  88.9
-[v2] stage mix done in 2.8 min -> /kaggle/working/e13/lab3_dev/v2_results.json
+  m3 x1.5                            mAP   0.4 R1   0.3 | cam-kNN  97.7 (chance 51) | +CCN mAP   1.0 R1   1.1 cam-kNN  95.3
+[mix] m3 norm0.6: 3 model(s), rule norm 0.6 {'factor_mean': 0.829, 'factor_min': 0.612, 'factor_max': 1.219}
+  m3 norm0.6                         mAP   0.5 R1   0.1 | cam-kNN  96.4 (chance 51) | +CCN mAP   1.5 R1   1.2 cam-kNN  95.2
+[mix] m3 norm0.7: 3 model(s), rule norm 0.7 {'factor_mean': 0.967, 'factor_min': 0.714, 'factor_max': 1.422}
+  m3 norm0.7                         mAP   0.4 R1   0.1 | cam-kNN  95.4 (chance 51) | +CCN mAP   1.0 R1   0.7 cam-kNN  93.4
+[mix] m3 norm0.8: 3 model(s), rule norm 0.8 {'factor_mean': 1.105, 'factor_min': 0.816, 'factor_max': 1.625}
+  m3 norm0.8                         mAP   0.3 R1   0.0 | cam-kNN  96.0 (chance 51) | +CCN mAP   0.6 R1   0.3 cam-kNN  90.5
+[v2] stage mix done in 2.2 min -> /kaggle/working/e13/lab3_dev/v2_results.json

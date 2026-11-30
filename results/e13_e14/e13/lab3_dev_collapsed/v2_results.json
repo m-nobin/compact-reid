@@ -1,0 +1,117 @@
+{
+ "mix": {
+  "cuhk03-detected": {
+   "m3 x1.0": {
+    "mAP": 0.53,
+    "R1": 0.21,
+    "cam_knn": 99.0,
+    "cam_chance": 50.9,
+    "mAP_ccn": 1.98,
+    "R1_ccn": 1.36,
+    "cam_knn_ccn": 98.3
+   },
+   "m3 x0.8": {
+    "mAP": 0.61,
+    "R1": 0.43,
+    "cam_knn": 98.5,
+    "cam_chance": 50.9,
+    "mAP_ccn": 2.01,
+    "R1_ccn": 1.5,
+    "cam_knn_ccn": 97.1
+   },
+   "m3 x1.22": {
+    "mAP": 0.43,
+    "R1": 0.14,
+    "cam_knn": 99.3,
+    "cam_chance": 50.9,
+    "mAP_ccn": 1.83,
+    "R1_ccn": 1.07,
+    "cam_knn_ccn": 98.8
+   },
+   "m3 x1.5": {
+    "mAP": 0.43,
+    "R1": 0.14,
+    "cam_knn": 99.5,
+    "cam_chance": 50.9,
+    "mAP_ccn": 1.72,
+    "R1_ccn": 0.79,
+    "cam_knn_ccn": 99.1
+   },
+   "m3 norm0.6": {
+    "mAP": 0.57,
+    "R1": 0.29,
+    "cam_knn": 98.8,
+    "cam_chance": 50.9,
+    "mAP_ccn": 2.03,
+    "R1_ccn": 1.57,
+    "cam_knn_ccn": 97.9
+   },
+   "m3 norm0.7": {
+    "mAP": 0.45,
+    "R1": 0.0,
+    "cam_knn": 99.2,
+    "cam_chance": 50.9,
+    "mAP_ccn": 1.9,
+    "R1_ccn": 1.14,
+    "cam_knn_ccn": 98.3
+   },
+   "m3 norm0.8": {
+    "mAP": 0.41,
+    "R1": 0.14,
+    "cam_knn": 99.3,
+    "cam_chance": 50.9,
+    "mAP_ccn": 1.8,
+    "R1_ccn": 0.93,
+    "cam_knn_ccn": 98.8
+   },
+   "m3 stock": {
+    "mAP": 1.82,
+    "R1": 1.71,
+    "cam_knn": 95.1,
+    "cam_chance": 50.9,
+    "mAP_ccn": 4.22,
+    "R1_ccn": 4.0,
+    "cam_knn_ccn": 92.8
+   },
+   "m3 stock0.5": {
+    "mAP": 8.56,
+    "R1": 8.79,
+    "cam_knn": 93.4,
+    "cam_chance": 50.9,
+    "mAP_ccn": 15.58,
+    "R1_ccn": 15.43,
+    "cam_knn_ccn": 88.9
+   }
+  }
+ },
+ "mix_rule_stats": {
+  "m3 norm0.6": {
+   "factor_mean": 0.829,
+   "factor_min": 0.612,
+   "factor_max": 1.213
+  },
+  "m3 norm0.7": {
+   "factor_mean": 0.967,
+   "factor_min": 0.714,
+   "factor_max": 1.415
+  },
+  "m3 norm0.8": {
+   "factor_mean": 1.106,
+   "factor_min": 0.816,
+   "factor_max": 1.617
+  },
+  "m3 stock": {
+   "factor_mean": 0.275,
+   "factor_min": 0.0,
+   "factor_max": 0.944
+  },
+  "m3 stock0.5": {
+   "factor_mean": 0.445,
+   "factor_min": 0.0,
+   "factor_max": 0.972
+  }
+ },
+ "minutes": {
+  "mix": 2.8
+ }
+}

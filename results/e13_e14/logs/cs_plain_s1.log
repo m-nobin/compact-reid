@@ -3,18 +3,20 @@
 [data] market/gallery: 504 images, 300 identities
 [teacher] loaded 152 tensors from clip_init.pth
 [train:base_inherit12_s1] 11934 ids, 34574 images, 759 steps/epoch, device cuda:0
-[train:base_inherit12_s1] epoch 1/8 lr 0.001 sec 357.642 id 9.431 tri 0.110
-[train:base_inherit12_s1] epoch 2/8 lr 0.001 sec 362.870 id 9.149 tri 0.301
-[train:base_inherit12_s1] epoch 3/8 lr 0.001 sec 362.012 id 7.012 tri 0.298
-[train:base_inherit12_s1] epoch 4/8 lr 0.001 sec 365.927 id 3.169 tri 0.296
-[train:base_inherit12_s1] epoch 5/8 lr 0.000 sec 364.302 id 1.943 tri 0.297
-[train:base_inherit12_s1] epoch 6/8 lr 0.000 sec 364.745 id 1.656 tri 0.298
-[train:base_inherit12_s1] epoch 7/8 lr 0.000 sec 362.596 id 1.556 tri 0.298
-[train:base_inherit12_s1] epoch 8/8 lr 0.000 sec 362.933 id 1.520 tri 0.299
+[train:base_inherit12_s1] epoch 1/8 lr 0.001 sec 363.967 id 9.441 tri 0.117
+[train:base_inherit12_s1] GUARD: triplet term at its margin in epoch 2 after 100 steps; rolled back to the end of epoch 1 (retry 1)
+[train:base_inherit12_s1] GUARD: triplet term at its margin in epoch 2 after 100 steps; rolled back to the end of epoch 1 (retry 2)
+[train:base_inherit12_s1] GUARD: triplet term at its margin in epoch 2 after 100 steps; rolled back to the end of epoch 1 (retry 3)
+[train:base_inherit12_s1] GUARD: triplet term at its margin in epoch 2 after 100 steps; rolled back to the end of epoch 1 (retry 4)
+[train:base_inherit12_s1] GUARD: triplet term at its margin in epoch 2 after 100 steps; rolled back to the end of epoch 1 (retry 5)
+[train:base_inherit12_s1] epoch 2/8 lr 0.001 sec 361.882 id 9.285 tri 0.310 guard_rollbacks 5.000
+[train:base_inherit12_s1] epoch 3/8 lr 0.001 sec 362.884 id 7.820 tri 0.299 guard_rollbacks 5.000
+[train:base_inherit12_s1] epoch 4/8 lr 0.001 sec 363.466 id 4.441 tri 0.298 guard_rollbacks 5.000
+[train:base_inherit12_s1] epoch 5/8 lr 0.000 sec 362.496 id 2.260 tri 0.297 guard_rollbacks 5.000
+[train:base_inherit12_s1] epoch 6/8 lr 0.000 sec 361.526 id 1.766 tri 0.298 guard_rollbacks 5.000
+[train:base_inherit12_s1] epoch 7/8 lr 0.000 sec 363.560 id 1.628 tri 0.298 guard_rollbacks 5.000
+[train:base_inherit12_s1] epoch 8/8 lr 0.000 sec 362.331 id 1.581 tri 0.298 guard_rollbacks 5.000
 [train:base_inherit12_s1] evaluating
-  keep 1.00 [none] mAP 85.8 R1 86.3
+  keep 1.00 [none] mAP 82.6 R1 84.3
 [train:base_inherit12_s1] control: random token dropping at test time
-  keep 0.70 [random] mAP 82.8 R1 82.0  same-budget mAP 82.1
-  keep 0.50 [random] mAP 82.3 R1 84.0  same-budget mAP 74.5
-  keep 0.35 [random] mAP 78.1 R1 79.3  same-budget mAP 66.0
 [train:base_inherit12_s1] done -> /kaggle/working/e13/cs_plain_s1/student_base_inherit12_s1.pt

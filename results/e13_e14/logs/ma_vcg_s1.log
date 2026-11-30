@@ -1,0 +1,21 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[teacher] loaded 152 tensors from clip_init.pth
+[train:base_inherit12_s1] 751 ids, 12936 images, 182 steps/epoch, device cuda:0
+[train:base_inherit12_s1] epoch 1/12 lr 0.001 sec 75.434 id 5.114 tri 0.250 camtri 0.212
+[train:base_inherit12_s1] epoch 2/12 lr 0.001 sec 78.095 id 2.493 tri 0.153 camtri 0.116
+[train:base_inherit12_s1] epoch 3/12 lr 0.001 sec 80.767 id 1.739 tri 0.116 camtri 0.087
+[train:base_inherit12_s1] epoch 4/12 lr 0.001 sec 81.096 id 1.488 tri 0.093 camtri 0.068
+[train:base_inherit12_s1] epoch 5/12 lr 0.001 sec 82.452 id 1.363 tri 0.076 camtri 0.056
+[train:base_inherit12_s1] epoch 6/12 lr 0.001 sec 82.616 id 1.305 tri 0.067 camtri 0.048
+[train:base_inherit12_s1] epoch 7/12 lr 0.000 sec 82.794 id 1.217 tri 0.054 camtri 0.038
+[train:base_inherit12_s1] epoch 8/12 lr 0.000 sec 83.494 id 1.172 tri 0.044 camtri 0.031
+[train:base_inherit12_s1] epoch 9/12 lr 0.000 sec 83.416 id 1.155 tri 0.041 camtri 0.029
+[train:base_inherit12_s1] epoch 10/12 lr 0.000 sec 83.393 id 1.139 tri 0.038 camtri 0.028
+[train:base_inherit12_s1] epoch 11/12 lr 0.000 sec 83.233 id 1.123 tri 0.035 camtri 0.024
+[train:base_inherit12_s1] epoch 12/12 lr 0.000 sec 83.420 id 1.121 tri 0.036 camtri 0.026
+[train:base_inherit12_s1] evaluating
+  keep 1.00 [none] mAP 88.0 R1 94.2
+[train:base_inherit12_s1] control: random token dropping at test time
+[train:base_inherit12_s1] done -> /kaggle/working/e13/ma_vcg_s1/student_base_inherit12_s1.pt

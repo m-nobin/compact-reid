@@ -1,0 +1,27 @@
+{
+ "mix": {
+  "cuhk03-detected": {
+   "own": {
+    "mAP": 37.02,
+    "R1": 38.07,
+    "cam_knn": 77.9,
+    "cam_chance": 50.9,
+    "mAP_ccn": 41.2,
+    "R1_ccn": 43.0,
+    "cam_knn_ccn": 70.9
+   },
+   "ms+own": {
+    "mAP": 45.25,
+    "R1": 45.93,
+    "cam_knn": 72.2,
+    "cam_chance": 50.9,
+    "mAP_ccn": 48.7,
+    "R1_ccn": 49.5,
+    "cam_knn_ccn": 66.4
+   }
+  }
+ },
+ "minutes": {
+  "mix": 0.7
+ }
+}
