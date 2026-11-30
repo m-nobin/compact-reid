@@ -1,0 +1,47 @@
+{
+ "mix": {
+  "market": {
+   "own": {
+    "mAP": 88.03,
+    "R1": 94.6,
+    "cam_knn": 41.0,
+    "cam_chance": 22.8,
+    "mAP_ccn": 88.08,
+    "R1_ccn": 94.86,
+    "cam_knn_ccn": 39.7
+   },
+   "ms+own": {
+    "mAP": 86.13,
+    "R1": 94.0,
+    "cam_knn": 43.2,
+    "cam_chance": 22.8,
+    "mAP_ccn": 86.54,
+    "R1_ccn": 94.15,
+    "cam_knn_ccn": 41.5
+   }
+  },
+  "cuhk03-detected": {
+   "own": {
+    "mAP": 31.19,
+    "R1": 33.0,
+    "cam_knn": 77.5,
+    "cam_chance": 50.9,
+    "mAP_ccn": 34.41,
+    "R1_ccn": 36.71,
+    "cam_knn_ccn": 73.3
+   },
+   "ms+own": {
+    "mAP": 43.14,
+    "R1": 45.14,
+    "cam_knn": 71.5,
+    "cam_chance": 50.9,
+    "mAP_ccn": 45.95,
+    "R1_ccn": 47.36,
+    "cam_knn_ccn": 66.5
+   }
+  }
+ },
+ "minutes": {
+  "mix": 2.3
+ }
+}

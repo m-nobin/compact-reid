@@ -1,0 +1,83 @@
+{
+ "mix": {
+  "market": {
+   "own": {
+    "mAP": 88.7,
+    "R1": 94.89,
+    "cam_knn": 41.9,
+    "cam_chance": 22.8,
+    "mAP_ccn": 88.61,
+    "R1_ccn": 94.98,
+    "cam_knn_ccn": 39.9
+   },
+   "ms+own": {
+    "mAP": 85.45,
+    "R1": 93.59,
+    "cam_knn": 44.4,
+    "cam_chance": 22.8,
+    "mAP_ccn": 86.23,
+    "R1_ccn": 94.06,
+    "cam_knn_ccn": 42.5
+   },
+   "ms+own x1.25": {
+    "mAP": 85.5,
+    "R1": 93.79,
+    "cam_knn": 44.1,
+    "cam_chance": 22.8,
+    "mAP_ccn": 85.99,
+    "R1_ccn": 93.94,
+    "cam_knn_ccn": 42.4
+   },
+   "ms+own x1.5": {
+    "mAP": 83.55,
+    "R1": 92.96,
+    "cam_knn": 44.4,
+    "cam_chance": 22.8,
+    "mAP_ccn": 84.08,
+    "R1_ccn": 92.99,
+    "cam_knn_ccn": 42.6
+   }
+  },
+  "cuhk03-detected": {
+   "own": {
+    "mAP": 32.81,
+    "R1": 34.21,
+    "cam_knn": 78.2,
+    "cam_chance": 50.9,
+    "mAP_ccn": 36.63,
+    "R1_ccn": 38.14,
+    "cam_knn_ccn": 73.0
+   },
+   "ms+own": {
+    "mAP": 44.55,
+    "R1": 46.07,
+    "cam_knn": 73.0,
+    "cam_chance": 50.9,
+    "mAP_ccn": 47.99,
+    "R1_ccn": 50.0,
+    "cam_knn_ccn": 65.8
+   },
+   "ms+own x1.25": {
+    "mAP": 43.08,
+    "R1": 45.29,
+    "cam_knn": 71.3,
+    "cam_chance": 50.9,
+    "mAP_ccn": 45.83,
+    "R1_ccn": 48.36,
+    "cam_knn_ccn": 66.6
+   },
+   "ms+own x1.5": {
+    "mAP": 39.41,
+    "R1": 40.93,
+    "cam_knn": 72.6,
+    "cam_chance": 50.9,
+    "mAP_ccn": 41.41,
+    "R1_ccn": 43.29,
+    "cam_knn_ccn": 68.5
+   }
+  }
+ },
+ "minutes": {
+  "mix": 4.9
+ }
+}
