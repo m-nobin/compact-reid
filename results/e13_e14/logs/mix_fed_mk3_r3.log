@@ -1,0 +1,13 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 26319.38it/s]
+[v2] generalist: loaded 152 tensors from openai/clip-vit-base-patch16
+[mix] r3: 3 model(s), rule scale 1.0 {}
+  r3                                 mAP  61.6 R1  80.0 | cam-kNN  61.8 (chance 23) | +CCN mAP  72.1 R1  86.8 cam-kNN  54.1
+  r3                                 mAP  62.2 R1  62.5 | cam-kNN  77.6 (chance 51) | +CCN mAP  65.2 R1  66.6 cam-kNN  70.6
+[v2] stage mix done in 1.7 min -> /content/work/e13/fed_mk3_r3/v2_results.json

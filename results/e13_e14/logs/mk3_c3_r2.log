@@ -1,0 +1,20 @@
+[data] market/train: 7365 images, 767 identities
+[data] market/query: 1400 images, 700 identities
+[data] market/gallery: 5332 images, 700 identities
+[teacher] loaded 152 tensors from clip_init.pth
+[train:base_inherit12_s1_r2] image encoder initialised from /content/work/e13/fed/mk3/r1.pt
+[train:base_inherit12_s1_r2] neck and classifier from /content/work/e13/c3_plain_s1/student_base_inherit12_s1.pt
+[train:base_inherit12_s1_r2] 767 ids, 7365 images, 92 steps/epoch, device cuda:0
+[train:base_inherit12_s1_r2] epoch 1/6 lr 0.001 sec 40.183 id 1.612 tri 0.104
+[train:base_inherit12_s1_r2] epoch 2/6 lr 0.001 sec 38.244 id 1.415 tri 0.088
+[train:base_inherit12_s1_r2] epoch 3/6 lr 0.001 sec 38.715 id 1.289 tri 0.074
+[train:base_inherit12_s1_r2] epoch 4/6 lr 0.000 sec 39.139 id 1.195 tri 0.054
+[train:base_inherit12_s1_r2] epoch 5/6 lr 0.000 sec 38.677 id 1.130 tri 0.043
+[train:base_inherit12_s1_r2] epoch 6/6 lr 0.000 sec 38.821 id 1.105 tri 0.037
+[train:base_inherit12_s1_r2] evaluating
+  keep 1.00 [none] mAP 80.5 R1 82.5
+[train:base_inherit12_s1_r2] control: random token dropping at test time
+  keep 0.70 [random] mAP 77.5 R1 79.6  same-budget mAP 74.3
+  keep 0.50 [random] mAP 73.5 R1 75.5  same-budget mAP 65.1
+  keep 0.35 [random] mAP 66.4 R1 68.0  same-budget mAP 50.8
+[train:base_inherit12_s1_r2] done -> /content/work/e13/fed/mk3/c3_r2/student_base_inherit12_s1_r2.pt

@@ -1,0 +1,29 @@
+{
+ "mix": {
+  "market": {
+   "r1": {
+    "mAP": 66.28,
+    "R1": 83.7,
+    "cam_knn": 58.2,
+    "cam_chance": 22.8,
+    "mAP_ccn": 74.95,
+    "R1_ccn": 89.04,
+    "cam_knn_ccn": 50.8
+   }
+  },
+  "cuhk03-detected": {
+   "r1": {
+    "mAP": 56.8,
+    "R1": 57.0,
+    "cam_knn": 74.9,
+    "cam_chance": 50.9,
+    "mAP_ccn": 61.22,
+    "R1_ccn": 61.79,
+    "cam_knn_ccn": 67.0
+   }
+  }
+ },
+ "minutes": {
+  "mix": 1.7
+ }
+}
