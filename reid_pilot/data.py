@@ -175,6 +175,45 @@ class PKSampler:
         return batches
 
 
+class GraphSampler:
+    """Hard-identity batches (after the graph sampler of Liao and Shao, CVPR 2022). Each batch holds an anchor identity,
+    its nearest identities under the current model (a share `frac` of the P-1 other slots) and random identities for the
+    rest, K images each. The site only needs its own images. `steps` batches make one epoch."""
+
+    def __init__(self, pids, p=16, k=4, seed=0, frac=1.0):
+        self.p, self.k, self.frac = p, k, frac
+        self.rng = np.random.default_rng(seed)
+        self.index = {}
+        for i, pid in enumerate(pids):
+            self.index.setdefault(int(pid), []).append(i)
+        self.ids = list(self.index)
+
+    def probes(self):
+        """One random image index per identity, in the order of self.ids."""
+        return np.array([self.rng.choice(self.index[c]) for c in self.ids])
+
+    def epoch(self, class_feats, steps):
+        """class_feats: C x D tensor (L2-normalised), row i = identity self.ids[i]."""
+        C = len(self.ids)
+        n_near = int(round(self.frac * (self.p - 1)))
+        sim = class_feats @ class_feats.T
+        sim.fill_diagonal_(-2.0)
+        near = sim.topk(max(n_near, 1), dim=1).indices.cpu().numpy()
+        anchors = self.rng.permutation(C)
+        if steps > C:
+            anchors = np.concatenate([anchors] + [self.rng.permutation(C) for _ in range(steps // C)])
+        batches = []
+        for a in anchors[:steps]:
+            cls = [int(a)] + [int(j) for j in near[a][:n_near]]
+            while len(cls) < self.p:
+                j = int(self.rng.integers(C))
+                if j not in cls:
+                    cls.append(j)
+            idx = [self.rng.choice(self.index[self.ids[j]], self.k, replace=len(self.index[self.ids[j]]) < self.k) for j in cls]
+            batches.append(np.sort(np.concatenate(idx)))
+        return batches
+
+
 # --------------------------------------------------------------------------- augmentation (GPU)
 def gpu_augment(x, flip_p=0.5, pad=10, erase_p=0.5, generator=None):
     """x: B x 3 x H x W in [0, 1] on GPU. Flip, pad-and-crop, random erasing (TransReID recipe)."""

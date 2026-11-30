@@ -176,24 +176,40 @@ class Composer(nn.Module):
         return out
 
 
-def virtual_camera(x):
-    """Simulate a different camera: per-image brightness, contrast, gamma, colour cast, saturation, blur, noise.
-    x: B x 3 x H x W in [0, 1]."""
+def virtual_camera(x, groups=None):
+    """Simulate a different camera: brightness, contrast, gamma, colour cast, saturation, blur, noise.
+    x: B x 3 x H x W in [0, 1]. Without `groups` every image gets its own random camera. With `groups` (B integers)
+    all images of a group share ONE random camera, so a batch holds several images "seen by the same camera";
+    group 0 is left as it is (the real camera)."""
     b, dev = x.shape[0], x.device
-    u = lambda lo, hi: torch.empty(b, 1, 1, 1, device=dev).uniform_(lo, hi)
-    x = x.clamp(1e-4, 1) ** u(0.7, 1.5)
-    x = x * torch.empty(b, 3, 1, 1, device=dev).uniform_(0.8, 1.2)  # colour temperature
-    grey = x.mean(1, keepdim=True)
-    x = grey + (x - grey) * u(0.4, 1.4)
-    mean = x.mean((1, 2, 3), keepdim=True)
-    x = (mean + (x - mean) * u(0.6, 1.4)) * u(0.7, 1.3)
-    h, w = x.shape[-2:]
-    f = float(np.random.uniform(1.0, 2.5))  # resolution loss (one factor per batch keeps it fast)
-    if f > 1.1:
-        x = F.interpolate(F.interpolate(x, size=(int(h / f), int(w / f)), mode="bilinear", align_corners=False),
-                          size=(h, w), mode="bilinear", align_corners=False)
-    x = x + torch.randn_like(x) * u(0.0, 0.03)
-    return x.clamp(0, 1)
+    if groups is None:
+        n, pick = b, torch.arange(b, device=dev)
+    else:
+        n, pick = int(groups.max()) + 1, groups
+    u = lambda lo, hi: torch.empty(n, 1, 1, 1, device=dev).uniform_(lo, hi)[pick]
+    y = x.clamp(1e-4, 1) ** u(0.7, 1.5)
+    y = y * torch.empty(n, 3, 1, 1, device=dev).uniform_(0.8, 1.2)[pick]  # colour temperature
+    grey = y.mean(1, keepdim=True)
+    y = grey + (y - grey) * u(0.4, 1.4)
+    mean = y.mean((1, 2, 3), keepdim=True)
+    y = (mean + (y - mean) * u(0.6, 1.4)) * u(0.7, 1.3)
+    h, w = y.shape[-2:]
+    if groups is None:
+        f = float(np.random.uniform(1.0, 2.5))  # resolution loss (one factor per batch keeps it fast)
+        if f > 1.1:
+            y = F.interpolate(F.interpolate(y, size=(int(h / f), int(w / f)), mode="bilinear", align_corners=False),
+                              size=(h, w), mode="bilinear", align_corners=False)
+    else:
+        for gid in range(1, n):  # one resolution per virtual camera
+            f = float(np.random.uniform(1.0, 2.5))
+            sel = groups == gid
+            if f > 1.1 and sel.any():
+                y[sel] = F.interpolate(F.interpolate(y[sel], size=(int(h / f), int(w / f)), mode="bilinear", align_corners=False),
+                                       size=(h, w), mode="bilinear", align_corners=False)
+    y = (y + torch.randn_like(y) * u(0.0, 0.03)).clamp(0, 1)
+    if groups is not None:
+        y = torch.where((groups == 0)[:, None, None, None], x, y)
+    return y
 
 
 # ====================================================================== test-time tools
@@ -210,6 +226,22 @@ def ccn(feats, cams):
     for f in feats:
         res.append(out[s:s + len(f)])
         s += len(f)
+    return res
+
+
+def ccn_from(cal_feats, cal_cams, feats, cams):
+    """Camera-specific normalisation with statistics from a SEPARATE set of unlabelled images of the same cameras
+    (the site's calibration images), then applied to the test features. Nothing is estimated from the test images.
+    A camera without calibration images falls back to the statistics of all calibration images."""
+    gm, gs = cal_feats.mean(0), cal_feats.std(0) + 1e-6
+    stats = {int(c): (cal_feats[cal_cams == c].mean(0), cal_feats[cal_cams == c].std(0) + 1e-6) for c in np.unique(cal_cams)}
+    res = []
+    for f, c in zip(feats, cams):
+        out = np.empty_like(f)
+        for cc in np.unique(c):
+            m, sd = stats.get(int(cc), (gm, gs))
+            out[c == cc] = (f[c == cc] - m) / sd
+        res.append(out / (np.linalg.norm(out, axis=1, keepdims=True) + 1e-12))
     return res
 
 
@@ -713,6 +745,9 @@ def stage_e12(ctx, res):
             name = "+".join(f"{x:.2f}" for x in w)
             f = [extract(lambda z: m(z)["feat"], sp, dev) for sp in (q, g)]
             r = report(name, f[0], f[1], q, g, dev, store)
+            q2, g2 = ccn_from(cf, cal.camids, [f[0], f[1]], [q.camids, g.camids])   # camera statistics from the calibration images
+            m2 = evaluate(q2, g2, q.pids, g.pids, q.camids, g.camids)
+            r["mAP_ccn_cal"], r["R1_ccn_cal"] = round(m2["mAP"], 2), round(m2["R1"], 2)
             xs = xcam_scores(cf, cal.camids, dev)
             rows.append({"w": [round(x, 4) for x in w], "cal_cam_knn": round(bias, 2), "cal_unif": round(unif, 4), **xs, **r})
             print(f"    calibration: cam-kNN {bias:.2f} uniformity {unif:.3f} " + " ".join(f"{a[4:]} {b}" for a, b in xs.items()), flush=True)
@@ -725,8 +760,8 @@ def stage_e12(ctx, res):
         print(f"[e12] {tgt}: Spearman with test mAP over the mixes: cam-kNN {rho:.2f} " + " ".join(f"{k[4:]} {v:.2f}" for k, v in rhos.items()), flush=True)
         out[tgt] = {"specialists": names, "n_cal": len(cal), "mixes": rows, "selected": pick, "uniform": unirow,
                     "oracle_not_usable": best, "spearman_bias_vs_mAP": round(rho, 3), "spearman_others_vs_mAP": rhos}
-        print(f"[e12] {tgt}: selected w={pick['w']} mAP {pick['mAP']:.1f} R1 {pick['R1']:.1f} (CCN {pick['mAP_ccn']:.1f}) | "
-              f"uniform mAP {unirow['mAP']:.1f} R1 {unirow['R1']:.1f} (CCN {unirow['mAP_ccn']:.1f}) | "
+        print(f"[e12] {tgt}: selected w={pick['w']} mAP {pick['mAP']:.1f} R1 {pick['R1']:.1f} (CCN {pick['mAP_ccn']:.1f}, from calibration {pick['mAP_ccn_cal']:.1f}) | "
+              f"uniform mAP {unirow['mAP']:.1f} R1 {unirow['R1']:.1f} (CCN {unirow['mAP_ccn']:.1f}, from calibration {unirow['mAP_ccn_cal']:.1f}/{unirow['R1_ccn_cal']:.1f}) | "
               f"best on test (not usable) w={best['w']} mAP {best['mAP']:.1f} | Spearman(bias, mAP) {rho:.2f}", flush=True)
 
 

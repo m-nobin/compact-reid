@@ -20,7 +20,7 @@ import time
 import numpy as np
 import torch
 
-from .data import CachedSplit, PKSampler, gpu_augment, make_synthetic_market, photo_norm, prepare_dataset
+from .data import CachedSplit, GraphSampler, PKSampler, gpu_augment, make_synthetic_market, photo_norm, prepare_dataset
 from .evaluate import evaluate, extract
 from .latency import count_params, gflops
 from .losses import CameraNull, CrossEntropyLabelSmooth, kd_embed, kd_relation, kd_relevance, triplet_camera, triplet_hard
@@ -35,6 +35,14 @@ def cosine_lr(step, total, warmup, base):
         return base * (0.1 + 0.9 * step / max(1, warmup))
     p = (step - warmup) / max(1, total - warmup)
     return base * (0.01 + 0.99 * 0.5 * (1 + math.cos(math.pi * p)))
+
+
+def run_frozen(vit, x):
+    """All blocks of a frozen ClipReIDTeacher-style encoder, returning the token sequence for its head."""
+    t = vit.embed(x)
+    for blk in vit.transformer.resblocks:
+        t, _ = blk(t, need_cls_attn=False)
+    return t
 
 
 def evaluate_student(model, query, gallery, device, keeps, criterion, teacher_gallery=None, batch=256, pre=None):
@@ -112,7 +120,20 @@ def main(argv=None):
     ap.add_argument("--init_head", default=None, help="take neck and classifier from this earlier checkpoint of the same site")
     ap.add_argument("--aug_vcam", type=float, default=0.0,
                     help="E13: share of each batch shown through a simulated camera change (colour, contrast, blur, noise)")
+    ap.add_argument("--lp_epochs", type=float, default=0.0,
+                    help="head first: for this many epochs only the neck and classifier train, then everything (LP-FT, Kumar et al. 2022)")
+    ap.add_argument("--anchor_rel", type=float, default=0.0,
+                    help="keep the in-batch similarity structure of the features close to that of the frozen starting model (weight)")
+    ap.add_argument("--guard", type=int, default=1,
+                    help="collapse guard: if the triplet term jumps to its margin after a healthy epoch, roll back to the end of "
+                         "that epoch and redo the epoch with other batches (0 = off). A healthy run is not changed by it.")
+    ap.add_argument("--sampler", choices=("pk", "gs"), default="pk", help="gs: batches of look-alike identities (hard negatives)")
+    ap.add_argument("--gs_frac", type=float, default=1.0, help="gs: share of each batch's identities taken from the anchor's nearest ones")
     ap.add_argument("--pnorm", action="store_true", help="E13: per-image photometric standardisation of every input (train and test)")
+    ap.add_argument("--vcam_groups", type=int, default=0,
+                    help="virtual camera groups: each batch is split into this many groups, every group is shown through ONE shared "
+                         "simulated camera (group 0 stays real) and the images of an identity are spread over the groups; "
+                         "with --cam_tri the camera-aware triplet then uses these virtual cameras")
     ap.add_argument("--label", choices=("id", "cam"), default="id",
                     help="cam: train to tell the site's cameras apart (gives a camera task vector to subtract at merge time)")
     ap.add_argument("--smoke", action="store_true")
@@ -155,6 +176,12 @@ def main(argv=None):
     if args.dilute_min < 1.0:  # the point every site starts from; the server merges updates relative to it
         anchor = {n: p.detach().clone() for n, p in model.named_parameters() if n.startswith("vit.") and p.requires_grad}
     cam_null = CameraNull(int(train.camids.max()) + 1, model.dim) if args.cam_null > 0 else None
+    frozen0 = None
+    if args.anchor_rel > 0:  # a frozen copy of the starting image encoder (CLIP in round one)
+        import copy
+        frozen0 = copy.deepcopy(model.vit).eval()
+        for q_ in frozen0.parameters():
+            q_.requires_grad_(False)
     extra = CachedSplit(prepare_dataset(args.extra, args.cache, args.extra_name, splits=("train",))["train"]) if args.extra else None
     if extra is not None and args.extra_n:
         sel = np.sort(np.random.default_rng(args.seed).choice(len(extra), min(args.extra_n, len(extra)), replace=False))
@@ -173,14 +200,28 @@ def main(argv=None):
     urng = np.random.default_rng(args.seed + 1)
     bs = args.p * args.k
 
-    def batches():
+    gs = GraphSampler(labels, args.p, args.k, seed=args.seed, frac=args.gs_frac) if args.sampler == "gs" else None
+
+    def batches(count_only=False):
         if not args.extra_only:
-            return sampler.epoch()
+            if gs is None or count_only:
+                return sampler.epoch()
+            probes = gs.probes()                      # one image per identity, embedded with the current weights
+            was = model.training
+            model.eval()
+            feats = []
+            with torch.no_grad(), torch.autocast(device_type="cuda", dtype=torch.float16, enabled=device.type == "cuda"):
+                for i in range(0, len(probes), 256):
+                    xb = train.batch(np.sort(probes[i:i + 256]), device)
+                    order = np.argsort(np.argsort(probes[i:i + 256]))
+                    feats.append(model.embed(photo_norm(xb) if args.pnorm else xb, 1.0, "none")[order].float())
+            model.train(was)
+            return gs.epoch(torch.cat(feats), steps_per_epoch)
         n_need = max(len(extra) // bs, args.min_steps, 1) * bs
         perm = np.concatenate([urng.permutation(len(extra)) for _ in range(-(-n_need // len(extra)))])[:n_need]
         return [np.sort(perm[i:i + bs]) for i in range(0, len(perm) - bs + 1, bs)]
 
-    steps_per_epoch = len(batches())
+    steps_per_epoch = len(batches(count_only=True))
     total, warm = args.epochs * steps_per_epoch, args.warmup_epochs * steps_per_epoch
     ckpt_path = os.path.join(args.out, f"student_{tag}.pt")
     log_path = os.path.join(args.out, f"train_{tag}.log.jsonl")
@@ -193,18 +234,35 @@ def main(argv=None):
     print(f"[train:{tag}] {n_cls} ids, {len(train)} images, {steps_per_epoch} steps/epoch, device {device}")
 
     step = start_epoch * steps_per_epoch
-    for epoch in range(start_epoch, args.epochs):
+    MARGIN = 0.3
+    snap, retries, epoch = None, 0, start_epoch
+    fake = os.environ.get("REID_FAKE_COLLAPSE") == "1"   # test hook: pretend the triplet term collapsed once
+    healthy = float(os.environ.get("REID_GUARD_HEALTHY", 0.6))   # an epoch is healthy if its mean triplet term is below this x margin
+    while epoch < args.epochs:
         model.train()
         t0, sums, n = time.time(), {}, 0
+        recent, collapsed = [], False
         for idx in batches():
             lr = cosine_lr(step, total, warm, args.lr)
             for g in opt.param_groups:
                 g["lr"] = lr * g.get("mult", 1.0)
+                if step < args.lp_epochs * steps_per_epoch and g.get("mult", 1.0) != 1.0:
+                    g["lr"] = 0.0          # head first: the inherited weights wait
             x = gpu_augment((extra if args.extra_only else train).batch(idx, device))
             y = None if args.kd_only else torch.as_tensor(labels[idx], device=device)
             n_l = x.shape[0]
             if extra is not None and not args.extra_only:  # unlabelled images of the second site join the distillation terms
                 x = torch.cat([x, gpu_augment(extra.batch(np.sort(urng.choice(len(extra), n_l, replace=False)), device))])
+            vgroups = None
+            if args.vcam_groups > 1 and not args.kd_only:
+                from .v2 import virtual_camera
+                vg = np.zeros(n_l, dtype=np.int64)
+                yb = labels[idx]
+                for pid in np.unique(yb):          # the images of one identity go to different virtual cameras
+                    pos = np.where(yb == pid)[0]
+                    vg[pos] = np.resize(rng.permutation(args.vcam_groups), len(pos))
+                vgroups = torch.as_tensor(vg, device=device)
+                x = torch.cat([virtual_camera(x[:n_l], vgroups), x[n_l:]])
             if args.aug_vcam > 0:
                 from .v2 import virtual_camera
                 pick = torch.rand(x.shape[0], device=device) < args.aug_vcam
@@ -218,6 +276,8 @@ def main(argv=None):
                 xs = virtual_camera(x)
             keep = float(rng.choice(args.keeps)) if prune else 1.0
             cams = torch.as_tensor(train.camids[idx], device=device) if (args.cam_tri > 0 or cam_null is not None) and not args.kd_only and args.label == "id" else None
+            if vgroups is not None and cams is not None:
+                cams = vgroups                      # camera-aware terms use the virtual cameras
             saved = None
             if anchor is not None:  # dilution training: the loss is taken where a merge would leave this site's update
                 a = float(rng.uniform(args.dilute_min, 1.0))
@@ -232,6 +292,10 @@ def main(argv=None):
                     t_feat, t_lang = teacher.kd_targets(x, args.relev if args.variant == "kdprune" else "lang")
                 o = model(xs, keep, "scorer" if args.variant == "kdprune" else "random")
                 losses = {} if args.kd_only else {"id": args.w_id * ce(o["logits"][:n_l], y), "tri": args.w_tri * triplet_hard(o["feat"][:n_l], y)}
+                if frozen0 is not None:
+                    with torch.no_grad():
+                        f0 = frozen0.head(run_frozen(frozen0, xs))["feat"]
+                    losses["anchor"] = args.anchor_rel * kd_relation(o["feat"], f0)
                 if cams is not None and args.cam_tri > 0:
                     losses["camtri"] = args.cam_tri * triplet_camera(o["feat"][:n_l], y, cams)
                 if cams is not None and cam_null is not None:
@@ -255,7 +319,36 @@ def main(argv=None):
                 sums[k] = sums.get(k, 0.0) + v.item()
             n += 1
             step += 1
+            if args.guard and snap is not None and "tri" in losses and retries < 5:
+                recent.append(losses["tri"].item() / max(args.w_tri, 1e-9))
+                if fake and retries == 0:
+                    recent[-1] = MARGIN
+                win = min(100, steps_per_epoch)
+                if len(recent) >= win and sum(recent[-win:]) / win > 0.9 * MARGIN:
+                    collapsed = True
+                    break
+        if collapsed:  # back to the last healthy weights, other batches
+            retries += 1
+            model.load_state_dict(snap["model"])
+            opt.load_state_dict(snap["opt"])
+            scaler.load_state_dict(snap["scaler"])
+            sampler.rng = np.random.default_rng(args.seed + 7919 * retries)
+            if gs is not None:
+                gs.rng = np.random.default_rng(args.seed + 7919 * retries + 1)
+            step = epoch * steps_per_epoch
+            msg = {"event": "collapse_rollback", "epoch": epoch + 1, "after_steps": n, "retry": retries}
+            with open(log_path, "a") as fh:
+                fh.write(json.dumps(msg) + "\n")
+            print(f"[train:{tag}] GUARD: triplet term at its margin in epoch {epoch + 1} after {n} steps; "
+                  f"rolled back to the end of epoch {epoch} (retry {retries})", flush=True)
+            continue
         rec = {"epoch": epoch + 1, "lr": lr, "sec": time.time() - t0, **{k: v / n for k, v in sums.items()}}
+        if retries:
+            rec["guard_rollbacks"] = retries
+        if args.guard and "tri" in sums and (sums["tri"] / n) / max(args.w_tri, 1e-9) < healthy * MARGIN:   # a healthy epoch
+            import copy
+            snap = {"model": {k: v.detach().cpu().clone() for k, v in model.state_dict().items()},
+                    "opt": copy.deepcopy(opt.state_dict()), "scaler": copy.deepcopy(scaler.state_dict())}
         if cam_null is not None:
             rec["cam_sig"] = cam_null.last_norm
         with open(log_path, "a") as fh:
@@ -263,6 +356,7 @@ def main(argv=None):
         print(f"[train:{tag}] epoch {epoch + 1}/{args.epochs} " + " ".join(f"{k} {v:.3f}" for k, v in rec.items() if k not in ("epoch",)))
         if (epoch + 1) % 10 == 0 and epoch + 1 < args.epochs:
             torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "epoch": epoch + 1}, ckpt_path + ".partial")
+        epoch += 1
 
     torch.save({"model": model.state_dict(), "args": vars(args), "num_classes": n_cls}, ckpt_path)
     if os.path.exists(ckpt_path + ".partial"):
@@ -273,7 +367,7 @@ def main(argv=None):
     tf = args.teacher_feats or os.path.join(args.out, "teacher_features_market.pt")
     if use_teacher and os.path.exists(tf):
         tg = torch.load(tf)["gallery_feat"].numpy()
-    res = {"tag": tag, "variant": args.variant, "arch": args.arch, "epochs": args.epochs,
+    res = {"tag": tag, "variant": args.variant, "arch": args.arch, "epochs": args.epochs, "guard_rollbacks": retries,
            "params_M": count_params(model.vit) + (count_params(model.scorer) if model.scorer is not None else 0)}
     x1 = torch.rand(1, 3, 256, 128, device="cpu")
     cpu_model = build_student(args.arch, n_cls, args.layer, teacher_dim=1280 if use_teacher else 0, pretrained=False,
