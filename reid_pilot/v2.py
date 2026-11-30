@@ -1169,6 +1169,59 @@ def stage_dcc(ctx, res):
             del m
 
 
+def stage_ens(ctx, res):
+    """E18. What the weight merge loses against the specialists used side by side at the site.
+
+    For every --mix "name=a+b+c" and target with a train split: each member alone, the equal-weight merge, and the
+    ensemble (the mean of the members' score matrices), each read out as plain cosine | + camera statistics |
+    + cohort normalisation. The ensemble costs one forward pass per member: it is a reference, not the proposed model."""
+    dev, args = ctx["device"], ctx["args"]
+    out = res.setdefault("ens", {})
+    g0 = ctx["G"]()
+    cache = {}
+
+    def get(tok):
+        if tok not in cache:
+            cache[tok] = ctx["S_ms"]() if tok == "ms" else ctx["S_ma"]() if tok == "ma" else load_any(tok, dev)
+        return cache[tok]
+
+    def three(fq, fg, fc, q, g, cal):
+        q2, g2 = ccn_from(fc, cal.camids, [fq, fg], [q.camids, g.camids])
+        c2 = ccn_from(fc, cal.camids, [fc], [cal.camids])[0]
+        return [(torch.as_tensor(fq) @ torch.as_tensor(fg).T).float(), (torch.as_tensor(q2) @ torch.as_tensor(g2).T).float(),
+                cohort_norm_scores(q2, g2, q.camids, g.camids, c2, cal.camids).float()]
+
+    for spec in args.mix:
+        name, rhs = spec.split("=", 1)
+        toks = rhs.split("+")
+        models = [get(t) for t in toks]
+        labels = [os.path.basename(os.path.dirname(t)) or t for t in toks]
+        for tgt, (q, g) in ctx["sets"].items():
+            if tgt not in SITE_TRAIN or (args.mix_targets and tgt not in args.mix_targets):
+                continue
+            root, cname = SITE_TRAIN[tgt](args)
+            train = CachedSplit(prepare_dataset(root, args.cache, cname, splits=("train",))["train"])
+            cal = SubSplit(train, np.random.default_rng(args.e12_cal_seed).choice(len(train), min(args.e12_ncal, len(train)), replace=False))
+            ev = lambda sm: (lambda e: (round(e["mAP"], 2), round(e["R1"], 2)))(evaluate_sim(sm, q.pids, g.pids, q.camids, g.camids))
+            rows, acc = {}, None
+            merged = merge_scaled(models, g0, 1.0) if len(models) > 1 else None
+            for lab, m in zip(labels + (["merged"] if merged is not None else []), models + ([merged] if merged is not None else [])):
+                fq, fg, fc = (extract(lambda z: m(z)["feat"], sp, dev) for sp in (q, g, cal))
+                S = three(fq, fg, fc, q, g, cal)
+                rows[lab] = [ev(x) for x in S]
+                if lab != "merged":
+                    acc = S if acc is None else [a + b for a, b in zip(acc, S)]
+                else:
+                    rows["ensemble + merged"] = [ev((a + b) / (len(models) + 1)) for a, b in zip(acc, S)]
+            if len(models) > 1:
+                rows["ensemble"] = [ev(a / len(models)) for a in acc]
+            del merged
+            out.setdefault(tgt, {})[name] = rows
+            print(f"[ens] {name} on {tgt}: mAP / R1: plain cosine | + camera statistics | + cohort normalisation")
+            for lab, r in rows.items():
+                print(f"  {lab:22s} " + " | ".join(f"{a:5.1f} / {b:5.1f}" for a, b in r), flush=True)
+
+
 def binom_cdf(k, n, p):
     """P(Bin(n, p) <= k), exact, in log space."""
     from math import lgamma, log, exp
@@ -1357,7 +1410,7 @@ def main(argv=None):
     for st in args.stages:
         t0 = time.time()
         {"e1": stage_e1, "e2": lambda c, r: stage_e2(c, r, "compose"), "e2self": lambda c, r: stage_e2(c, r, "self"),
-         "e3": stage_e3, "e4": stage_e4, "e5": stage_e5, "e6": stage_e6, "e7": stage_e7, "e8": stage_e8, "e10": stage_e10, "e11": stage_e11, "e12": stage_e12, "mix": stage_mix, "dcc": stage_dcc}[st](ctx, res)
+         "e3": stage_e3, "e4": stage_e4, "e5": stage_e5, "e6": stage_e6, "e7": stage_e7, "e8": stage_e8, "e10": stage_e10, "e11": stage_e11, "e12": stage_e12, "mix": stage_mix, "dcc": stage_dcc, "ens": stage_ens}[st](ctx, res)
         res.setdefault("minutes", {})[st] = round((time.time() - t0) / 60, 1)
         with open(path, "w") as fh:
             json.dump(res, fh, indent=1)

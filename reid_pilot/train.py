@@ -137,6 +137,12 @@ def main(argv=None):
                     help="virtual camera groups: each batch is split into this many groups, every group is shown through ONE shared "
                          "simulated camera (group 0 stays real) and the images of an identity are spread over the groups; "
                          "with --cam_tri the camera-aware triplet then uses these virtual cameras")
+    ap.add_argument("--dcc_train", default="",
+                    help="E17: 'kind:depths:stat' (e.g. ch:all:m). The tokens of each camera in the batch are moved to the "
+                         "statistics of the whole batch at these depths, so the model is trained in the space that "
+                         "deep camera calibration gives at test time")
+    ap.add_argument("--dcc_cam", choices=("real", "vgroup"), default="real",
+                    help="E17: what counts as a camera in training: the camera label, or the virtual camera group")
     ap.add_argument("--label", choices=("id", "cam"), default="id",
                     help="cam: train to tell the site's cameras apart (gives a camera task vector to subtract at merge time)")
     ap.add_argument("--smoke", action="store_true")
@@ -224,6 +230,28 @@ def main(argv=None):
         perm = np.concatenate([urng.permutation(len(extra)) for _ in range(-(-n_need // len(extra)))])[:n_need]
         return [np.sort(perm[i:i + bs]) for i in range(0, len(perm) - bs + 1, bs)]
 
+    dcc_cfg = None
+    if args.dcc_train:
+        if not args.arch.startswith("inherit"):
+            raise SystemExit("--dcc_train needs an inheritN student")
+        from .v2 import _dcc_depths
+        kd_, dp_, st_ = args.dcc_train.split(":")
+        dcc_cfg = (kd_, set(_dcc_depths(dp_, model.vit.depth)), st_ == "ms")
+        print(f"[train:{tag}] deep camera calibration in training: {kd_}, depths {sorted(dcc_cfg[1])}, {'mean+std' if dcc_cfg[2] else 'mean'}, cameras = {args.dcc_cam}")
+
+    def dcc_kw(idx, vgroups, n_all):
+        if dcc_cfg is None or args.kd_only:
+            return {}
+        if args.dcc_cam == "vgroup":
+            if vgroups is None:
+                raise SystemExit("--dcc_cam vgroup needs --vcam_groups")
+            c = vgroups
+        else:
+            c = torch.as_tensor(train.camids[idx], device=device)
+        if n_all > c.shape[0]:      # unlabelled extra images form one more camera
+            c = torch.cat([c, torch.full((n_all - c.shape[0],), int(c.max()) + 1, device=device, dtype=c.dtype)])
+        return {"cams": c, "dcc": dcc_cfg}
+
     steps_per_epoch = len(batches(count_only=True))
     total, warm = args.epochs * steps_per_epoch, args.warmup_epochs * steps_per_epoch
     ckpt_path = os.path.join(args.out, f"student_{tag}.pt")
@@ -293,7 +321,7 @@ def main(argv=None):
             with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=device.type == "cuda"):
                 if teacher is not None:
                     t_feat, t_lang = teacher.kd_targets(x, args.relev if args.variant == "kdprune" else "lang")
-                o = model(xs, keep, "scorer" if args.variant == "kdprune" else "random")
+                o = model(xs, keep, "scorer" if args.variant == "kdprune" else "random", **dcc_kw(idx, vgroups, xs.shape[0]))
                 tstat = {}
                 losses = {} if args.kd_only else {"id": args.w_id * ce(o["logits"][:n_l], y),
                                                   "tri": args.w_tri * triplet_hard(o["feat"][:n_l], y, scale_free=(args.tri == "sn"), stats=tstat)}

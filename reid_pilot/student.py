@@ -86,6 +86,30 @@ class StudentReID(nn.Module):
         return F.normalize(f.float(), dim=1)
 
 
+def dcc_batch(t, cams, kind="ch", use_std=False, min_n=2):
+    """Batch form of deep camera calibration (training): per-camera token statistics of the batch are moved to the
+    statistics of the whole batch. kind 'ch': mean per channel; 'pos': mean per token position and channel.
+    The std (use_std) is per channel. Gradients pass through the statistics, as in batch normalisation.
+    A camera with fewer than min_n images in the batch is left as it is."""
+    z = t.float()
+    red = (0,) if kind == "pos" else (0, 1)
+    mu_r = z.mean(red, keepdim=True)
+    sd_r = (z - mu_r).pow(2).mean((0, 1), keepdim=True).sqrt() + 1e-6 if use_std else None
+    out = z.clone()
+    for c in torch.unique(cams).tolist():
+        m = cams == c
+        if int(m.sum()) < min_n:
+            continue
+        zc = z[m]
+        mu_c = zc.mean(red, keepdim=True)
+        if use_std:
+            sd_c = (zc - mu_c).pow(2).mean((0, 1), keepdim=True).sqrt() + 1e-6
+            out[m] = (zc - mu_c) / sd_c * sd_r + mu_r
+        else:
+            out[m] = zc - (mu_c - mu_r)
+    return out.to(t.dtype)
+
+
 class InheritedStudent(nn.Module):
     """Student that inherits the teacher's own weights instead of imitating them from a different start:
     the first `depth` blocks of the CLIP-ReID ViT-B/16 with its final norm and projection, plus a token scorer.
@@ -107,9 +131,13 @@ class InheritedStudent(nn.Module):
         nn.init.normal_(self.classifier.weight, std=0.001)
         self.kd_proj = nn.Identity()
 
-    def forward(self, x, keep_ratio=1.0, criterion="scorer"):
+    def forward(self, x, keep_ratio=1.0, criterion="scorer", cams=None, dcc=None):
+        """cams + dcc=(kind, depths, use_std): E17, the tokens of each camera in the batch are moved to the statistics
+        of the whole batch after the patch embedding (depth 0) and after block l (depth l), for the depths listed."""
         v = self.vit
         t = v.embed(x)
+        if dcc is not None and cams is not None and 0 in dcc[1]:
+            t = dcc_batch(t, cams, dcc[0], dcc[2])
         scores, keep_idx = None, None
         for i, blk in enumerate(v.transformer.resblocks):
             if i == self.prune_layer:
@@ -119,6 +147,8 @@ class InheritedStudent(nn.Module):
                     s = scores if (criterion == "scorer" and scores is not None) else random_scores(t.shape[0], t.device)
                     t, keep_idx = select_tokens(t, s.detach(), keep_ratio)
             t, _ = blk(t, need_cls_attn=False)
+            if dcc is not None and cams is not None and (i + 1) in dcc[1]:
+                t = dcc_batch(t, cams, dcc[0], dcc[2])
         feat = v.head(t)["feat"]
         bn = self.bnneck(feat.float())
         out = {"feat": feat, "bn_feat": bn, "scores": scores, "keep_idx": keep_idx, "proj": feat}
