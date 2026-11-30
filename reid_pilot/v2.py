@@ -735,6 +735,18 @@ def stage_mix(ctx, res):
                 continue
             f = [extract(lambda z: m(z)["feat"], sp, dev) for sp in (q, g)]
             report(name, f[0], f[1], q, g, dev, out.setdefault(tgt, {}))
+        for lam in (args.mix_neg_lams if args.mix_neg else []):   # subtract a camera task vector (weight-space debiasing)
+            cam = get(args.mix_neg)
+            sd, sdc, sd0 = m.state_dict(), cam.state_dict(), g0.state_dict()
+            m2 = ClipReIDTeacher()
+            m2.load_state_dict({k: (v if k in ("mean", "std") else v.float() - lam * (sdc[k].float() - sd0[k].float())) for k, v in sd.items()})
+            m2 = m2.to(dev).eval()
+            for tgt, (q, g) in ctx["sets"].items():
+                if args.mix_targets and tgt not in args.mix_targets:
+                    continue
+                f = [extract(lambda z: m2(z)["feat"], sp, dev) for sp in (q, g)]
+                report(f"{name} - {lam} cam", f[0], f[1], q, g, dev, out.setdefault(tgt, {}))
+            del m2
         if args.mix_save:
             os.makedirs(args.mix_save, exist_ok=True)
             torch.save({"model": {"vit." + k: v.cpu() for k, v in m.state_dict().items()}}, os.path.join(args.mix_save, name + ".pt"))
@@ -868,6 +880,8 @@ def main(argv=None):
     ap.add_argument("--mix", nargs="+", default=[], help='stage mix: "label=ms+/path/a.pt[@scale]"')
     ap.add_argument("--mix_save", default=None, help="stage mix: folder to keep the merged encoders in")
     ap.add_argument("--mix_targets", nargs="+", default=[], help="stage mix: test only on these target sets")
+    ap.add_argument("--mix_neg", default=None, help="stage mix: a camera-classification checkpoint whose update is subtracted")
+    ap.add_argument("--mix_neg_lams", type=float, nargs="+", default=[0.1, 0.25, 0.5])
     ap.add_argument("--out", default="results_v2")
     ap.add_argument("--cache", default="cache")
     ap.add_argument("--stages", nargs="+", default=["e1", "e2", "e3", "e4"])

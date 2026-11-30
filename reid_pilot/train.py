@@ -104,6 +104,8 @@ def main(argv=None):
                     help="E13 dilution training: each step is taken at anchor + a (theta - anchor), a ~ U(dilute_min, 1); 1.0 = off")
     ap.add_argument("--init_vit", default=None, help="start the image encoder from this (merged) model; it is also the dilution anchor")
     ap.add_argument("--init_head", default=None, help="take neck and classifier from this earlier checkpoint of the same site")
+    ap.add_argument("--label", choices=("id", "cam"), default="id",
+                    help="cam: train to tell the site's cameras apart (gives a camera task vector to subtract at merge time)")
     ap.add_argument("--smoke", action="store_true")
     args = ap.parse_args(argv)
 
@@ -119,7 +121,8 @@ def main(argv=None):
 
     caches = prepare_dataset(args.data, args.cache, "market")
     train, query, gallery = (CachedSplit(caches[s]) for s in ("train", "query", "gallery"))
-    n_cls = int(train.pids.max()) + 1
+    labels = train.camids if args.label == "cam" else train.pids
+    n_cls = int(labels.max()) + 1
     use_teacher = args.variant != "base"
     teacher = build_teacher(args.ckpt, device, os.path.join(args.cache, "text"), allow_random=args.smoke) if use_teacher else None
     prune = args.variant in ("kdprune", "randprune")
@@ -157,7 +160,7 @@ def main(argv=None):
         opt = torch.optim.SGD(params, lr=args.lr, momentum=0.9, weight_decay=args.wd)
     scaler = torch.amp.GradScaler("cuda", enabled=device.type == "cuda")
     ce = CrossEntropyLabelSmooth()
-    sampler = PKSampler(train.pids, args.p, args.k, seed=args.seed)
+    sampler = PKSampler(labels, args.p, args.k, seed=args.seed)
     urng = np.random.default_rng(args.seed + 1)
     bs = args.p * args.k
 
@@ -189,7 +192,7 @@ def main(argv=None):
             for g in opt.param_groups:
                 g["lr"] = lr * g.get("mult", 1.0)
             x = gpu_augment((extra if args.extra_only else train).batch(idx, device))
-            y = None if args.kd_only else torch.as_tensor(train.pids[idx], device=device)
+            y = None if args.kd_only else torch.as_tensor(labels[idx], device=device)
             n_l = x.shape[0]
             if extra is not None and not args.extra_only:  # unlabelled images of the second site join the distillation terms
                 x = torch.cat([x, gpu_augment(extra.batch(np.sort(urng.choice(len(extra), n_l, replace=False)), device))])
@@ -198,7 +201,7 @@ def main(argv=None):
                 from .v2 import virtual_camera
                 xs = virtual_camera(x)
             keep = float(rng.choice(args.keeps)) if prune else 1.0
-            cams = torch.as_tensor(train.camids[idx], device=device) if (args.cam_tri > 0 or cam_null is not None) and not args.kd_only else None
+            cams = torch.as_tensor(train.camids[idx], device=device) if (args.cam_tri > 0 or cam_null is not None) and not args.kd_only and args.label == "id" else None
             saved = None
             if anchor is not None:  # dilution training: the loss is taken where a merge would leave this site's update
                 a = float(rng.uniform(args.dilute_min, 1.0))
