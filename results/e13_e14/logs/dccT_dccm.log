@@ -1,0 +1,26 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 7818.67it/s]
+[v2] generalist: loaded 152 tensors from openai/clip-vit-base-patch16
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[dcc] own on cuhk03-detected: 3000 calibration images, 2 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    31.6 /  33.6 |  35.0 /  36.2 |  38.5 /  40.4 | ( 37.8 /  39.5)
+  ch:all:m:1              32.1 /  33.9 |  35.1 /  36.1 |  38.6 /  40.7 | ( 38.0 /  39.6)
+  ch:all:ms:1             31.5 /  33.4 |  34.8 /  35.9 |  38.2 /  40.2 | ( 37.4 /  39.0)
+[teacher] loaded 152 tensors from ViT-B-16_msmt17.pth
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[dcc] two on cuhk03-detected: 3000 calibration images, 2 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    44.3 /  45.9 |  47.3 /  48.9 |  50.9 /  52.4 | ( 50.5 /  52.6)
+  ch:all:m:1              44.4 /  45.6 |  47.3 /  48.3 |  50.7 /  52.1 | ( 50.4 /  52.1)
+  ch:all:ms:1             43.9 /  44.8 |  46.8 /  48.4 |  50.0 /  51.5 | ( 49.8 /  51.6)
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[dcc] three on cuhk03-detected: 3000 calibration images, 2 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    42.2 /  41.6 |  48.8 /  49.4 |  53.0 /  53.9 | ( 52.3 /  53.9)
+  ch:all:m:1              43.0 /  43.7 |  48.7 /  49.6 |  53.0 /  54.6 | ( 52.5 /  54.0)
+  ch:all:ms:1             42.1 /  42.4 |  48.2 /  49.6 |  52.6 /  53.8 | ( 52.3 /  53.7)
+[v2] stage dcc done in 4.1 min -> /kaggle/working/e13/dccT_dccm/v2_results.json

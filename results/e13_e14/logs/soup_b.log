@@ -1,0 +1,20 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 9107.61it/s]
+[v2] generalist: loaded 152 tensors from openai/clip-vit-base-patch16
+[teacher] loaded 152 tensors from ViT-B-16_msmt17.pth
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[dcc] flat7 on cuhk03-detected: 3000 calibration images, 2 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    41.8 /  41.1 |  48.7 /  49.7 |  53.0 /  53.9 | ( 52.5 /  53.8)
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[dcc] two_s1 on cuhk03-detected: 3000 calibration images, 2 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    47.0 /  47.9 |  49.4 /  50.4 |  52.8 /  53.7 | ( 52.6 /  54.0)
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[dcc] ma_soup_alone on cuhk03-detected: 3000 calibration images, 2 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    39.5 /  41.8 |  42.3 /  44.5 |  45.7 /  48.2 | ( 45.4 /  47.9)
+[v2] stage dcc done in 1.6 min -> /kaggle/working/e13/soup_b/v2_results.json

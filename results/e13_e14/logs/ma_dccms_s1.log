@@ -1,0 +1,22 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[teacher] loaded 152 tensors from clip_init.pth
+[train:base_inherit12_s1] deep camera calibration in training: ch, depths [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], mean+std, cameras = real
+[train:base_inherit12_s1] 751 ids, 12936 images, 182 steps/epoch, device cuda:0
+[train:base_inherit12_s1] epoch 1/12 lr 0.001 sec 115.958 id 5.079 tri 0.246 dmean 0.874 inv 0.393
+[train:base_inherit12_s1] epoch 2/12 lr 0.001 sec 115.963 id 2.432 tri 0.154 dmean 1.211 inv 0.162
+[train:base_inherit12_s1] epoch 3/12 lr 0.001 sec 115.971 id 1.698 tri 0.129 dmean 1.272 inv 0.114
+[train:base_inherit12_s1] epoch 4/12 lr 0.001 sec 115.143 id 1.445 tri 0.108 dmean 1.291 inv 0.079
+[train:base_inherit12_s1] epoch 5/12 lr 0.001 sec 111.082 id 1.328 tri 0.089 dmean 1.302 inv 0.065
+[train:base_inherit12_s1] epoch 6/12 lr 0.001 sec 104.945 id 1.291 tri 0.080 dmean 1.306 inv 0.053
+[train:base_inherit12_s1] epoch 7/12 lr 0.000 sec 104.985 id 1.301 tri 0.083 dmean 1.307 inv 0.059
+[train:base_inherit12_s1] epoch 8/12 lr 0.000 sec 105.446 id 1.290 tri 0.082 dmean 1.306 inv 0.055
+[train:base_inherit12_s1] epoch 9/12 lr 0.000 sec 105.482 id 1.296 tri 0.079 dmean 1.307 inv 0.058
+[train:base_inherit12_s1] epoch 10/12 lr 0.000 sec 105.818 id 1.289 tri 0.081 dmean 1.306 inv 0.054
+[train:base_inherit12_s1] epoch 11/12 lr 0.000 sec 105.785 id 1.295 tri 0.081 dmean 1.307 inv 0.054
+[train:base_inherit12_s1] epoch 12/12 lr 0.000 sec 105.319 id 1.292 tri 0.082 dmean 1.306 inv 0.060
+[train:base_inherit12_s1] evaluating
+  keep 1.00 [none] mAP 80.7 R1 91.9
+[train:base_inherit12_s1] control: random token dropping at test time
+[train:base_inherit12_s1] done -> /kaggle/working/e13/ma_dccms_s1/student_base_inherit12_s1.pt
