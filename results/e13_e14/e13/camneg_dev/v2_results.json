@@ -1,0 +1,54 @@
+{
+ "mix": {
+  "cuhk03-detected": {
+   "m2": {
+    "mAP": 44.55,
+    "R1": 46.07,
+    "cam_knn": 73.0,
+    "cam_chance": 50.9,
+    "mAP_ccn": 47.99,
+    "R1_ccn": 50.0,
+    "cam_knn_ccn": 65.8
+   },
+   "m2 +pnorm": {
+    "mAP": 42.21,
+    "R1": 44.71,
+    "cam_knn": 74.3,
+    "cam_chance": 50.9,
+    "mAP_ccn": 45.9,
+    "R1_ccn": 47.79,
+    "cam_knn_ccn": 68.2
+   },
+   "m2 - 0.1 cam": {
+    "mAP": 44.65,
+    "R1": 45.71,
+    "cam_knn": 72.8,
+    "cam_chance": 50.9,
+    "mAP_ccn": 48.08,
+    "R1_ccn": 50.0,
+    "cam_knn_ccn": 65.9
+   },
+   "m2 - 0.25 cam": {
+    "mAP": 44.39,
+    "R1": 46.36,
+    "cam_knn": 72.5,
+    "cam_chance": 50.9,
+    "mAP_ccn": 47.88,
+    "R1_ccn": 50.14,
+    "cam_knn_ccn": 66.1
+   },
+   "m2 - 0.5 cam": {
+    "mAP": 42.01,
+    "R1": 44.36,
+    "cam_knn": 72.9,
+    "cam_chance": 50.9,
+    "mAP_ccn": 45.51,
+    "R1_ccn": 47.71,
+    "cam_knn_ccn": 68.2
+   }
+  }
+ },
+ "minutes": {
+  "mix": 1.5
+ }
+}

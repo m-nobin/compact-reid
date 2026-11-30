@@ -1,0 +1,27 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 10729.26it/s]
+[v2] generalist: loaded 152 tensors from openai/clip-vit-base-patch16
+[teacher] loaded 152 tensors from ViT-B-16_msmt17.pth
+[mix] m2 x0.8: 2 model(s), rule scale 0.8 {}
+  m2 x0.8                            mAP  42.4 R1  43.6 | cam-kNN  75.6 (chance 51) | +CCN mAP  47.3 R1  49.6 cam-kNN  67.4
+[mix] m2 x0.9: 2 model(s), rule scale 0.9 {}
+  m2 x0.9                            mAP  43.9 R1  44.8 | cam-kNN  73.7 (chance 51) | +CCN mAP  47.9 R1  49.1 cam-kNN  66.3
+[mix] m2 x1.1: 2 model(s), rule scale 1.1 {}
+  m2 x1.1                            mAP  44.4 R1  46.1 | cam-kNN  71.9 (chance 51) | +CCN mAP  47.5 R1  49.1 cam-kNN  66.3
+[mix] m2 norm0.6: 2 model(s), rule norm 0.6 {'factor_mean': 0.719, 'factor_min': 0.605, 'factor_max': 1.123}
+  m2 norm0.6                         mAP  42.7 R1  43.6 | cam-kNN  75.3 (chance 51) | +CCN mAP  47.3 R1  49.6 cam-kNN  67.6
+[mix] m2 norm0.7: 2 model(s), rule norm 0.7 {'factor_mean': 0.838, 'factor_min': 0.706, 'factor_max': 1.31}
+  m2 norm0.7                         mAP  44.2 R1  45.4 | cam-kNN  73.0 (chance 51) | +CCN mAP  48.0 R1  49.6 cam-kNN  65.8
+[mix] m2 norm0.8: 2 model(s), rule norm 0.8 {'factor_mean': 0.958, 'factor_min': 0.807, 'factor_max': 1.497}
+  m2 norm0.8                         mAP  44.5 R1  45.7 | cam-kNN  71.6 (chance 51) | +CCN mAP  47.6 R1  49.6 cam-kNN  65.9
+[mix] m2 stock: 2 model(s), rule stock 1.0 {'factor_mean': 0.25, 'factor_min': 0.0, 'factor_max': 0.942}
+  m2 stock                           mAP   2.3 R1   2.1 | cam-kNN  94.6 (chance 51) | +CCN mAP   5.2 R1   4.9 cam-kNN  92.5
+[mix] m2 stock0.5: 2 model(s), rule stock 0.5 {'factor_mean': 0.398, 'factor_min': 0.0, 'factor_max': 0.971}
+  m2 stock0.5                        mAP  12.6 R1  13.0 | cam-kNN  91.7 (chance 51) | +CCN mAP  20.0 R1  20.4 cam-kNN  85.4
+[v2] stage mix done in 2.4 min -> /kaggle/working/e13/lab2_dev/v2_results.json
