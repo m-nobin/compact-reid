@@ -707,6 +707,10 @@ def xcam_scores(cf, cams, device="cpu", r=3, k=10, tau=0.05):
     return {"cal_xrecip": round(100 * recip, 2), "cal_xmargin": round(margin, 4), "cal_xent": round(ent, 4)}
 
 
+SITE_TRAIN = {"cuhk03-detected": lambda args: (os.path.join(args.cuhk, "detected"), "cuhk03d_site"),
+              "market": lambda args: (args.market, "market")}
+
+
 def stage_e12(ctx, res):
     """Site-calibrated merge. On unlabelled TRAIN-split images of the new site (camera ids only, no identity
     label, no test image) score every convex mix of the specialists that never saw that site by how well its
@@ -724,10 +728,10 @@ def stage_e12(ctx, res):
              "market": ("market", args.market, "market")}
     for tgt, (home, root, cname) in sites.items():
         names = [n for n in pool if not n.startswith(home)]
-        if tgt not in ctx["sets"] or len(names) < 2:
+        if tgt not in ctx["sets"] or len(names) < 2 or (args.e12_targets and tgt not in args.e12_targets):
             continue
         train = CachedSplit(prepare_dataset(root, args.cache, cname, splits=("train",))["train"])
-        cal = SubSplit(train, np.random.default_rng(0).choice(len(train), min(args.e12_ncal, len(train)), replace=False))
+        cal = SubSplit(train, np.random.default_rng(args.e12_cal_seed).choice(len(train), min(args.e12_ncal, len(train)), replace=False))
         q, g = ctx["sets"][tgt]
         models = [pool[n] for n in names]
         grid = simplex_grid(len(names), args.e12_step if len(names) > 2 else 0.1)
@@ -774,6 +778,10 @@ def merge_rule(models, theta0, rule, p=1.0):
              cosine of the updates; here t ** p
       spec   spectral consensus: SVD of mean(tau); each singular direction is kept in proportion to how equally the
              sites contribute to it (a direction only one site moves along is dropped), weight ** p
+      ties   TIES-merging (Yadav et al., NeurIPS 2023), per tensor: keep the fraction p of each update with the largest
+             magnitude, elect a sign per entry by summed magnitude, average only the entries that agree with it
+      dare   DARE (Yu et al., ICML 2024) with averaging: drop each entry of each update with probability p, rescale the
+             rest by 1 / (1 - p), then average (fixed random seed)
     Returns (model, stats)."""
     sd0, sds, out = theta0.state_dict(), [m.state_dict() for m in models], {}
     K, dev = len(sds), next(theta0.parameters()).device
@@ -814,6 +822,22 @@ def merge_rule(models, theta0, rule, p=1.0):
                 fac.append(float((S * a).norm() / (S.norm() + 1e-12)))
             else:
                 new = mean
+        elif rule == "ties":
+            if f.shape[1] > 1:
+                kth = max(1, int(round((1 - p) * f.shape[1])))
+                thr = f.abs().float().kthvalue(min(kth, f.shape[1]), dim=1, keepdim=True).values if p < 1 else torch.zeros(K, 1, device=dev)
+                tr = torch.where(f.abs() >= thr, f, torch.zeros_like(f))
+            else:
+                tr = f
+            sign = torch.sign(tr.sum(0, keepdim=True))
+            agree = (torch.sign(tr) == sign) & (tr != 0)
+            new = ((tr * agree).sum(0) / agree.sum(0).clamp(min=1)).reshape(mean.shape)
+            fac.append(float(new.norm() / (mean.norm() + 1e-12)))
+        elif rule == "dare":
+            gen = torch.Generator(device=dev).manual_seed(len(out))
+            keep = (torch.rand(taus.shape, generator=gen, device=dev) >= p).float()
+            new = (taus * keep).mean(0) / max(1 - p, 1e-6)
+            fac.append(float(new.norm() / (mean.norm() + 1e-12)))
         else:
             raise ValueError(rule)
         out[k] = (t0.float().to(dev) + new).cpu()
@@ -861,6 +885,16 @@ def stage_mix(ctx, res):
             if args.mix_pnorm != "only":
                 f = [extract(lambda z: m(z)["feat"], sp, dev) for sp in (q, g)]
                 report(name, f[0], f[1], q, g, dev, out.setdefault(tgt, {}))
+                if args.mix_dump and tgt in SITE_TRAIN:   # features for offline work on site calibration (development target only)
+                    root, cname = SITE_TRAIN[tgt](args)
+                    train = CachedSplit(prepare_dataset(root, args.cache, cname, splits=("train",))["train"])
+                    tf = extract(lambda z: m(z)["feat"], train, dev)
+                    os.makedirs(args.mix_dump, exist_ok=True)
+                    fn = os.path.join(args.mix_dump, f"{tgt}__{''.join(ch if ch.isalnum() else '_' for ch in name)}.npz")
+                    np.savez(fn, qf=f[0].astype(np.float16), gf=f[1].astype(np.float16), q_pids=q.pids, q_cams=q.camids,
+                             g_pids=g.pids, g_cams=g.camids, tf=tf.astype(np.float16), t_cams=train.camids,
+                             t_pids_diagnostic_only=train.pids)
+                    print(f"    dumped {fn} ({os.path.getsize(fn) / 1e6:.0f} MB, {len(tf)} train-split images)", flush=True)
             if args.mix_pnorm:  # the same merge with per-image photometric standardisation of the input
                 f = [extract(lambda z: m(photo_norm(z))["feat"], sp, dev) for sp in (q, g)]
                 report(name + " +pnorm", f[0], f[1], q, g, dev, out.setdefault(tgt, {}))
@@ -1006,10 +1040,13 @@ def main(argv=None):
     ap.add_argument("--extra2_site", default="cuhksysu")
     ap.add_argument("--e12_step", type=float, default=0.25, help="grid step on the simplex for three or more specialists")
     ap.add_argument("--e12_ncal", type=int, default=3000, help="unlabelled calibration images of the new site")
+    ap.add_argument("--e12_cal_seed", type=int, default=0, help="which random draw of the calibration images (0 = the draw of seed 1)")
+    ap.add_argument("--e12_targets", nargs="*", default=None, help="restrict stage e12 to these targets (default: all)")
     ap.add_argument("--mix", nargs="+", default=[], help='stage mix: "label=ms+/path/a.pt[@scale]"')
     ap.add_argument("--mix_save", default=None, help="stage mix: folder to keep the merged encoders in")
     ap.add_argument("--mix_targets", nargs="+", default=[], help="stage mix: test only on these target sets")
     ap.add_argument("--mix_pnorm", choices=("also", "only"), default=None, help="stage mix: test with per-image photometric standardisation")
+    ap.add_argument("--mix_dump", default=None, help="stage mix: folder for the query, gallery and train-split features of every merge (offline calibration work)")
     ap.add_argument("--mix_neg", default=None, help="stage mix: a camera-classification checkpoint whose update is subtracted")
     ap.add_argument("--mix_neg_lams", type=float, nargs="+", default=[0.1, 0.25, 0.5])
     ap.add_argument("--out", default="results_v2")
