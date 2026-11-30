@@ -1,0 +1,23 @@
+{
+ "tag": "base_inherit12_s1",
+ "variant": "base",
+ "arch": "inherit12",
+ "epochs": 4,
+ "guard_rollbacks": 0,
+ "params_M": 86.140416,
+ "gflops": {
+  "1.0": 11.08279296
+ },
+ "eval": [
+  {
+   "keep": 1.0,
+   "criterion": "none",
+   "gallery": "full",
+   "mAP": 34.65372272410146,
+   "R1": 33.92857015132904,
+   "R5": 50.999999046325684,
+   "R10": 61.21428608894348
+  }
+ ],
+ "eval_random_drop": []
+}
