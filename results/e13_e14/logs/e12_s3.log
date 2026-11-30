@@ -1,0 +1,84 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 12801.93it/s]
+[v2] generalist: loaded 152 tensors from openai/clip-vit-base-patch16
+[teacher] loaded 152 tensors from ViT-B-16_market.pth
+[teacher] loaded 152 tensors from ViT-B-16_msmt17.pth
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[e12] target cuhk03-detected: specialists ['market', 'msmt17', 'cuhksysu'], 16 mixes, 3000 unlabelled calibration images
+  0.00+0.00+1.00                     mAP  22.4 R1  20.7 | cam-kNN  93.2 (chance 51) | +CCN mAP  36.0 R1  35.6 cam-kNN  84.0
+    calibration: cam-kNN 92.27 uniformity -2.017 xrecip 60.17 xmargin 0.0592 xent 3.5121
+  0.00+0.25+0.75                     mAP  28.7 R1  26.9 | cam-kNN  90.5 (chance 51) | +CCN mAP  41.7 R1  41.1 cam-kNN  79.8
+    calibration: cam-kNN 89.10 uniformity -2.067 xrecip 64.5 xmargin 0.0652 xent 3.4294
+  0.00+0.50+0.50                     mAP  36.8 R1  36.4 | cam-kNN  84.9 (chance 51) | +CCN mAP  47.1 R1  48.0 cam-kNN  74.2
+    calibration: cam-kNN 83.47 uniformity -1.643 xrecip 68.27 xmargin 0.0553 xent 3.5842
+  0.00+0.75+0.25                     mAP  43.1 R1  43.6 | cam-kNN  78.8 (chance 51) | +CCN mAP  48.6 R1  50.1 cam-kNN  68.3
+    calibration: cam-kNN 74.77 uniformity -1.121 xrecip 67.97 xmargin 0.0382 xent 3.7662
+  0.00+1.00+0.00                     mAP  37.2 R1  38.6 | cam-kNN  75.2 (chance 51) | +CCN mAP  40.0 R1  41.6 cam-kNN  69.4
+    calibration: cam-kNN 72.40 uniformity -0.861 xrecip 63.17 xmargin 0.026 xent 3.8374
+  0.25+0.00+0.75                     mAP  27.6 R1  26.6 | cam-kNN  90.8 (chance 51) | +CCN mAP  40.6 R1  40.3 cam-kNN  81.3
+    calibration: cam-kNN 89.43 uniformity -2.078 xrecip 64.67 xmargin 0.0649 xent 3.4421
+  0.25+0.25+0.50                     mAP  35.7 R1  34.9 | cam-kNN  85.8 (chance 51) | +CCN mAP  46.2 R1  46.0 cam-kNN  74.5
+    calibration: cam-kNN 83.70 uniformity -1.783 xrecip 68.13 xmargin 0.0599 xent 3.5264
+  0.25+0.50+0.25                     mAP  44.9 R1  45.8 | cam-kNN  77.7 (chance 51) | +CCN mAP  50.7 R1  52.3 cam-kNN  67.5
+    calibration: cam-kNN 75.33 uniformity -1.212 xrecip 69.57 xmargin 0.0429 xent 3.7303
+  0.25+0.75+0.00                     mAP  44.1 R1  46.4 | cam-kNN  72.4 (chance 51) | +CCN mAP  46.8 R1  49.9 cam-kNN  66.0
+    calibration: cam-kNN 69.57 uniformity -0.871 xrecip 67.07 xmargin 0.0287 xent 3.8276
+  0.50+0.00+0.50                     mAP  33.7 R1  33.1 | cam-kNN  85.9 (chance 51) | +CCN mAP  44.2 R1  43.7 cam-kNN  75.4
+    calibration: cam-kNN 84.03 uniformity -1.835 xrecip 66.9 xmargin 0.0604 xent 3.5181
+  0.50+0.25+0.25                     mAP  43.4 R1  44.0 | cam-kNN  78.9 (chance 51) | +CCN mAP  49.9 R1  51.6 cam-kNN  68.4
+    calibration: cam-kNN 75.83 uniformity -1.300 xrecip 69.53 xmargin 0.046 xent 3.7007
+  0.50+0.50+0.00                     mAP  46.6 R1  48.4 | cam-kNN  70.9 (chance 51) | +CCN mAP  49.3 R1  51.2 cam-kNN  64.4
+    calibration: cam-kNN 68.27 uniformity -0.896 xrecip 69.27 xmargin 0.0313 xent 3.8156
+  0.75+0.00+0.25                     mAP  39.7 R1  39.7 | cam-kNN  79.5 (chance 51) | +CCN mAP  46.6 R1  48.2 cam-kNN  68.5
+    calibration: cam-kNN 76.80 uniformity -1.346 xrecip 67.87 xmargin 0.046 xent 3.6925
+  0.75+0.25+0.00                     mAP  44.1 R1  45.4 | cam-kNN  71.8 (chance 51) | +CCN mAP  47.4 R1  49.3 cam-kNN  65.7
+    calibration: cam-kNN 68.10 uniformity -0.938 xrecip 70.03 xmargin 0.0325 xent 3.8043
+  1.00+0.00+0.00                     mAP  38.7 R1  40.4 | cam-kNN  74.3 (chance 51) | +CCN mAP  42.0 R1  44.4 cam-kNN  67.6
+    calibration: cam-kNN 69.90 uniformity -0.991 xrecip 67.63 xmargin 0.0325 xent 3.797
+  0.33+0.33+0.33                     mAP  41.8 R1  41.5 | cam-kNN  81.1 (chance 51) | +CCN mAP  49.5 R1  50.6 cam-kNN  70.4
+    calibration: cam-kNN 78.73 uniformity -1.429 xrecip 69.33 xmargin 0.0502 xent 3.6575
+[e12] cuhk03-detected: Spearman with test mAP over the mixes: cam-kNN -0.85 unif 0.77 xrecip 0.75 xmargin -0.72 xent 0.77
+[e12] cuhk03-detected: selected w=[0.75, 0.25, 0.0] mAP 44.1 R1 45.4 (CCN 47.4, from calibration 47.3) | uniform mAP 41.8 R1 41.5 (CCN 49.5, from calibration 49.2/50.1) | best on test (not usable) w=[0.5, 0.5, 0.0] mAP 46.6 | Spearman(bias, mAP) -0.85
+[data] market/train: 12936 images, 751 identities
+[e12] target market: specialists ['msmt17', 'cuhk03', 'cuhksysu'], 16 mixes, 3000 unlabelled calibration images
+  0.00+0.00+1.00                     mAP  50.4 R1  71.5 | cam-kNN  68.7 (chance 23) | +CCN mAP  67.8 R1  84.7 cam-kNN  58.1
+    calibration: cam-kNN 66.57 uniformity -2.495 xrecip 64.03 xmargin 0.0925 xent 2.9783
+  0.00+0.25+0.75                     mAP  56.5 R1  75.9 | cam-kNN  65.5 (chance 23) | +CCN mAP  72.0 R1  87.2 cam-kNN  55.4
+    calibration: cam-kNN 63.23 uniformity -2.680 xrecip 67.1 xmargin 0.1037 xent 2.7773
+  0.00+0.50+0.50                     mAP  60.8 R1  79.6 | cam-kNN  62.0 (chance 23) | +CCN mAP  73.1 R1  87.7 cam-kNN  53.4
+    calibration: cam-kNN 59.53 uniformity -2.720 xrecip 70.33 xmargin 0.1072 xent 2.7096
+  0.00+0.75+0.25                     mAP  61.4 R1  80.0 | cam-kNN  58.3 (chance 23) | +CCN mAP  70.2 R1  86.5 cam-kNN  51.4
+    calibration: cam-kNN 54.00 uniformity -2.719 xrecip 71.63 xmargin 0.1056 xent 2.7161
+  0.00+1.00+0.00                     mAP  50.7 R1  72.8 | cam-kNN  59.2 (chance 23) | +CCN mAP  59.6 R1  80.1 cam-kNN  52.5
+    calibration: cam-kNN 51.83 uniformity -2.704 xrecip 68.9 xmargin 0.0975 xent 2.8353
+  0.25+0.00+0.75                     mAP  56.9 R1  76.0 | cam-kNN  65.7 (chance 23) | +CCN mAP  72.0 R1  87.7 cam-kNN  55.3
+    calibration: cam-kNN 62.13 uniformity -2.397 xrecip 66.97 xmargin 0.0927 xent 2.9724
+  0.25+0.25+0.50                     mAP  62.9 R1  80.9 | cam-kNN  61.9 (chance 23) | +CCN mAP  74.8 R1  88.9 cam-kNN  53.0
+    calibration: cam-kNN 58.87 uniformity -2.417 xrecip 69.83 xmargin 0.0965 xent 2.9032
+  0.25+0.50+0.25                     mAP  65.4 R1  83.2 | cam-kNN  58.0 (chance 23) | +CCN mAP  73.8 R1  88.5 cam-kNN  50.3
+    calibration: cam-kNN 52.33 uniformity -2.393 xrecip 72.17 xmargin 0.0956 xent 2.9066
+  0.25+0.75+0.00                     mAP  59.9 R1  80.6 | cam-kNN  56.4 (chance 23) | +CCN mAP  66.6 R1  84.4 cam-kNN  50.1
+    calibration: cam-kNN 49.30 uniformity -2.467 xrecip 70.67 xmargin 0.0935 xent 2.9212
+  0.50+0.00+0.50                     mAP  62.7 R1  81.0 | cam-kNN  61.3 (chance 23) | +CCN mAP  74.1 R1  88.3 cam-kNN  52.4
+    calibration: cam-kNN 56.77 uniformity -1.760 xrecip 69.97 xmargin 0.0693 xent 3.3803
+  0.50+0.25+0.25                     mAP  66.8 R1  84.4 | cam-kNN  56.8 (chance 23) | +CCN mAP  74.9 R1  88.9 cam-kNN  49.8
+    calibration: cam-kNN 50.23 uniformity -1.697 xrecip 71.37 xmargin 0.0673 xent 3.4039
+  0.50+0.50+0.00                     mAP  63.9 R1  83.2 | cam-kNN  54.2 (chance 23) | +CCN mAP  70.0 R1  86.3 cam-kNN  48.4
+    calibration: cam-kNN 47.07 uniformity -1.756 xrecip 70.5 xmargin 0.0672 xent 3.3942
+  0.75+0.00+0.25                     mAP  63.4 R1  83.3 | cam-kNN  56.3 (chance 23) | +CCN mAP  71.3 R1  87.7 cam-kNN  49.6
+    calibration: cam-kNN 49.27 uniformity -1.091 xrecip 68.57 xmargin 0.0407 xent 3.7421
+  0.75+0.25+0.00                     mAP  61.1 R1  82.4 | cam-kNN  53.8 (chance 23) | +CCN mAP  67.7 R1  85.5 cam-kNN  48.5
+    calibration: cam-kNN 45.13 uniformity -1.116 xrecip 67.43 xmargin 0.0403 xent 3.7401
+  1.00+0.00+0.00                     mAP  50.2 R1  75.3 | cam-kNN  55.0 (chance 23) | +CCN mAP  56.7 R1  78.9 cam-kNN  51.1
+    calibration: cam-kNN 44.87 uniformity -0.808 xrecip 62.1 xmargin 0.025 xent 3.8451
+  0.33+0.33+0.33                     mAP  65.8 R1  83.0 | cam-kNN  58.9 (chance 23) | +CCN mAP  75.2 R1  88.9 cam-kNN  50.9
+    calibration: cam-kNN 53.73 uniformity -2.187 xrecip 72.17 xmargin 0.0878 xent 3.0533
+[e12] market: Spearman with test mAP over the mixes: cam-kNN -0.21 unif 0.34 xrecip 0.77 xmargin -0.17 xent 0.19
+[e12] market: selected w=[1.0, 0.0, 0.0] mAP 50.2 R1 75.3 (CCN 56.7, from calibration 56.4) | uniform mAP 65.8 R1 83.0 (CCN 75.2, from calibration 74.9/88.6) | best on test (not usable) w=[0.5, 0.25, 0.25] mAP 66.8 | Spearman(bias, mAP) -0.21
+[v2] stage e12 done in 23.2 min -> /kaggle/working/e13/e12_s3/v2_results.json

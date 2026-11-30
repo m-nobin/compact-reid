@@ -1,0 +1,81 @@
+{
+ "mix": {
+  "cuhk03-detected": {
+   "ties 0.2": {
+    "mAP": 45.12,
+    "R1": 46.79,
+    "cam_knn": 72.4,
+    "cam_chance": 50.9,
+    "mAP_ccn": 48.37,
+    "R1_ccn": 50.64,
+    "cam_knn_ccn": 66.2
+   },
+   "ties 0.5": {
+    "mAP": 41.38,
+    "R1": 43.5,
+    "cam_knn": 71.7,
+    "cam_chance": 50.9,
+    "mAP_ccn": 43.87,
+    "R1_ccn": 46.14,
+    "cam_knn_ccn": 67.2
+   },
+   "ties 1.0": {
+    "mAP": 42.85,
+    "R1": 44.5,
+    "cam_knn": 71.3,
+    "cam_chance": 50.9,
+    "mAP_ccn": 45.74,
+    "R1_ccn": 48.0,
+    "cam_knn_ccn": 65.9
+   },
+   "dare 0.5": {
+    "mAP": 44.46,
+    "R1": 46.0,
+    "cam_knn": 72.6,
+    "cam_chance": 50.9,
+    "mAP_ccn": 47.89,
+    "R1_ccn": 50.0,
+    "cam_knn_ccn": 66.3
+   },
+   "dare 0.9": {
+    "mAP": 42.83,
+    "R1": 44.5,
+    "cam_knn": 74.1,
+    "cam_chance": 50.9,
+    "mAP_ccn": 46.51,
+    "R1_ccn": 48.21,
+    "cam_knn_ccn": 66.5
+   }
+  }
+ },
+ "mix_rule_stats": {
+  "ties 0.2": {
+   "factor_mean": 1.441,
+   "factor_min": 0.913,
+   "factor_max": 2.075
+  },
+  "ties 0.5": {
+   "factor_mean": 1.586,
+   "factor_min": 1.033,
+   "factor_max": 2.292
+  },
+  "ties 1.0": {
+   "factor_mean": 1.481,
+   "factor_min": 1.01,
+   "factor_max": 2.212
+  },
+  "dare 0.5": {
+   "factor_mean": 1.381,
+   "factor_min": 1.13,
+   "factor_max": 1.757
+  },
+  "dare 0.9": {
+   "factor_mean": 2.965,
+   "factor_min": 1.743,
+   "factor_max": 5.598
+  }
+ },
+ "minutes": {
+  "mix": 1.7
+ }
+}

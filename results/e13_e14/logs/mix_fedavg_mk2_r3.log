@@ -1,0 +1,13 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 9500.34it/s]
+[v2] generalist: loaded 152 tensors from openai/clip-vit-base-patch16
+[mix] r3: 2 model(s), rule scale 1.0 {}
+  r3                                 mAP  30.7 R1  56.1 | cam-kNN  63.5 (chance 23) | +CCN mAP  38.4 R1  63.4 cam-kNN  56.3
+  r3                                 mAP  31.5 R1  33.9 | cam-kNN  81.9 (chance 51) | +CCN mAP  36.4 R1  38.7 cam-kNN  76.7
+[v2] stage mix done in 1.6 min -> /kaggle/working/e13/fedavg_mk2_r3/v2_results.json

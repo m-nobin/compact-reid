@@ -8,3 +8,10 @@
 [train:base_inherit12_s3] epoch 3/8 lr 0.001 sec 347.882 id 3.309 tri 0.054 dmean 1.100 inv 0.027
 [train:base_inherit12_s3] epoch 4/8 lr 0.001 sec 347.317 id 1.885 tri 0.055 dmean 1.128 inv 0.022
 [train:base_inherit12_s3] epoch 5/8 lr 0.000 sec 348.288 id 1.643 tri 0.043 dmean 1.144 inv 0.014
+[train:base_inherit12_s3] epoch 6/8 lr 0.000 sec 349.002 id 1.539 tri 0.033 dmean 1.179 inv 0.011
+[train:base_inherit12_s3] epoch 7/8 lr 0.000 sec 349.001 id 1.464 tri 0.028 dmean 1.195 inv 0.008
+[train:base_inherit12_s3] epoch 8/8 lr 0.000 sec 348.709 id 1.426 tri 0.026 dmean 1.200 inv 0.006
+[train:base_inherit12_s3] evaluating
+  keep 1.00 [none] mAP 99.4 R1 100.0
+[train:base_inherit12_s3] control: random token dropping at test time
+[train:base_inherit12_s3] done -> /kaggle/working/e13/cs_sn_s3/student_base_inherit12_s3.pt
