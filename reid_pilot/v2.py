@@ -29,7 +29,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from .data import CachedSplit, PKSampler, gpu_augment, make_synthetic_market, prepare_dataset
+from .data import CachedSplit, PKSampler, gpu_augment, make_synthetic_market, photo_norm, prepare_dataset
 from .evaluate import evaluate, extract
 from .losses import CrossEntropyLabelSmooth, triplet_hard
 from .prune import N_PATCH, random_scores
@@ -654,6 +654,27 @@ def spearman(a, b):
     return float(np.corrcoef(ra, rb)[0, 1])
 
 
+def xcam_scores(cf, cams, device="cpu", r=3, k=10, tau=0.05):
+    """Label-free scores of a feature space from unlabelled images with camera ids only. All use, for each image,
+    only its neighbours seen by OTHER cameras, so a space that groups images by camera scores badly on all of them.
+      xrecip   share of images that are among the r nearest other-camera neighbours of their own nearest
+               other-camera neighbour (cross-camera reciprocity; higher = more consistent matches)
+      xmargin  nearest other-camera similarity minus the mean of the next k-1 (higher = sharper matches)
+      xent     entropy of softmax(similarity / tau) over the 50 nearest other-camera images (lower = sharper)"""
+    f = torch.from_numpy(cf).to(device)
+    c = torch.from_numpy(np.asarray(cams)).to(device)
+    sim = f @ f.T
+    sim = sim.masked_fill(c[:, None] == c[None, :], -2.0)          # other cameras only
+    top = sim.topk(min(50, sim.shape[1] - 1), dim=1)
+    nn1 = top.indices[:, 0]
+    back = top.indices[nn1][:, :r]                                  # the r nearest other-camera neighbours of that neighbour
+    recip = (back == torch.arange(len(f), device=device)[:, None]).any(1).float().mean().item()
+    margin = (top.values[:, 0] - top.values[:, 1:k].mean(1)).mean().item()
+    p = torch.softmax(top.values / tau, dim=1)
+    ent = -(p * torch.log(p.clamp(min=1e-12))).sum(1).mean().item()
+    return {"cal_xrecip": round(100 * recip, 2), "cal_xmargin": round(margin, 4), "cal_xent": round(ent, 4)}
+
+
 def stage_e12(ctx, res):
     """Site-calibrated merge. On unlabelled TRAIN-split images of the new site (camera ids only, no identity
     label, no test image) score every convex mix of the specialists that never saw that site by how well its
@@ -692,18 +713,73 @@ def stage_e12(ctx, res):
             name = "+".join(f"{x:.2f}" for x in w)
             f = [extract(lambda z: m(z)["feat"], sp, dev) for sp in (q, g)]
             r = report(name, f[0], f[1], q, g, dev, store)
-            rows.append({"w": [round(x, 4) for x in w], "cal_cam_knn": round(bias, 2), "cal_unif": round(unif, 4), **r})
-            print(f"    calibration: cam-kNN {bias:.2f} uniformity {unif:.3f}", flush=True)
+            xs = xcam_scores(cf, cal.camids, dev)
+            rows.append({"w": [round(x, 4) for x in w], "cal_cam_knn": round(bias, 2), "cal_unif": round(unif, 4), **xs, **r})
+            print(f"    calibration: cam-kNN {bias:.2f} uniformity {unif:.3f} " + " ".join(f"{a[4:]} {b}" for a, b in xs.items()), flush=True)
             del m
         pick = min(rows, key=lambda r: r["cal_cam_knn"])
         unirow = next(r for r in rows if np.allclose(r["w"], uni, atol=1e-3))
         best = max(rows, key=lambda r: r["mAP"])
         rho = spearman([r["cal_cam_knn"] for r in rows], [r["mAP"] for r in rows])
+        rhos = {k: round(spearman([r[k] for r in rows], [r["mAP"] for r in rows]), 3) for k in ("cal_unif", "cal_xrecip", "cal_xmargin", "cal_xent")}
+        print(f"[e12] {tgt}: Spearman with test mAP over the mixes: cam-kNN {rho:.2f} " + " ".join(f"{k[4:]} {v:.2f}" for k, v in rhos.items()), flush=True)
         out[tgt] = {"specialists": names, "n_cal": len(cal), "mixes": rows, "selected": pick, "uniform": unirow,
-                    "oracle_not_usable": best, "spearman_bias_vs_mAP": round(rho, 3)}
+                    "oracle_not_usable": best, "spearman_bias_vs_mAP": round(rho, 3), "spearman_others_vs_mAP": rhos}
         print(f"[e12] {tgt}: selected w={pick['w']} mAP {pick['mAP']:.1f} R1 {pick['R1']:.1f} (CCN {pick['mAP_ccn']:.1f}) | "
               f"uniform mAP {unirow['mAP']:.1f} R1 {unirow['R1']:.1f} (CCN {unirow['mAP_ccn']:.1f}) | "
               f"best on test (not usable) w={best['w']} mAP {best['mAP']:.1f} | Spearman(bias, mAP) {rho:.2f}", flush=True)
+
+
+def merge_rule(models, theta0, rule, p=1.0):
+    """Data-free server rules, applied per weight tensor to the updates tau_k = theta_k - theta0.
+      scale  theta0 + p * mean(tau)                                   (p = 1 is the plain average)
+      norm   the merged update is rescaled so that its norm is p x the mean norm of the single-site updates
+      stock  Model Stock (Jang et al., ECCV 2024): shrink mean(tau) by t = K cos / (1 + (K-1) cos), cos = mean pairwise
+             cosine of the updates; here t ** p
+      spec   spectral consensus: SVD of mean(tau); each singular direction is kept in proportion to how equally the
+             sites contribute to it (a direction only one site moves along is dropped), weight ** p
+    Returns (model, stats)."""
+    sd0, sds, out = theta0.state_dict(), [m.state_dict() for m in models], {}
+    K, dev = len(sds), next(theta0.parameters()).device
+    fac = []
+    for k, t0 in sd0.items():
+        if k in ("mean", "std"):
+            out[k] = sds[0][k].clone()
+            continue
+        taus = torch.stack([sd[k].float() - t0.float() for sd in sds]).to(dev)
+        mean = taus.mean(0)
+        f = taus.flatten(1)
+        if rule == "scale" or K == 1:
+            new = p * mean
+            fac.append(p)
+        elif rule == "norm":
+            sc = float((p * f.norm(dim=1).mean() / (mean.norm() + 1e-12)).clamp(max=2.0))
+            new = sc * mean
+            fac.append(sc)
+        elif rule == "stock":
+            u = f / (f.norm(dim=1, keepdim=True) + 1e-12)
+            c = u @ u.T
+            cos = ((c.sum() - c.diag().sum()) / (K * (K - 1))).clamp(min=0)
+            sc = float((K * cos / (1 + (K - 1) * cos)) ** p)
+            new = sc * mean
+            fac.append(sc)
+        elif rule == "spec":
+            if mean.dim() >= 2 and min(mean.flatten(1).shape) > 1:
+                U, S, Vh = torch.linalg.svd(mean.flatten(1), full_matrices=False)
+                C = torch.stack([((U.T @ t.flatten(1)) * Vh).sum(1) for t in taus])        # K x r: each site along each direction
+                w = C.mean(0) ** 2 / (C ** 2).mean(0).clamp(min=1e-30)                     # 1 = all sites agree, 1/K = one site only
+                a = ((K * w - 1) / (K - 1)).clamp(0, 1) ** p
+                new = ((U * (S * a)) @ Vh).reshape(mean.shape)
+                fac.append(float((S * a).norm() / (S.norm() + 1e-12)))
+            else:
+                new = mean
+        else:
+            raise ValueError(rule)
+        out[k] = (t0.float().to(dev) + new).cpu()
+    m = ClipReIDTeacher()
+    m.load_state_dict(out)
+    return m.to(dev).eval(), {"factor_mean": round(float(np.mean(fac)), 3), "factor_min": round(float(np.min(fac)), 3),
+                              "factor_max": round(float(np.max(fac)), 3)}
 
 
 def stage_mix(ctx, res):
@@ -722,19 +798,31 @@ def stage_mix(ctx, res):
 
     for spec in args.mix:
         name, rhs = spec.split("=", 1)
-        lam = 1.0
+        lam, rule = 1.0, "scale"
         if "@" in rhs:
             rhs, lam = rhs.rsplit("@", 1)
+            if ":" in lam:
+                rule, lam = lam.split(":", 1)
             lam = float(lam)
         toks = rhs.split("+")
         models = [get(t) for t in toks]
-        m = models[0] if (len(models) == 1 and lam == 1.0) else merge_scaled(models, g0, lam)
-        print(f"[mix] {name}: {len(models)} model(s), scale {lam}", flush=True)
+        if len(models) == 1 and lam == 1.0 and rule == "scale":
+            m, st = models[0], {}
+        elif rule == "scale":
+            m, st = merge_scaled(models, g0, lam), {}
+        else:
+            m, st = merge_rule(models, g0, rule, lam)
+            res.setdefault("mix_rule_stats", {})[name] = st
+        print(f"[mix] {name}: {len(models)} model(s), rule {rule} {lam} {st}", flush=True)
         for tgt, (q, g) in ctx["sets"].items():
             if args.mix_targets and tgt not in args.mix_targets:
                 continue
-            f = [extract(lambda z: m(z)["feat"], sp, dev) for sp in (q, g)]
-            report(name, f[0], f[1], q, g, dev, out.setdefault(tgt, {}))
+            if args.mix_pnorm != "only":
+                f = [extract(lambda z: m(z)["feat"], sp, dev) for sp in (q, g)]
+                report(name, f[0], f[1], q, g, dev, out.setdefault(tgt, {}))
+            if args.mix_pnorm:  # the same merge with per-image photometric standardisation of the input
+                f = [extract(lambda z: m(photo_norm(z))["feat"], sp, dev) for sp in (q, g)]
+                report(name + " +pnorm", f[0], f[1], q, g, dev, out.setdefault(tgt, {}))
         for lam in (args.mix_neg_lams if args.mix_neg else []):   # subtract a camera task vector (weight-space debiasing)
             cam = get(args.mix_neg)
             sd, sdc, sd0 = m.state_dict(), cam.state_dict(), g0.state_dict()
@@ -750,7 +838,7 @@ def stage_mix(ctx, res):
         if args.mix_save:
             os.makedirs(args.mix_save, exist_ok=True)
             torch.save({"model": {"vit." + k: v.cpu() for k, v in m.state_dict().items()}}, os.path.join(args.mix_save, name + ".pt"))
-        if len(models) > 1 or lam != 1.0:
+        if len(models) > 1 or lam != 1.0 or rule != "scale":
             del m
 
 
@@ -880,6 +968,7 @@ def main(argv=None):
     ap.add_argument("--mix", nargs="+", default=[], help='stage mix: "label=ms+/path/a.pt[@scale]"')
     ap.add_argument("--mix_save", default=None, help="stage mix: folder to keep the merged encoders in")
     ap.add_argument("--mix_targets", nargs="+", default=[], help="stage mix: test only on these target sets")
+    ap.add_argument("--mix_pnorm", choices=("also", "only"), default=None, help="stage mix: test with per-image photometric standardisation")
     ap.add_argument("--mix_neg", default=None, help="stage mix: a camera-classification checkpoint whose update is subtracted")
     ap.add_argument("--mix_neg_lams", type=float, nargs="+", default=[0.1, 0.25, 0.5])
     ap.add_argument("--out", default="results_v2")

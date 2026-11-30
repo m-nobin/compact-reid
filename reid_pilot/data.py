@@ -200,6 +200,15 @@ def gpu_augment(x, flip_p=0.5, pad=10, erase_p=0.5, generator=None):
     return x
 
 
+def photo_norm(x, mean=0.45, std=0.22):
+    """Per-image photometric standardisation: every colour channel of every image is shifted and scaled to the same
+    mean and spread. Removes each camera's brightness, contrast and colour cast without any statistics from other
+    images, so it can run on a single frame on the device. x: B x 3 x H x W in [0, 1]."""
+    m = x.mean((2, 3), keepdim=True)
+    sd = x.std((2, 3), keepdim=True)
+    return ((x - m) / (sd + 1e-3) * std + mean).clamp(0, 1)
+
+
 # --------------------------------------------------------------------------- synthetic data (smoke tests)
 def make_synthetic_market(root, n_train_ids=24, n_test_ids=20, per_id=6, cams=6, seed=0):
     """Tiny fake Market-1501 folder so the whole pipeline can be smoke-tested without real data."""

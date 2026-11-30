@@ -20,7 +20,7 @@ import time
 import numpy as np
 import torch
 
-from .data import CachedSplit, PKSampler, gpu_augment, make_synthetic_market, prepare_dataset
+from .data import CachedSplit, PKSampler, gpu_augment, make_synthetic_market, photo_norm, prepare_dataset
 from .evaluate import evaluate, extract
 from .latency import count_params, gflops
 from .losses import CameraNull, CrossEntropyLabelSmooth, kd_embed, kd_relation, kd_relevance, triplet_camera, triplet_hard
@@ -37,10 +37,16 @@ def cosine_lr(step, total, warmup, base):
     return base * (0.01 + 0.99 * 0.5 * (1 + math.cos(math.pi * p)))
 
 
-def evaluate_student(model, query, gallery, device, keeps, criterion, teacher_gallery=None, batch=256):
+def evaluate_student(model, query, gallery, device, keeps, criterion, teacher_gallery=None, batch=256, pre=None):
     """Query at each keep ratio against a gallery indexed once at full quality (and same-budget for reference)."""
     model.eval()
     out = []
+    if pre is not None:  # the same input standardisation as in training
+        class _Pre:
+            def __init__(self, m): self.m = m
+            def __getattr__(self, k): return getattr(self.m, k)
+            def embed(self, x, *a, **kw): return self.m.embed(pre(x), *a, **kw)
+        model = _Pre(model)
     g_full = extract(lambda x: model.embed(x, 1.0, "none"), gallery, device, batch)
     for keep in keeps:
         crit = "none" if keep >= 1.0 else criterion
@@ -104,6 +110,9 @@ def main(argv=None):
                     help="E13 dilution training: each step is taken at anchor + a (theta - anchor), a ~ U(dilute_min, 1); 1.0 = off")
     ap.add_argument("--init_vit", default=None, help="start the image encoder from this (merged) model; it is also the dilution anchor")
     ap.add_argument("--init_head", default=None, help="take neck and classifier from this earlier checkpoint of the same site")
+    ap.add_argument("--aug_vcam", type=float, default=0.0,
+                    help="E13: share of each batch shown through a simulated camera change (colour, contrast, blur, noise)")
+    ap.add_argument("--pnorm", action="store_true", help="E13: per-image photometric standardisation of every input (train and test)")
     ap.add_argument("--label", choices=("id", "cam"), default="id",
                     help="cam: train to tell the site's cameras apart (gives a camera task vector to subtract at merge time)")
     ap.add_argument("--smoke", action="store_true")
@@ -196,6 +205,13 @@ def main(argv=None):
             n_l = x.shape[0]
             if extra is not None and not args.extra_only:  # unlabelled images of the second site join the distillation terms
                 x = torch.cat([x, gpu_augment(extra.batch(np.sort(urng.choice(len(extra), n_l, replace=False)), device))])
+            if args.aug_vcam > 0:
+                from .v2 import virtual_camera
+                pick = torch.rand(x.shape[0], device=device) < args.aug_vcam
+                if pick.any():
+                    x = torch.where(pick[:, None, None, None], virtual_camera(x), x)
+            if args.pnorm:
+                x = photo_norm(x)
             xs = x
             if args.student_aug == "vcam":
                 from .v2 import virtual_camera
@@ -268,10 +284,11 @@ def main(argv=None):
     res["gflops"] = {str(k): gflops(lambda z, k=k: cpu_model(z, k, crit if k < 1 else "none"), x1) for k in args.keeps}
     keeps = args.keeps if prune else [1.0]
     print(f"[train:{tag}] evaluating" + (f" ({crit} pruning)" if prune else ""))
-    res["eval"] = evaluate_student(model, query, gallery, device, keeps, crit, tg)
+    pre = photo_norm if args.pnorm else None
+    res["eval"] = evaluate_student(model, query, gallery, device, keeps, crit, tg, pre=pre)
     if args.variant != "randprune":  # same weights, tokens dropped at random at test time: does the criterion matter?
         print(f"[train:{tag}] control: random token dropping at test time")
-        res["eval_random_drop"] = evaluate_student(model, query, gallery, device, [k for k in args.keeps if k < 1], "random", None)
+        res["eval_random_drop"] = evaluate_student(model, query, gallery, device, [k for k in args.keeps if k < 1], "random", None, pre=pre)
     with open(os.path.join(args.out, f"train_{tag}.json"), "w") as fh:
         json.dump(res, fh, indent=1)
     print(f"[train:{tag}] done -> {ckpt_path}")
