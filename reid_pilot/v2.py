@@ -706,6 +706,42 @@ def stage_e12(ctx, res):
               f"best on test (not usable) w={best['w']} mAP {best['mAP']:.1f} | Spearman(bias, mAP) {rho:.2f}", flush=True)
 
 
+def stage_mix(ctx, res):
+    """Any uniform merge given on the command line: --mix "label=ms+/path/a.pt+/path/b.pt[@1.25]".
+    'ms' and 'ma' are the public MSMT17 and Market specialists; a path is any checkpoint load_any reads.
+    @x scales the mean update. Every merge is tested on every target set; --mix_save keeps the merged encoder."""
+    dev, args = ctx["device"], ctx["args"]
+    out = res.setdefault("mix", {})
+    g0 = ctx["G"]()
+    cache = {}
+
+    def get(tok):
+        if tok not in cache:
+            cache[tok] = ctx["S_ms"]() if tok == "ms" else ctx["S_ma"]() if tok == "ma" else load_any(tok, dev)
+        return cache[tok]
+
+    for spec in args.mix:
+        name, rhs = spec.split("=", 1)
+        lam = 1.0
+        if "@" in rhs:
+            rhs, lam = rhs.rsplit("@", 1)
+            lam = float(lam)
+        toks = rhs.split("+")
+        models = [get(t) for t in toks]
+        m = models[0] if (len(models) == 1 and lam == 1.0) else merge_scaled(models, g0, lam)
+        print(f"[mix] {name}: {len(models)} model(s), scale {lam}", flush=True)
+        for tgt, (q, g) in ctx["sets"].items():
+            if args.mix_targets and tgt not in args.mix_targets:
+                continue
+            f = [extract(lambda z: m(z)["feat"], sp, dev) for sp in (q, g)]
+            report(name, f[0], f[1], q, g, dev, out.setdefault(tgt, {}))
+        if args.mix_save:
+            os.makedirs(args.mix_save, exist_ok=True)
+            torch.save({"model": {"vit." + k: v.cpu() for k, v in m.state_dict().items()}}, os.path.join(args.mix_save, name + ".pt"))
+        if len(models) > 1 or lam != 1.0:
+            del m
+
+
 def binom_cdf(k, n, p):
     """P(Bin(n, p) <= k), exact, in log space."""
     from math import lgamma, log, exp
@@ -829,6 +865,9 @@ def main(argv=None):
     ap.add_argument("--extra2_site", default="cuhksysu")
     ap.add_argument("--e12_step", type=float, default=0.25, help="grid step on the simplex for three or more specialists")
     ap.add_argument("--e12_ncal", type=int, default=3000, help="unlabelled calibration images of the new site")
+    ap.add_argument("--mix", nargs="+", default=[], help='stage mix: "label=ms+/path/a.pt[@scale]"')
+    ap.add_argument("--mix_save", default=None, help="stage mix: folder to keep the merged encoders in")
+    ap.add_argument("--mix_targets", nargs="+", default=[], help="stage mix: test only on these target sets")
     ap.add_argument("--out", default="results_v2")
     ap.add_argument("--cache", default="cache")
     ap.add_argument("--stages", nargs="+", default=["e1", "e2", "e3", "e4"])
@@ -883,7 +922,7 @@ def main(argv=None):
     for st in args.stages:
         t0 = time.time()
         {"e1": stage_e1, "e2": lambda c, r: stage_e2(c, r, "compose"), "e2self": lambda c, r: stage_e2(c, r, "self"),
-         "e3": stage_e3, "e4": stage_e4, "e5": stage_e5, "e6": stage_e6, "e7": stage_e7, "e8": stage_e8, "e10": stage_e10, "e11": stage_e11, "e12": stage_e12}[st](ctx, res)
+         "e3": stage_e3, "e4": stage_e4, "e5": stage_e5, "e6": stage_e6, "e7": stage_e7, "e8": stage_e8, "e10": stage_e10, "e11": stage_e11, "e12": stage_e12, "mix": stage_mix}[st](ctx, res)
         res.setdefault("minutes", {})[st] = round((time.time() - t0) / 60, 1)
         with open(path, "w") as fh:
             json.dump(res, fh, indent=1)

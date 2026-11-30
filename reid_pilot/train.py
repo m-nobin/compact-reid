@@ -23,7 +23,7 @@ import torch
 from .data import CachedSplit, PKSampler, gpu_augment, make_synthetic_market, prepare_dataset
 from .evaluate import evaluate, extract
 from .latency import count_params, gflops
-from .losses import CrossEntropyLabelSmooth, kd_embed, kd_relation, kd_relevance, triplet_hard
+from .losses import CameraNull, CrossEntropyLabelSmooth, kd_embed, kd_relation, kd_relevance, triplet_camera, triplet_hard
 from .student import StudentReID, build_student
 from .teacher import build_teacher
 
@@ -98,6 +98,12 @@ def main(argv=None):
     ap.add_argument("--backbone_lr_mult", type=float, default=0.02, help="inheritN students: lr of inherited weights = lr x this")
     ap.add_argument("--extra_n", type=int, default=0, help="use only this many of the unlabelled extra images")
     ap.add_argument("--min_steps", type=int, default=0, help="extra_only: at least this many steps per epoch")
+    ap.add_argument("--cam_tri", type=float, default=0.0, help="E13: weight of the camera-aware triplet term")
+    ap.add_argument("--cam_null", type=float, default=0.0, help="E13: weight of the camera-offset nulling term")
+    ap.add_argument("--dilute_min", type=float, default=1.0,
+                    help="E13 dilution training: each step is taken at anchor + a (theta - anchor), a ~ U(dilute_min, 1); 1.0 = off")
+    ap.add_argument("--init_vit", default=None, help="start the image encoder from this (merged) model; it is also the dilution anchor")
+    ap.add_argument("--init_head", default=None, help="take neck and classifier from this earlier checkpoint of the same site")
     ap.add_argument("--smoke", action="store_true")
     args = ap.parse_args(argv)
 
@@ -123,6 +129,20 @@ def main(argv=None):
     if args.init:
         model.load_state_dict(torch.load(args.init, map_location="cpu")["model"])
         print(f"[train:{tag}] student initialised from {args.init}")
+    if args.init_vit:  # a merged model from the server (round 2 and later)
+        sd = torch.load(args.init_vit, map_location="cpu")
+        sd = sd["model"] if "model" in sd else sd
+        vit_sd = {k[4:]: v.float() for k, v in sd.items() if k.startswith("vit.")} or {k: v.float() for k, v in sd.items()}
+        model.vit.load_state_dict(vit_sd)
+        print(f"[train:{tag}] image encoder initialised from {args.init_vit}")
+    if args.init_head:
+        hd = torch.load(args.init_head, map_location="cpu")["model"]
+        model.load_state_dict({k: v for k, v in hd.items() if k.startswith(("bnneck.", "classifier."))}, strict=False)
+        print(f"[train:{tag}] neck and classifier from {args.init_head}")
+    anchor = None
+    if args.dilute_min < 1.0:  # the point every site starts from; the server merges updates relative to it
+        anchor = {n: p.detach().clone() for n, p in model.named_parameters() if n.startswith("vit.") and p.requires_grad}
+    cam_null = CameraNull(int(train.camids.max()) + 1, model.dim) if args.cam_null > 0 else None
     extra = CachedSplit(prepare_dataset(args.extra, args.cache, args.extra_name, splits=("train",))["train"]) if args.extra else None
     if extra is not None and args.extra_n:
         sel = np.sort(np.random.default_rng(args.seed).choice(len(extra), min(args.extra_n, len(extra)), replace=False))
@@ -178,11 +198,25 @@ def main(argv=None):
                 from .v2 import virtual_camera
                 xs = virtual_camera(x)
             keep = float(rng.choice(args.keeps)) if prune else 1.0
+            cams = torch.as_tensor(train.camids[idx], device=device) if (args.cam_tri > 0 or cam_null is not None) and not args.kd_only else None
+            saved = None
+            if anchor is not None:  # dilution training: the loss is taken where a merge would leave this site's update
+                a = float(rng.uniform(args.dilute_min, 1.0))
+                saved = {}
+                with torch.no_grad():
+                    for nme, p in model.named_parameters():
+                        if nme in anchor:
+                            saved[nme] = p.data
+                            p.data = anchor[nme] + a * (p.data - anchor[nme])
             with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=device.type == "cuda"):
                 if teacher is not None:
                     t_feat, t_lang = teacher.kd_targets(x, args.relev if args.variant == "kdprune" else "lang")
                 o = model(xs, keep, "scorer" if args.variant == "kdprune" else "random")
                 losses = {} if args.kd_only else {"id": args.w_id * ce(o["logits"][:n_l], y), "tri": args.w_tri * triplet_hard(o["feat"][:n_l], y)}
+                if cams is not None and args.cam_tri > 0:
+                    losses["camtri"] = args.cam_tri * triplet_camera(o["feat"][:n_l], y, cams)
+                if cams is not None and cam_null is not None:
+                    losses["camnull"] = args.cam_null * cam_null(o["feat"][:n_l], y, cams)
                 if teacher is not None:
                     losses["kd"] = args.w_kd * kd_embed(o["proj"], t_feat)
                     losses["rel"] = args.w_rel * kd_relation(o["proj"] if args.kd_only else o["feat"], t_feat)
@@ -191,6 +225,11 @@ def main(argv=None):
                 loss = sum(losses.values())
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()
+            if saved is not None:  # back to the real weights; the gradient taken at the diluted point is applied to them
+                with torch.no_grad():
+                    for nme, p in model.named_parameters():
+                        if nme in saved:
+                            p.data = saved[nme]
             scaler.step(opt)
             scaler.update()
             for k, v in losses.items():
@@ -198,6 +237,8 @@ def main(argv=None):
             n += 1
             step += 1
         rec = {"epoch": epoch + 1, "lr": lr, "sec": time.time() - t0, **{k: v / n for k, v in sums.items()}}
+        if cam_null is not None:
+            rec["cam_sig"] = cam_null.last_norm
         with open(log_path, "a") as fh:
             fh.write(json.dumps(rec) + "\n")
         print(f"[train:{tag}] epoch {epoch + 1}/{args.epochs} " + " ".join(f"{k} {v:.3f}" for k, v in rec.items() if k not in ("epoch",)))
