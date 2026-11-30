@@ -1,0 +1,22 @@
+[data] market/train: 34574 images, 11934 identities
+[data] market/query: 300 images, 300 identities
+[data] market/gallery: 504 images, 300 identities
+[teacher] loaded 152 tensors from clip_init.pth
+[train:base_inherit12_s3] 11934 ids, 34574 images, 759 steps/epoch, device cuda:0
+[train:base_inherit12_s3] epoch 1/8 lr 0.001 sec 346.067 id 9.436 tri 0.120 dmean 1.064 inv 0.131
+[train:base_inherit12_s3] GUARD: triplet term at its margin in epoch 2 after 100 steps; rolled back to the end of epoch 1 (retry 1)
+[train:base_inherit12_s3] GUARD: triplet term at its margin in epoch 2 after 100 steps; rolled back to the end of epoch 1 (retry 2)
+[train:base_inherit12_s3] GUARD: triplet term at its margin in epoch 2 after 100 steps; rolled back to the end of epoch 1 (retry 3)
+[train:base_inherit12_s3] GUARD: triplet term at its margin in epoch 2 after 100 steps; rolled back to the end of epoch 1 (retry 4)
+[train:base_inherit12_s3] GUARD: triplet term at its margin in epoch 2 after 100 steps; rolled back to the end of epoch 1 (retry 5)
+[train:base_inherit12_s3] epoch 2/8 lr 0.001 sec 339.499 id 9.108 tri 0.301 dmean 0.010 inv 0.367 guard_rollbacks 5.000
+[train:base_inherit12_s3] epoch 3/8 lr 0.001 sec 341.746 id 6.625 tri 0.297 dmean 0.018 inv 0.155 guard_rollbacks 5.000
+[train:base_inherit12_s3] epoch 4/8 lr 0.001 sec 341.360 id 2.708 tri 0.294 dmean 0.038 inv 0.113 guard_rollbacks 5.000
+[train:base_inherit12_s3] epoch 5/8 lr 0.000 sec 339.945 id 1.831 tri 0.296 dmean 0.026 inv 0.152 guard_rollbacks 5.000
+[train:base_inherit12_s3] epoch 6/8 lr 0.000 sec 340.047 id 1.615 tri 0.297 dmean 0.019 inv 0.163 guard_rollbacks 5.000
+[train:base_inherit12_s3] epoch 7/8 lr 0.000 sec 340.222 id 1.526 tri 0.298 dmean 0.017 inv 0.173 guard_rollbacks 5.000
+[train:base_inherit12_s3] epoch 8/8 lr 0.000 sec 339.995 id 1.491 tri 0.298 dmean 0.016 inv 0.173 guard_rollbacks 5.000
+[train:base_inherit12_s3] evaluating
+  keep 1.00 [none] mAP 86.8 R1 87.3
+[train:base_inherit12_s3] control: random token dropping at test time
+[train:base_inherit12_s3] done -> /kaggle/working/e13/cs_plain_s3/student_base_inherit12_s3.pt

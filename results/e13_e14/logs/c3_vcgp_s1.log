@@ -1,0 +1,34 @@
+[data] market/train: 7365 images, 767 identities
+[data] market/query: 1400 images, 700 identities
+[data] market/gallery: 5332 images, 700 identities
+[teacher] loaded 152 tensors from clip_init.pth
+[train:base_inherit12_s1] 767 ids, 7365 images, 92 steps/epoch, device cuda:0
+[train:base_inherit12_s1] epoch 1/25 lr 0.001 sec 40.837 id 6.389 tri 0.328 camtri 0.298 dmean 0.740 inv 0.633
+[train:base_inherit12_s1] epoch 2/25 lr 0.001 sec 40.820 id 4.560 tri 0.211 camtri 0.167 dmean 1.128 inv 0.276
+[train:base_inherit12_s1] epoch 3/25 lr 0.001 sec 41.053 id 2.603 tri 0.173 camtri 0.134 dmean 1.231 inv 0.201
+[train:base_inherit12_s1] epoch 4/25 lr 0.001 sec 41.491 id 1.833 tri 0.142 camtri 0.109 dmean 1.264 inv 0.137
+[train:base_inherit12_s1] epoch 5/25 lr 0.001 sec 41.168 id 1.571 tri 0.124 camtri 0.094 dmean 1.284 inv 0.109
+[train:base_inherit12_s1] epoch 6/25 lr 0.001 sec 41.669 id 1.459 tri 0.108 camtri 0.080 dmean 1.299 inv 0.090
+[train:base_inherit12_s1] epoch 7/25 lr 0.001 sec 42.100 id 1.398 tri 0.095 camtri 0.070 dmean 1.306 inv 0.068
+[train:base_inherit12_s1] epoch 8/25 lr 0.001 sec 42.250 id 1.329 tri 0.082 camtri 0.060 dmean 1.309 inv 0.057
+[train:base_inherit12_s1] epoch 9/25 lr 0.001 sec 42.175 id 1.291 tri 0.072 camtri 0.051 dmean 1.311 inv 0.049
+[train:base_inherit12_s1] epoch 10/25 lr 0.001 sec 42.210 id 1.266 tri 0.063 camtri 0.045 dmean 1.314 inv 0.033
+[train:base_inherit12_s1] epoch 11/25 lr 0.001 sec 42.553 id 1.249 tri 0.058 camtri 0.041 dmean 1.317 inv 0.035
+[train:base_inherit12_s1] epoch 12/25 lr 0.001 sec 42.209 id 1.224 tri 0.056 camtri 0.040 dmean 1.316 inv 0.032
+[train:base_inherit12_s1] epoch 13/25 lr 0.001 sec 42.001 id 1.204 tri 0.049 camtri 0.035 dmean 1.318 inv 0.021
+[train:base_inherit12_s1] epoch 14/25 lr 0.000 sec 42.093 id 1.171 tri 0.041 camtri 0.029 dmean 1.317 inv 0.020
+[train:base_inherit12_s1] epoch 15/25 lr 0.000 sec 42.105 id 1.160 tri 0.043 camtri 0.030 dmean 1.315 inv 0.025
+[train:base_inherit12_s1] epoch 16/25 lr 0.000 sec 42.109 id 1.138 tri 0.034 camtri 0.023 dmean 1.319 inv 0.015
+[train:base_inherit12_s1] epoch 17/25 lr 0.000 sec 42.034 id 1.128 tri 0.033 camtri 0.022 dmean 1.322 inv 0.014
+[train:base_inherit12_s1] epoch 18/25 lr 0.000 sec 42.078 id 1.126 tri 0.034 camtri 0.024 dmean 1.322 inv 0.019
+[train:base_inherit12_s1] epoch 19/25 lr 0.000 sec 42.051 id 1.114 tri 0.030 camtri 0.021 dmean 1.323 inv 0.012
+[train:base_inherit12_s1] epoch 20/25 lr 0.000 sec 42.070 id 1.108 tri 0.028 camtri 0.019 dmean 1.323 inv 0.012
+[train:base_inherit12_s1] epoch 21/25 lr 0.000 sec 42.321 id 1.102 tri 0.025 camtri 0.017 dmean 1.323 inv 0.010
+[train:base_inherit12_s1] epoch 22/25 lr 0.000 sec 41.893 id 1.097 tri 0.025 camtri 0.017 dmean 1.324 inv 0.008
+[train:base_inherit12_s1] epoch 23/25 lr 0.000 sec 41.918 id 1.094 tri 0.024 camtri 0.017 dmean 1.324 inv 0.011
+[train:base_inherit12_s1] epoch 24/25 lr 0.000 sec 42.027 id 1.095 tri 0.024 camtri 0.017 dmean 1.325 inv 0.010
+[train:base_inherit12_s1] epoch 25/25 lr 0.000 sec 42.379 id 1.092 tri 0.025 camtri 0.017 dmean 1.323 inv 0.009
+[train:base_inherit12_s1] evaluating
+  keep 1.00 [none] mAP 79.8 R1 81.9
+[train:base_inherit12_s1] control: random token dropping at test time
+[train:base_inherit12_s1] done -> /kaggle/working/e13/c3_vcgp_s1/student_base_inherit12_s1.pt

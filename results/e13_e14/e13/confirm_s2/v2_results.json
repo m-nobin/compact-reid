@@ -1,0 +1,45 @@
+{
+ "mix": {
+  "market": {
+   "c3 plain": {
+    "mAP": 50.93,
+    "R1": 71.94,
+    "cam_knn": 60.1,
+    "cam_chance": 22.8,
+    "mAP_ccn": 59.61,
+    "R1_ccn": 79.01,
+    "cam_knn_ccn": 52.8
+   },
+   "ms+c3 plain": {
+    "mAP": 64.62,
+    "R1": 82.87,
+    "cam_knn": 54.0,
+    "cam_chance": 22.8,
+    "mAP_ccn": 70.35,
+    "R1_ccn": 86.43,
+    "cam_knn_ccn": 48.3
+   },
+   "c3 vcgp": {
+    "mAP": 57.54,
+    "R1": 77.91,
+    "cam_knn": 52.0,
+    "cam_chance": 22.8,
+    "mAP_ccn": 62.18,
+    "R1_ccn": 82.07,
+    "cam_knn_ccn": 47.4
+   },
+   "ms+c3 vcgp": {
+    "mAP": 68.69,
+    "R1": 85.69,
+    "cam_knn": 50.5,
+    "cam_chance": 22.8,
+    "mAP_ccn": 72.61,
+    "R1_ccn": 87.8,
+    "cam_knn_ccn": 45.8
+   }
+  }
+ },
+ "minutes": {
+  "mix": 3.5
+ }
+}

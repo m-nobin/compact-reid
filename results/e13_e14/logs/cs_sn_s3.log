@@ -1,0 +1,10 @@
+[data] market/train: 34574 images, 11934 identities
+[data] market/query: 300 images, 300 identities
+[data] market/gallery: 504 images, 300 identities
+[teacher] loaded 152 tensors from clip_init.pth
+[train:base_inherit12_s3] 11934 ids, 34574 images, 759 steps/epoch, device cuda:0
+[train:base_inherit12_s3] epoch 1/8 lr 0.001 sec 349.035 id 9.442 tri 0.114 dmean 0.795 inv 0.127
+[train:base_inherit12_s3] epoch 2/8 lr 0.001 sec 348.724 id 8.447 tri 0.069 dmean 0.926 inv 0.049
+[train:base_inherit12_s3] epoch 3/8 lr 0.001 sec 347.882 id 3.309 tri 0.054 dmean 1.100 inv 0.027
+[train:base_inherit12_s3] epoch 4/8 lr 0.001 sec 347.317 id 1.885 tri 0.055 dmean 1.128 inv 0.022
+[train:base_inherit12_s3] epoch 5/8 lr 0.000 sec 348.288 id 1.643 tri 0.043 dmean 1.144 inv 0.014

@@ -1,0 +1,19 @@
+[data] market/train: 34574 images, 11934 identities
+[data] market/query: 300 images, 300 identities
+[data] market/gallery: 504 images, 300 identities
+[teacher] loaded 152 tensors from clip_init.pth
+[train:base_inherit12_s2] 11934 ids, 34574 images, 759 steps/epoch, device cuda:0
+[train:base_inherit12_s2] epoch 1/8 lr 0.001 sec 367.364 id 9.432 tri 0.117 dmean 1.077 inv 0.120
+[train:base_inherit12_s2] GUARD: triplet term at its margin in epoch 2 after 100 steps; rolled back to the end of epoch 1 (retry 1)
+[train:base_inherit12_s2] GUARD: triplet term at its margin in epoch 2 after 100 steps; rolled back to the end of epoch 1 (retry 2)
+[train:base_inherit12_s2] epoch 2/8 lr 0.001 sec 368.639 id 8.333 tri 0.096 dmean 1.097 inv 0.097 guard_rollbacks 2.000
+[train:base_inherit12_s2] epoch 3/8 lr 0.001 sec 367.798 id 3.559 tri 0.058 dmean 1.269 inv 0.024 guard_rollbacks 2.000
+[train:base_inherit12_s2] epoch 4/8 lr 0.001 sec 367.274 id 1.883 tri 0.054 dmean 1.282 inv 0.018 guard_rollbacks 2.000
+[train:base_inherit12_s2] epoch 5/8 lr 0.000 sec 368.727 id 1.646 tri 0.044 dmean 1.306 inv 0.012 guard_rollbacks 2.000
+[train:base_inherit12_s2] epoch 6/8 lr 0.000 sec 366.710 id 1.533 tri 0.033 dmean 1.317 inv 0.007 guard_rollbacks 2.000
+[train:base_inherit12_s2] epoch 7/8 lr 0.000 sec 365.868 id 1.459 tri 0.028 dmean 1.322 inv 0.005 guard_rollbacks 2.000
+[train:base_inherit12_s2] epoch 8/8 lr 0.000 sec 368.721 id 1.424 tri 0.026 dmean 1.324 inv 0.006 guard_rollbacks 2.000
+[train:base_inherit12_s2] evaluating
+  keep 1.00 [none] mAP 99.5 R1 100.0
+[train:base_inherit12_s2] control: random token dropping at test time
+[train:base_inherit12_s2] done -> /kaggle/working/e13/cs_plain_s2/student_base_inherit12_s2.pt
