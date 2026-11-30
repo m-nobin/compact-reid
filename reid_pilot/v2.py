@@ -1116,7 +1116,10 @@ def stage_dcc(ctx, res):
 
     def get(tok):
         if tok not in cache:
-            cache[tok] = ctx["S_ms"]() if tok == "ms" else ctx["S_ma"]() if tok == "ma" else load_any(tok, dev)
+            if tok.startswith("("):   # a site soup: "(a.pt|b.pt|c.pt)" = the average of several models of ONE site
+                cache[tok] = merge_scaled([get(t) for t in tok[1:-1].split("|")], g0, 1.0)
+            else:
+                cache[tok] = ctx["S_ms"]() if tok == "ms" else ctx["S_ma"]() if tok == "ma" else load_any(tok, dev)
         return cache[tok]
 
     def readouts(fq, fg, fc, q, g, cal):
@@ -1152,6 +1155,8 @@ def stage_dcc(ctx, res):
             fq, fg, fc = (extract(lambda z: m(z)["feat"], sp, dev) for sp in (q, g, cal))
             rows = {"none": readouts(fq, fg, fc, q, g, cal)}
             for v in args.dcc:
+                if v == "none":
+                    continue
                 p = v.split(":")
                 kind, depths, use_std, rho = p[0], _dcc_depths(p[1], m.depth), p[2] == "ms", float(p[3])
                 ref = src if (len(p) > 4 and p[4] == "src") else None

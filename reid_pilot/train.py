@@ -137,6 +137,8 @@ def main(argv=None):
                     help="virtual camera groups: each batch is split into this many groups, every group is shown through ONE shared "
                          "simulated camera (group 0 stays real) and the images of an identity are spread over the groups; "
                          "with --cam_tri the camera-aware triplet then uses these virtual cameras")
+    ap.add_argument("--pseudo", default="", help="E21: file of pseudo-identities from reid_pilot.adapt (label-free site adaptation)")
+    ap.add_argument("--cam_subset", default="", help="E20: train on the images of these cameras only, e.g. 1,2,3,4 (ids as in the dataset)")
     ap.add_argument("--dcc_train", default="",
                     help="E17: 'kind:depths:stat' (e.g. ch:all:m). The tokens of each camera in the batch are moved to the "
                          "statistics of the whole batch at these depths, so the model is trained in the space that "
@@ -160,6 +162,22 @@ def main(argv=None):
 
     caches = prepare_dataset(args.data, args.cache, "market")
     train, query, gallery = (CachedSplit(caches[s]) for s in ("train", "query", "gallery"))
+    if args.pseudo:   # E21: pseudo-identities from reid_pilot.adapt take the place of the labels; the site's own labels are not used
+        pz = np.load(args.pseudo)
+        ok = pz["labels"] >= 0
+        keep, lab = pz["idx"][ok], pz["labels"][ok]
+        n_all = len(train)
+        train.images, train.camids = train.images[keep], train.camids[keep]
+        train.paths = [train.paths[i] for i in keep]
+        train.pids = lab.astype(np.int64)
+        print(f"[train] pseudo-identities from {args.pseudo}: {len(train)} of {n_all} images in {len(np.unique(lab))} clusters")
+    if args.cam_subset:   # E20: this model of the site sees only some of the site's cameras
+        want = [int(c) for c in args.cam_subset.split(",")]
+        keep = np.nonzero(np.isin(train.camids, want))[0]
+        n_all, ids_all = len(train), len(np.unique(train.pids))
+        train.images, train.pids, train.camids = train.images[keep], train.pids[keep], train.camids[keep]
+        train.paths = [train.paths[i] for i in keep]
+        print(f"[train] camera subset {want}: {len(train)} of {n_all} images, {len(np.unique(train.pids))} of {ids_all} identities")
     labels = train.camids if args.label == "cam" else train.pids
     n_cls = int(labels.max()) + 1
     use_teacher = args.variant != "base"
