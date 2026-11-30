@@ -1,0 +1,18 @@
+{
+ "mix": {
+  "market": {
+   "full3": {
+    "mAP": 68.57,
+    "R1": 84.56,
+    "cam_knn": 57.5,
+    "cam_chance": 22.8,
+    "mAP_ccn": 76.43,
+    "R1_ccn": 89.43,
+    "cam_knn_ccn": 49.6
+   }
+  }
+ },
+ "minutes": {
+  "mix": 1.0
+ }
+}
