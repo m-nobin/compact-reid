@@ -1,0 +1,27 @@
+== market__f3s2.npz | query 3368, gallery 15913, train-split pool 12936 | cameras: 6 in the cohort, 6 in the test set
+    raw                                                    draw 0:  69.5 /  85.7 | 5 draws: 69.50 +- 0.00 / 85.69 +- 0.00
+    camera statistics + re-ranking                         draw 0:  89.0 /  91.4
+    camera statistics + cohort normalisation + re-ranking  draw 0:  90.8 /  92.8
+    camera statistics                                      draw 0:  76.4 /  89.9 | 5 draws: 76.31 +- 0.03 / 89.73 +- 0.10
+    camera statistics + cohort normalisation (frozen)      draw 0:  78.3 /  91.2 | 5 draws: 78.22 +- 0.08 / 90.96 +- 0.20
+    camera statistics + cohort without camera ids          draw 0:  76.8 /  89.6 | 5 draws: 76.72 +- 0.07 / 89.38 +- 0.19
+    raw + cohort normalisation                             draw 0:  77.7 /  90.9 | 5 draws: 77.74 +- 0.08 / 90.55 +- 0.22
+    gain of the frozen method over camera statistics, draw 0: +1.94 mAP  ->  FAIL (bar +2.0)
+== market__f3s3.npz | query 3368, gallery 15913, train-split pool 12936 | cameras: 6 in the cohort, 6 in the test set
+    raw                                                    draw 0:  67.8 /  84.1 | 5 draws: 67.84 +- 0.00 / 84.14 +- 0.00
+    camera statistics + re-ranking                         draw 0:  88.9 /  91.3
+    camera statistics + cohort normalisation + re-ranking  draw 0:  90.6 /  92.4
+    camera statistics                                      draw 0:  75.9 /  89.3 | 5 draws: 75.82 +- 0.04 / 89.24 +- 0.11
+    camera statistics + cohort normalisation (frozen)      draw 0:  77.8 /  91.0 | 5 draws: 77.74 +- 0.12 / 90.76 +- 0.23
+    camera statistics + cohort without camera ids          draw 0:  76.3 /  89.3 | 5 draws: 76.23 +- 0.06 / 89.10 +- 0.15
+    raw + cohort normalisation                             draw 0:  77.0 /  90.5 | 5 draws: 76.99 +- 0.09 / 90.50 +- 0.19
+    gain of the frozen method over camera statistics, draw 0: +1.94 mAP  ->  FAIL (bar +2.0)
+== market__home.npz | query 3368, gallery 15913, train-split pool 12936 | cameras: 6 in the cohort, 6 in the test set
+    raw                                                    draw 0:  88.7 /  94.9 | 5 draws: 88.70 +- 0.00 / 94.89 +- 0.00
+    camera statistics + re-ranking                         draw 0:  94.3 /  95.0
+    camera statistics + cohort normalisation + re-ranking  draw 0:  94.3 /  95.3
+    camera statistics                                      draw 0:  88.5 /  94.8 | 5 draws: 88.47 +- 0.01 / 94.73 +- 0.07
+    camera statistics + cohort normalisation (frozen)      draw 0:  88.2 /  94.6 | 5 draws: 88.22 +- 0.07 / 94.63 +- 0.07
+    camera statistics + cohort without camera ids          draw 0:  88.5 /  94.8 | 5 draws: 88.50 +- 0.03 / 94.68 +- 0.15
+    raw + cohort normalisation                             draw 0:  88.5 /  94.7 | 5 draws: 88.50 +- 0.09 / 94.79 +- 0.14
+    gain of the frozen method over camera statistics, draw 0: -0.29 mAP  ->  FAIL (bar +2.0)

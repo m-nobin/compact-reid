@@ -989,6 +989,186 @@ def stage_mix(ctx, res):
             del m
 
 
+# ------------------------------------------------------------------ E16: camera calibration through the depth of the network
+def _dcc_depths(spec, depth):
+    if spec == "all":
+        return list(range(depth + 1))
+    if "-" in spec:
+        a, b = spec.split("-")
+        return list(range(int(a), int(b) + 1))
+    return [int(x) for x in spec.split(",")]
+
+
+def _dcc_moments(z, kind):
+    """z: n x T x d tokens. kind 'pos': mean per position and channel (T x d); 'ch': mean per channel (1 x d).
+    The std is always per channel, after the mean is removed."""
+    z = z.float()
+    mu = z.mean(0) if kind == "pos" else z.mean((0, 1)).unsqueeze(0)
+    sd = (z - mu).pow(2).mean((0, 1)).sqrt() + 1e-6
+    return mu, sd
+
+
+def dcc_apply(t, cams, st, use_std, rho):
+    """Move the tokens of each camera to the reference statistics of this depth. A camera without statistics is left as is."""
+    cam_stats, (mu_r, sd_r) = st
+    for c in torch.unique(cams).tolist():
+        if c not in cam_stats:
+            continue
+        mu_c, sd_c = cam_stats[c]
+        m = cams == c
+        z = t[m].float()
+        z = (z - mu_c) / sd_c * sd_r + mu_r if use_std else z - rho * (mu_c - mu_r)
+        t[m] = z.to(t.dtype)
+    return t
+
+
+@torch.no_grad()
+def _dcc_embed(model, split, device, batch=256):
+    amp = device.type == "cuda"
+    out = []
+    for s0 in range(0, len(split), batch):
+        with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=amp):
+            t = model.embed(split.batch(slice(s0, s0 + batch), device))
+        out.append(t.half() if amp else t.float())
+    return torch.cat(out)
+
+
+@torch.no_grad()
+def _dcc_block(model, l, t, device, batch=256):
+    amp = device.type == "cuda"
+    out = []
+    for s0 in range(0, len(t), batch):
+        with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=amp):
+            y, _ = model.transformer.resblocks[l](t[s0:s0 + batch])
+        out.append(y.half() if amp else y.float())
+    return torch.cat(out)
+
+
+@torch.no_grad()
+def dcc_fit(model, cal, device, depths, kind="pos", use_std=False, rho=1.0, ref=None):
+    """Per-camera token statistics at the given depths, from unlabelled calibration images (deep camera calibration).
+
+    Depth 0 is the token sequence after the patch embedding; depth l is the output of block l. Statistics are fitted in
+    order of depth, each on tokens that already carry the corrections of the shallower depths, so that what is fitted
+    is what a test image will meet. The reference at each depth is the calibration set as a whole, or, with `ref`
+    (another split, e.g. images of a training site), that set's statistics under the same model without corrections.
+    Returns (stats, features of the calibration images after all corrections)."""
+    cams = torch.as_tensor(np.asarray(cal.camids), device=device)
+    t = _dcc_embed(model, cal, device)
+    r = _dcc_embed(model, ref, device) if ref is not None else None
+    stats = {}
+    for l in range(model.depth + 1):
+        if l > 0:
+            t = _dcc_block(model, l - 1, t, device)
+            if r is not None:
+                r = _dcc_block(model, l - 1, r, device)
+        if l in depths:
+            refm = _dcc_moments(r if r is not None else t, kind)
+            st = ({c: _dcc_moments(t[cams == c], kind) for c in torch.unique(cams).tolist()}, refm)
+            stats[l] = st
+            t = dcc_apply(t, cams, st, use_std, rho)
+    amp = device.type == "cuda"
+    feats = []
+    for s0 in range(0, len(t), 256):
+        with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=amp):
+            feats.append(F.normalize(model.head(t[s0:s0 + 256])["feat"].float(), dim=1).cpu())
+    return stats, torch.cat(feats).numpy()
+
+
+@torch.no_grad()
+def dcc_extract(model, split, device, stats, use_std=False, rho=1.0, batch=256):
+    """Features of a split with the per-camera corrections applied inside the network (each image by its own camera id)."""
+    amp = device.type == "cuda"
+    cams_all = np.asarray(split.camids)
+    feats = []
+    for s0 in range(0, len(split), batch):
+        c = torch.as_tensor(cams_all[s0:s0 + batch], device=device)
+        with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=amp):
+            t = model.embed(split.batch(slice(s0, s0 + batch), device))
+            if 0 in stats:
+                t = dcc_apply(t, c, stats[0], use_std, rho)
+            for l, blk in enumerate(model.transformer.resblocks, 1):
+                t, _ = blk(t)
+                if l in stats:
+                    t = dcc_apply(t, c, stats[l], use_std, rho)
+            f = model.head(t)["feat"]
+        feats.append(F.normalize(f.float(), dim=1).cpu())
+    return torch.cat(feats).numpy()
+
+
+def stage_dcc(ctx, res):
+    """E16. Camera calibration through the depth of the network, training-free, from the unlabelled calibration images.
+
+    The camera statistics used so far act on the final feature only, so they are one linear correction. Here the tokens
+    of each camera are moved to common statistics after the patch embedding and after every block, so the correction
+    passes through the non-linear layers that follow. Variants (--dcc): "kind:depths:stat:rho[:src]" with
+      kind    pos (mean per token position and channel: the camera's average scene in token space) | ch (per channel)
+      depths  all | a-b | a,b,c            (0 = after the patch embedding, l = after block l)
+      stat    m (mean only) | ms (mean and std)
+      rho     strength of the mean correction (1 = full)
+      src     reference = unlabelled images of --dcc_src under the same model, in place of the site as a whole
+    For every merge (--mix) and target with a train split, three read-outs per variant: plain cosine, + camera
+    statistics on the final feature, + cross-camera cohort normalisation. All statistics come from the calibration images."""
+    dev, args = ctx["device"], ctx["args"]
+    out = res.setdefault("dcc", {})
+    g0 = ctx["G"]()
+    cache = {}
+
+    def get(tok):
+        if tok not in cache:
+            cache[tok] = ctx["S_ms"]() if tok == "ms" else ctx["S_ma"]() if tok == "ma" else load_any(tok, dev)
+        return cache[tok]
+
+    def readouts(fq, fg, fc, q, g, cal):
+        ev = lambda a, b: evaluate(a, b, q.pids, g.pids, q.camids, g.camids)
+        r = {}
+        m = ev(fq, fg)
+        r["raw"] = (round(m["mAP"], 2), round(m["R1"], 2))
+        q2, g2 = ccn_from(fc, cal.camids, [fq, fg], [q.camids, g.camids])
+        c2 = ccn_from(fc, cal.camids, [fc], [cal.camids])[0]
+        m = ev(q2, g2)
+        r["cam"] = (round(m["mAP"], 2), round(m["R1"], 2))
+        m = evaluate_sim(cohort_norm_scores(q2, g2, q.camids, g.camids, c2, cal.camids), q.pids, g.pids, q.camids, g.camids)
+        r["cam+norm"] = (round(m["mAP"], 2), round(m["R1"], 2))
+        m = evaluate_sim(cohort_norm_scores(fq, fg, q.camids, g.camids, fc, cal.camids), q.pids, g.pids, q.camids, g.camids)
+        r["norm"] = (round(m["mAP"], 2), round(m["R1"], 2))
+        return r
+
+    for spec in args.mix:
+        name, rhs = spec.split("=", 1)
+        models = [get(t) for t in rhs.split("+")]
+        m = models[0] if len(models) == 1 else merge_scaled(models, g0, 1.0)
+        for tgt, (q, g) in ctx["sets"].items():
+            if tgt not in SITE_TRAIN or (args.mix_targets and tgt not in args.mix_targets):
+                continue
+            root, cname = SITE_TRAIN[tgt](args)
+            train = CachedSplit(prepare_dataset(root, args.cache, cname, splits=("train",))["train"])
+            cal = SubSplit(train, np.random.default_rng(args.e12_cal_seed).choice(len(train), min(args.e12_ncal, len(train)), replace=False))
+            src = None
+            if args.dcc_src and any(v.endswith(":src") for v in args.dcc):
+                sroot, sname = SITE_TRAIN[args.dcc_src](args)
+                strain = CachedSplit(prepare_dataset(sroot, args.cache, sname, splits=("train",))["train"])
+                src = SubSplit(strain, np.random.default_rng(0).choice(len(strain), min(args.e12_ncal, len(strain)), replace=False))
+            fq, fg, fc = (extract(lambda z: m(z)["feat"], sp, dev) for sp in (q, g, cal))
+            rows = {"none": readouts(fq, fg, fc, q, g, cal)}
+            for v in args.dcc:
+                p = v.split(":")
+                kind, depths, use_std, rho = p[0], _dcc_depths(p[1], m.depth), p[2] == "ms", float(p[3])
+                ref = src if (len(p) > 4 and p[4] == "src") else None
+                stats, fc2 = dcc_fit(m, cal, dev, depths, kind, use_std, rho, ref)
+                fq2, fg2 = (dcc_extract(m, sp, dev, stats, use_std, rho) for sp in (q, g))
+                rows[v] = readouts(fq2, fg2, fc2, q, g, cal)
+                del stats
+                if dev.type == "cuda":
+                    torch.cuda.empty_cache()
+            out.setdefault(tgt, {})[name] = rows
+            print(f"[dcc] {name} on {tgt}: {len(cal)} calibration images, {len(np.unique(cal.camids))} cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)")
+            for v, r in rows.items():
+                print(f"  {v:22s} {r['raw'][0]:5.1f} / {r['raw'][1]:5.1f} | {r['cam'][0]:5.1f} / {r['cam'][1]:5.1f} | {r['cam+norm'][0]:5.1f} / {r['cam+norm'][1]:5.1f} | ({r['norm'][0]:5.1f} / {r['norm'][1]:5.1f})", flush=True)
+        if len(models) > 1:
+            del m
+
+
 def binom_cdf(k, n, p):
     """P(Bin(n, p) <= k), exact, in log space."""
     from math import lgamma, log, exp
@@ -1116,6 +1296,8 @@ def main(argv=None):
     ap.add_argument("--e12_targets", nargs="*", default=None, help="restrict stage e12 to these targets (default: all)")
     ap.add_argument("--mix", nargs="+", default=[], help='stage mix: "label=ms+/path/a.pt[@scale]"')
     ap.add_argument("--mix_save", default=None, help="stage mix: folder to keep the merged encoders in")
+    ap.add_argument("--dcc", nargs="+", default=["pos:all:m:1"], help='stage dcc: variants "kind:depths:stat:rho[:src]"')
+    ap.add_argument("--dcc_src", default=None, help="stage dcc: target key whose train split gives the reference statistics for ':src' variants")
     ap.add_argument("--mix_targets", nargs="+", default=[], help="stage mix: test only on these target sets")
     ap.add_argument("--mix_pnorm", choices=("also", "only"), default=None, help="stage mix: test with per-image photometric standardisation")
     ap.add_argument("--mix_dump", default=None, help="stage mix: folder for the query, gallery and train-split features of every merge (offline calibration work)")
@@ -1175,7 +1357,7 @@ def main(argv=None):
     for st in args.stages:
         t0 = time.time()
         {"e1": stage_e1, "e2": lambda c, r: stage_e2(c, r, "compose"), "e2self": lambda c, r: stage_e2(c, r, "self"),
-         "e3": stage_e3, "e4": stage_e4, "e5": stage_e5, "e6": stage_e6, "e7": stage_e7, "e8": stage_e8, "e10": stage_e10, "e11": stage_e11, "e12": stage_e12, "mix": stage_mix}[st](ctx, res)
+         "e3": stage_e3, "e4": stage_e4, "e5": stage_e5, "e6": stage_e6, "e7": stage_e7, "e8": stage_e8, "e10": stage_e10, "e11": stage_e11, "e12": stage_e12, "mix": stage_mix, "dcc": stage_dcc}[st](ctx, res)
         res.setdefault("minutes", {})[st] = round((time.time() - t0) / 60, 1)
         with open(path, "w") as fh:
             json.dump(res, fh, indent=1)
