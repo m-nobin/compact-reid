@@ -1,0 +1,18 @@
+{
+ "mix": {
+  "market": {
+   "fedavg_r5": {
+    "mAP": 57.17,
+    "R1": 76.13,
+    "cam_knn": 61.8,
+    "cam_chance": 22.8,
+    "mAP_ccn": 66.87,
+    "R1_ccn": 83.22,
+    "cam_knn_ccn": 55.5
+   }
+  }
+ },
+ "minutes": {
+  "mix": 1.0
+ }
+}
