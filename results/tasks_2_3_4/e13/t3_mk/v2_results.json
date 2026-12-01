@@ -1,0 +1,365 @@
+{
+ "anl": {
+  "weights": {
+   "block00": {
+    "n": 7087872,
+    "sign_agree_all": 0.3262,
+    "cos_pairs": [
+     0.0809,
+     0.1041,
+     0.242
+    ],
+    "norms": [
+     3.079,
+     1.49,
+     2.525
+    ]
+   },
+   "block01": {
+    "n": 7087872,
+    "sign_agree_all": 0.3138,
+    "cos_pairs": [
+     0.1141,
+     0.1544,
+     0.1569
+    ],
+    "norms": [
+     1.486,
+     1.32,
+     2.435
+    ]
+   },
+   "block02": {
+    "n": 7087872,
+    "sign_agree_all": 0.3248,
+    "cos_pairs": [
+     0.133,
+     0.1704,
+     0.1608
+    ],
+    "norms": [
+     1.458,
+     1.3,
+     2.336
+    ]
+   },
+   "block03": {
+    "n": 7087872,
+    "sign_agree_all": 0.3131,
+    "cos_pairs": [
+     0.1134,
+     0.1337,
+     0.1305
+    ],
+    "norms": [
+     1.315,
+     1.274,
+     2.289
+    ]
+   },
+   "block04": {
+    "n": 7087872,
+    "sign_agree_all": 0.3072,
+    "cos_pairs": [
+     0.0905,
+     0.0868,
+     0.1218
+    ],
+    "norms": [
+     1.634,
+     1.278,
+     2.289
+    ]
+   },
+   "block05": {
+    "n": 7087872,
+    "sign_agree_all": 0.3014,
+    "cos_pairs": [
+     0.0815,
+     0.0677,
+     0.1176
+    ],
+    "norms": [
+     1.684,
+     1.286,
+     2.314
+    ]
+   },
+   "block06": {
+    "n": 7087872,
+    "sign_agree_all": 0.2963,
+    "cos_pairs": [
+     0.0611,
+     0.0454,
+     0.1129
+    ],
+    "norms": [
+     2.184,
+     1.326,
+     2.329
+    ]
+   },
+   "block07": {
+    "n": 7087872,
+    "sign_agree_all": 0.2881,
+    "cos_pairs": [
+     0.0612,
+     0.0367,
+     0.0946
+    ],
+    "norms": [
+     1.964,
+     1.339,
+     2.381
+    ]
+   },
+   "block08": {
+    "n": 7087872,
+    "sign_agree_all": 0.2785,
+    "cos_pairs": [
+     0.0398,
+     0.0201,
+     0.0719
+    ],
+    "norms": [
+     2.577,
+     1.463,
+     2.515
+    ]
+   },
+   "block09": {
+    "n": 7087872,
+    "sign_agree_all": 0.2713,
+    "cos_pairs": [
+     0.0304,
+     0.0158,
+     0.053
+    ],
+    "norms": [
+     2.93,
+     1.578,
+     2.669
+    ]
+   },
+   "block10": {
+    "n": 7087872,
+    "sign_agree_all": 0.2692,
+    "cos_pairs": [
+     0.0222,
+     0.014,
+     0.0473
+    ],
+    "norms": [
+     3.804,
+     1.654,
+     2.652
+    ]
+   },
+   "block11": {
+    "n": 7087872,
+    "sign_agree_all": 0.257,
+    "cos_pairs": [
+     -0.0149,
+     0.0004,
+     0.0636
+    ],
+    "norms": [
+     2.453,
+     1.948,
+     2.854
+    ]
+   },
+   "embed": {
+    "n": 691200,
+    "sign_agree_all": 0.3258,
+    "cos_pairs": [
+     0.1304,
+     0.157,
+     0.1618
+    ],
+    "norms": [
+     0.273,
+     0.311,
+     0.431
+    ]
+   },
+   "head": {
+    "n": 394752,
+    "sign_agree_all": 0.2842,
+    "cos_pairs": [
+     0.0977,
+     0.0418,
+     0.1146
+    ],
+    "norms": [
+     0.596,
+     0.415,
+     0.676
+    ]
+   },
+   "ALL": {
+    "n": 86140416,
+    "sign_agree_all": 0.2957,
+    "cos_pairs": [
+     0.0521,
+     0.0541,
+     0.1091
+    ],
+    "norms": [
+     8.113,
+     5.054,
+     8.599
+    ]
+   }
+  },
+  "market": {
+   "site ms": {
+    "mAP": 50.23,
+    "R1": 75.33,
+    "cam_knn": 55.0,
+    "cam_chance": 22.8,
+    "mAP_cal": 59.32,
+    "R1_cal": 79.19
+   },
+   "site c3_vcgp_s1": {
+    "mAP": 55.69,
+    "R1": 76.1,
+    "cam_knn": 53.5,
+    "cam_chance": 22.8,
+    "mAP_cal": 62.06,
+    "R1_cal": 81.86
+   },
+   "site cs_sn_s1": {
+    "mAP": 50.31,
+    "R1": 71.2,
+    "cam_knn": 67.8,
+    "cam_chance": 22.8,
+    "mAP_cal": 72.71,
+    "R1_cal": 88.21
+   },
+   "merge (plain average)": {
+    "mAP": 68.57,
+    "R1": 84.56,
+    "cam_knn": 57.5,
+    "cam_chance": 22.8,
+    "mAP_cal": 77.99,
+    "R1_cal": 90.47
+   },
+   "agreed part only": {
+    "mAP": 62.12,
+    "R1": 80.97,
+    "cam_knn": 58.0,
+    "cam_chance": 22.8,
+    "mAP_cal": 72.21,
+    "R1_cal": 88.6
+   },
+   "conflicting part only": {
+    "mAP": 22.03,
+    "R1": 47.95,
+    "cam_knn": 71.4,
+    "cam_chance": 22.8,
+    "mAP_cal": 38.25,
+    "R1_cal": 65.71
+   },
+   "merge, blocks 0-3 reset to CLIP": {
+    "mAP": 66.11,
+    "R1": 82.01,
+    "cam_knn": 56.3,
+    "cam_chance": 22.8,
+    "mAP_cal": 74.0,
+    "R1_cal": 88.6
+   },
+   "merge, blocks 4-7 reset to CLIP": {
+    "mAP": 47.61,
+    "R1": 71.73,
+    "cam_knn": 62.0,
+    "cam_chance": 22.8,
+    "mAP_cal": 58.98,
+    "R1_cal": 81.47
+   },
+   "merge, blocks 8-11 reset to CLIP": {
+    "mAP": 31.06,
+    "R1": 56.5,
+    "cam_knn": 72.1,
+    "cam_chance": 22.8,
+    "mAP_cal": 50.78,
+    "R1_cal": 76.48
+   },
+   "path ms->c3_vcgp_s1 a=0.25": {
+    "mAP": 63.28,
+    "R1": 84.03,
+    "cam_knn": 51.9,
+    "cam_chance": 22.8,
+    "mAP_cal": 70.25,
+    "R1_cal": 86.31
+   },
+   "path ms->c3_vcgp_s1 a=0.5": {
+    "mAP": 67.82,
+    "R1": 84.65,
+    "cam_knn": 50.7,
+    "cam_chance": 22.8,
+    "mAP_cal": 72.95,
+    "R1_cal": 87.98
+   },
+   "path ms->c3_vcgp_s1 a=0.75": {
+    "mAP": 64.27,
+    "R1": 81.21,
+    "cam_knn": 52.1,
+    "cam_chance": 22.8,
+    "mAP_cal": 69.21,
+    "R1_cal": 86.16
+   },
+   "path ms->cs_sn_s1 a=0.25": {
+    "mAP": 63.49,
+    "R1": 83.49,
+    "cam_knn": 56.9,
+    "cam_chance": 22.8,
+    "mAP_cal": 73.67,
+    "R1_cal": 88.63
+   },
+   "path ms->cs_sn_s1 a=0.5": {
+    "mAP": 62.67,
+    "R1": 81.38,
+    "cam_knn": 61.6,
+    "cam_chance": 22.8,
+    "mAP_cal": 77.03,
+    "R1_cal": 90.8
+   },
+   "path ms->cs_sn_s1 a=0.75": {
+    "mAP": 56.81,
+    "R1": 76.07,
+    "cam_knn": 65.2,
+    "cam_chance": 22.8,
+    "mAP_cal": 75.89,
+    "R1_cal": 90.62
+   },
+   "path c3_vcgp_s1->cs_sn_s1 a=0.25": {
+    "mAP": 64.74,
+    "R1": 80.76,
+    "cam_knn": 55.9,
+    "cam_chance": 22.8,
+    "mAP_cal": 72.89,
+    "R1_cal": 87.98
+   },
+   "path c3_vcgp_s1->cs_sn_s1 a=0.5": {
+    "mAP": 63.7,
+    "R1": 80.05,
+    "cam_knn": 61.2,
+    "cam_chance": 22.8,
+    "mAP_cal": 76.66,
+    "R1_cal": 89.96
+   },
+   "path c3_vcgp_s1->cs_sn_s1 a=0.75": {
+    "mAP": 57.86,
+    "R1": 76.19,
+    "cam_knn": 65.1,
+    "cam_chance": 22.8,
+    "mAP_cal": 76.44,
+    "R1_cal": 90.53
+   }
+  }
+ },
+ "minutes": {
+  "anl": 18.1
+ }
+}

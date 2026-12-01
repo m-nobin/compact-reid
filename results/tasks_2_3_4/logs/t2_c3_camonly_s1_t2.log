@@ -1,0 +1,15 @@
+[data] market/train: 7365 images, 767 identities
+[data] market/query: 1400 images, 700 identities
+[data] market/gallery: 5332 images, 700 identities
+[train] pseudo-identities from /kaggle/working/e13/t2_c3_camonly_s1/labels_r2.npz: 7263 of 7365 images in 642 clusters
+[teacher] loaded 152 tensors from clip_init.pth
+[train:base_inherit12_s1] image encoder initialised from /kaggle/working/e13/t2_c3_camonly_s1/r1/student_base_inherit12_s1.pt
+[train:base_inherit12_s1] 642 ids, 7263 images, 96 steps/epoch, device cuda:0
+[train:base_inherit12_s1] epoch 1/4 lr 0.001 sec 40.078 id 5.281 tri 0.090 dmean 1.292 inv 0.088
+[train:base_inherit12_s1] epoch 2/4 lr 0.001 sec 39.829 id 2.270 tri 0.086 dmean 1.290 inv 0.080
+[train:base_inherit12_s1] epoch 3/4 lr 0.000 sec 40.312 id 1.318 tri 0.067 dmean 1.302 inv 0.053
+[train:base_inherit12_s1] epoch 4/4 lr 0.000 sec 40.787 id 1.166 tri 0.050 dmean 1.308 inv 0.029
+[train:base_inherit12_s1] evaluating
+  keep 1.00 [none] mAP 65.2 R1 65.9
+[train:base_inherit12_s1] control: random token dropping at test time
+[train:base_inherit12_s1] done -> /kaggle/working/e13/t2_c3_camonly_s1/r2/student_base_inherit12_s1.pt

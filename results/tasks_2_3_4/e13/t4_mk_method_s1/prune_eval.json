@@ -1,0 +1,52 @@
+{
+ "kdprune-attn_inherit12_s1": {
+  "keep 1.00": {
+   "q-pruned": {
+    "mAP": 86.95,
+    "R1": 94.03,
+    "mAP_cal": 86.48,
+    "R1_cal": 94.24
+   },
+   "both": {
+    "mAP": 86.95,
+    "R1": 94.03,
+    "mAP_cal": 86.48,
+    "R1_cal": 94.24
+   },
+   "gflops": 11.1,
+   "cpu_ms_bs1_4threads": 617.0
+  },
+  "keep 0.50": {
+   "q-pruned": {
+    "mAP": 86.42,
+    "R1": 94.18,
+    "mAP_cal": 85.78,
+    "R1_cal": 93.65
+   },
+   "both": {
+    "mAP": 85.74,
+    "R1": 94.06,
+    "mAP_cal": 85.04,
+    "R1_cal": 93.56
+   },
+   "gflops": 7.51,
+   "cpu_ms_bs1_4threads": 554.0
+  },
+  "keep 0.35": {
+   "q-pruned": {
+    "mAP": 84.23,
+    "R1": 92.96,
+    "mAP_cal": 83.57,
+    "R1_cal": 92.4
+   },
+   "both": {
+    "mAP": 81.96,
+    "R1": 92.52,
+    "mAP_cal": 81.26,
+    "R1_cal": 91.92
+   },
+   "gflops": 6.43,
+   "cpu_ms_bs1_4threads": 549.9
+  }
+ }
+}

@@ -1,0 +1,19 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 9866.15it/s]
+[v2] generalist: loaded 152 tensors from openai/clip-vit-base-patch16
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[dcc] c3_caj_s1_r1 on cuhk03-detected: 3000 calibration images, 2 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    66.1 /  67.7 |  66.5 /  68.1 |  68.4 /  70.6 | ( 68.6 /  70.8)
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[dcc] c3_caj_s1_r2 on cuhk03-detected: 3000 calibration images, 2 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    70.8 /  72.5 |  71.1 /  73.1 |  72.1 /  73.5 | ( 72.5 /  74.1)
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[dcc] c3_caj_s1_r3 on cuhk03-detected: 3000 calibration images, 2 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    72.0 /  74.1 |  72.0 /  74.1 |  73.4 /  76.4 | ( 73.8 /  76.3)
+[v2] stage dcc done in 1.5 min -> /kaggle/working/e13/t2_c3_caj_s1_eval/v2_results.json

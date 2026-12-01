@@ -1,0 +1,26 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[teacher] loaded 152 tensors from adapted_teacher.pth
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 9380.65it/s]
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 8085.82it/s]
+[teacher] loaded 152 tensors from adapted_teacher.pth
+[train:kdprune-attn_inherit12_s1] 751 ids, 12936 images, 182 steps/epoch, device cuda:0
+[train:kdprune-attn_inherit12_s1] epoch 1/8 lr 0.001 sec 84.299 kd 0.043 rel 0.004 relev 0.295
+[train:kdprune-attn_inherit12_s1] epoch 2/8 lr 0.001 sec 85.879 kd 0.034 rel 0.003 relev 0.195
+[train:kdprune-attn_inherit12_s1] epoch 3/8 lr 0.001 sec 87.727 kd 0.028 rel 0.002 relev 0.172
+[train:kdprune-attn_inherit12_s1] epoch 4/8 lr 0.001 sec 86.948 kd 0.025 rel 0.002 relev 0.154
+[train:kdprune-attn_inherit12_s1] epoch 5/8 lr 0.000 sec 87.029 kd 0.021 rel 0.002 relev 0.145
+[train:kdprune-attn_inherit12_s1] epoch 6/8 lr 0.000 sec 85.244 kd 0.020 rel 0.002 relev 0.137
+[train:kdprune-attn_inherit12_s1] epoch 7/8 lr 0.000 sec 87.203 kd 0.018 rel 0.002 relev 0.132
+[train:kdprune-attn_inherit12_s1] epoch 8/8 lr 0.000 sec 85.006 kd 0.019 rel 0.002 relev 0.128
+[train:kdprune-attn_inherit12_s1] evaluating (scorer pruning)
+  keep 1.00 [none] mAP 86.9 R1 94.0
+  keep 0.70 [scorer] mAP 86.9 R1 94.1  same-budget mAP 86.7
+  keep 0.50 [scorer] mAP 86.4 R1 94.2  same-budget mAP 85.7
+  keep 0.35 [scorer] mAP 84.2 R1 93.0  same-budget mAP 82.0
+[train:kdprune-attn_inherit12_s1] control: random token dropping at test time
+  keep 0.70 [random] mAP 85.4 R1 93.5  same-budget mAP 83.8
+  keep 0.50 [random] mAP 82.2 R1 90.0  same-budget mAP 77.7
+  keep 0.35 [random] mAP 77.0 R1 86.0  same-budget mAP 67.9
+[train:kdprune-attn_inherit12_s1] done -> /kaggle/working/e13/t4_mk_method_s1/student_kdprune-attn_inherit12_s1.pt

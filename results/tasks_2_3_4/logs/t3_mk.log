@@ -1,0 +1,65 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 8204.92it/s]
+[v2] generalist: loaded 152 tensors from openai/clip-vit-base-patch16
+[teacher] loaded 152 tensors from ViT-B-16_msmt17.pth
+[anl] a3: ['ms', 'c3_vcgp_s1', 'cs_sn_s1']
+[anl] A weight space (cos pairs = ms~c3_vcgp_s1, ms~cs_sn_s1, c3_vcgp_s1~cs_sn_s1)
+  A block00  sign-agree(all) 0.326 | cos [0.0809, 0.1041, 0.242] | norms [3.079, 1.49, 2.525]
+  A block01  sign-agree(all) 0.314 | cos [0.1141, 0.1544, 0.1569] | norms [1.486, 1.32, 2.435]
+  A block02  sign-agree(all) 0.325 | cos [0.133, 0.1704, 0.1608] | norms [1.458, 1.3, 2.336]
+  A block03  sign-agree(all) 0.313 | cos [0.1134, 0.1337, 0.1305] | norms [1.315, 1.274, 2.289]
+  A block04  sign-agree(all) 0.307 | cos [0.0905, 0.0868, 0.1218] | norms [1.634, 1.278, 2.289]
+  A block05  sign-agree(all) 0.301 | cos [0.0815, 0.0677, 0.1176] | norms [1.684, 1.286, 2.314]
+  A block06  sign-agree(all) 0.296 | cos [0.0611, 0.0454, 0.1129] | norms [2.184, 1.326, 2.329]
+  A block07  sign-agree(all) 0.288 | cos [0.0612, 0.0367, 0.0946] | norms [1.964, 1.339, 2.381]
+  A block08  sign-agree(all) 0.279 | cos [0.0398, 0.0201, 0.0719] | norms [2.577, 1.463, 2.515]
+  A block09  sign-agree(all) 0.271 | cos [0.0304, 0.0158, 0.053] | norms [2.93, 1.578, 2.669]
+  A block10  sign-agree(all) 0.269 | cos [0.0222, 0.014, 0.0473] | norms [3.804, 1.654, 2.652]
+  A block11  sign-agree(all) 0.257 | cos [-0.0149, 0.0004, 0.0636] | norms [2.453, 1.948, 2.854]
+  A embed    sign-agree(all) 0.326 | cos [0.1304, 0.157, 0.1618] | norms [0.273, 0.311, 0.431]
+  A head     sign-agree(all) 0.284 | cos [0.0977, 0.0418, 0.1146] | norms [0.596, 0.415, 0.676]
+  A ALL      sign-agree(all) 0.296 | cos [0.0521, 0.0541, 0.1091] | norms [8.113, 5.054, 8.599]
+[data] market/train: 12936 images, 751 identities
+  site ms                            mAP  50.2 R1  75.3 | cam-kNN  55.0 (chance 23)
+    site ms                                  calibrated mAP  59.3 R1  79.2
+  site c3_vcgp_s1                    mAP  55.7 R1  76.1 | cam-kNN  53.5 (chance 23)
+    site c3_vcgp_s1                          calibrated mAP  62.1 R1  81.9
+  site cs_sn_s1                      mAP  50.3 R1  71.2 | cam-kNN  67.8 (chance 23)
+    site cs_sn_s1                            calibrated mAP  72.7 R1  88.2
+  merge (plain average)              mAP  68.6 R1  84.6 | cam-kNN  57.5 (chance 23)
+    merge (plain average)                    calibrated mAP  78.0 R1  90.5
+  agreed part only                   mAP  62.1 R1  81.0 | cam-kNN  58.0 (chance 23)
+    agreed part only                         calibrated mAP  72.2 R1  88.6
+  conflicting part only              mAP  22.0 R1  48.0 | cam-kNN  71.4 (chance 23)
+    conflicting part only                    calibrated mAP  38.2 R1  65.7
+  merge, blocks 0-3 reset to CLIP    mAP  66.1 R1  82.0 | cam-kNN  56.3 (chance 23)
+    merge, blocks 0-3 reset to CLIP          calibrated mAP  74.0 R1  88.6
+  merge, blocks 4-7 reset to CLIP    mAP  47.6 R1  71.7 | cam-kNN  62.0 (chance 23)
+    merge, blocks 4-7 reset to CLIP          calibrated mAP  59.0 R1  81.5
+  merge, blocks 8-11 reset to CLIP   mAP  31.1 R1  56.5 | cam-kNN  72.1 (chance 23)
+    merge, blocks 8-11 reset to CLIP         calibrated mAP  50.8 R1  76.5
+  path ms->c3_vcgp_s1 a=0.25         mAP  63.3 R1  84.0 | cam-kNN  51.9 (chance 23)
+    path ms->c3_vcgp_s1 a=0.25               calibrated mAP  70.2 R1  86.3
+  path ms->c3_vcgp_s1 a=0.5          mAP  67.8 R1  84.7 | cam-kNN  50.7 (chance 23)
+    path ms->c3_vcgp_s1 a=0.5                calibrated mAP  73.0 R1  88.0
+  path ms->c3_vcgp_s1 a=0.75         mAP  64.3 R1  81.2 | cam-kNN  52.1 (chance 23)
+    path ms->c3_vcgp_s1 a=0.75               calibrated mAP  69.2 R1  86.2
+  path ms->cs_sn_s1 a=0.25           mAP  63.5 R1  83.5 | cam-kNN  56.9 (chance 23)
+    path ms->cs_sn_s1 a=0.25                 calibrated mAP  73.7 R1  88.6
+  path ms->cs_sn_s1 a=0.5            mAP  62.7 R1  81.4 | cam-kNN  61.6 (chance 23)
+    path ms->cs_sn_s1 a=0.5                  calibrated mAP  77.0 R1  90.8
+  path ms->cs_sn_s1 a=0.75           mAP  56.8 R1  76.1 | cam-kNN  65.2 (chance 23)
+    path ms->cs_sn_s1 a=0.75                 calibrated mAP  75.9 R1  90.6
+  path c3_vcgp_s1->cs_sn_s1 a=0.25   mAP  64.7 R1  80.8 | cam-kNN  55.9 (chance 23)
+    path c3_vcgp_s1->cs_sn_s1 a=0.25         calibrated mAP  72.9 R1  88.0
+  path c3_vcgp_s1->cs_sn_s1 a=0.5    mAP  63.7 R1  80.0 | cam-kNN  61.2 (chance 23)
+    path c3_vcgp_s1->cs_sn_s1 a=0.5          calibrated mAP  76.7 R1  90.0
+  path c3_vcgp_s1->cs_sn_s1 a=0.75   mAP  57.9 R1  76.2 | cam-kNN  65.1 (chance 23)
+    path c3_vcgp_s1->cs_sn_s1 a=0.75         calibrated mAP  76.4 R1  90.5
+[v2] stage anl done in 18.1 min -> /kaggle/working/e13/t3_mk/v2_results.json

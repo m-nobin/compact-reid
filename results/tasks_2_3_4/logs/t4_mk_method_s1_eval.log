@@ -1,0 +1,7 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] market/train: 12936 images, 751 identities
+[prune-eval] market kdprune-attn_inherit12_s1 keep 1.00 :: q-pruned mAP 87.0 R1 94.0 cal mAP 86.5 R1 94.2 | both mAP 87.0 R1 94.0 cal mAP 86.5 R1 94.2 | 11.1 GFLOPs, CPU 617.0 ms
+[prune-eval] market kdprune-attn_inherit12_s1 keep 0.50 :: q-pruned mAP 86.4 R1 94.2 cal mAP 85.8 R1 93.7 | both mAP 85.7 R1 94.1 cal mAP 85.0 R1 93.6 | 7.51 GFLOPs, CPU 554.0 ms
+[prune-eval] market kdprune-attn_inherit12_s1 keep 0.35 :: q-pruned mAP 84.2 R1 93.0 cal mAP 83.6 R1 92.4 | both mAP 82.0 R1 92.5 cal mAP 81.3 R1 91.9 | 6.43 GFLOPs, CPU 549.9 ms

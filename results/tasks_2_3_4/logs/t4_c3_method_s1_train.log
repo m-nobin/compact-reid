@@ -1,0 +1,26 @@
+[data] market/train: 7365 images, 767 identities
+[data] market/query: 1400 images, 700 identities
+[data] market/gallery: 5332 images, 700 identities
+[teacher] loaded 152 tensors from adapted_teacher.pth
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 9454.17it/s]
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 9102.09it/s]
+[teacher] loaded 152 tensors from adapted_teacher.pth
+[train:kdprune-attn_inherit12_s1] 767 ids, 7365 images, 92 steps/epoch, device cuda:0
+[train:kdprune-attn_inherit12_s1] epoch 1/8 lr 0.001 sec 43.921 kd 0.045 rel 0.005 relev 0.311
+[train:kdprune-attn_inherit12_s1] epoch 2/8 lr 0.001 sec 42.152 kd 0.044 rel 0.005 relev 0.196
+[train:kdprune-attn_inherit12_s1] epoch 3/8 lr 0.001 sec 43.980 kd 0.031 rel 0.003 relev 0.175
+[train:kdprune-attn_inherit12_s1] epoch 4/8 lr 0.001 sec 43.084 kd 0.031 rel 0.003 relev 0.161
+[train:kdprune-attn_inherit12_s1] epoch 5/8 lr 0.000 sec 44.115 kd 0.024 rel 0.002 relev 0.151
+[train:kdprune-attn_inherit12_s1] epoch 6/8 lr 0.000 sec 44.538 kd 0.021 rel 0.002 relev 0.143
+[train:kdprune-attn_inherit12_s1] epoch 7/8 lr 0.000 sec 43.318 kd 0.022 rel 0.002 relev 0.139
+[train:kdprune-attn_inherit12_s1] epoch 8/8 lr 0.000 sec 44.710 kd 0.018 rel 0.002 relev 0.137
+[train:kdprune-attn_inherit12_s1] evaluating (scorer pruning)
+  keep 1.00 [none] mAP 72.0 R1 73.1
+  keep 0.70 [scorer] mAP 71.5 R1 72.6  same-budget mAP 71.1
+  keep 0.50 [scorer] mAP 70.5 R1 71.2  same-budget mAP 69.1
+  keep 0.35 [scorer] mAP 67.2 R1 68.1  same-budget mAP 63.2
+[train:kdprune-attn_inherit12_s1] control: random token dropping at test time
+  keep 0.70 [random] mAP 69.7 R1 71.0  same-budget mAP 66.7
+  keep 0.50 [random] mAP 66.1 R1 66.9  same-budget mAP 59.1
+  keep 0.35 [random] mAP 59.9 R1 60.8  same-budget mAP 48.2
+[train:kdprune-attn_inherit12_s1] done -> /kaggle/working/e13/t4_c3_method_s1/student_kdprune-attn_inherit12_s1.pt

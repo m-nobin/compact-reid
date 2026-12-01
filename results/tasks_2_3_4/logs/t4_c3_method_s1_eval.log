@@ -1,0 +1,6 @@
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[prune-eval] cuhk03-detected kdprune-attn_inherit12_s1 keep 1.00 :: q-pruned mAP 72.0 R1 73.1 cal mAP 73.2 R1 74.1 | both mAP 72.0 R1 73.1 cal mAP 73.2 R1 74.1 | 11.1 GFLOPs, CPU 459.7 ms
+[prune-eval] cuhk03-detected kdprune-attn_inherit12_s1 keep 0.50 :: q-pruned mAP 70.5 R1 71.2 cal mAP 71.5 R1 71.4 | both mAP 69.1 R1 71.1 cal mAP 70.0 R1 70.9 | 7.51 GFLOPs, CPU 413.5 ms
+[prune-eval] cuhk03-detected kdprune-attn_inherit12_s1 keep 0.35 :: q-pruned mAP 67.2 R1 68.1 cal mAP 68.1 R1 68.6 | both mAP 63.2 R1 64.6 cal mAP 64.5 R1 66.3 | 6.43 GFLOPs, CPU 461.5 ms
