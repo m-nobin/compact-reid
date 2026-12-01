@@ -81,6 +81,41 @@ def jaccard_distance(D, k1=30, k2=6):
     return J
 
 
+def ca_jaccard_distance(D, cams, k1=30, k2=6, k1_intra=5, k1_inter=20, k2_intra=2, k2_inter=4):
+    """CA-Jaccard distance (Chen et al., CVPR 2024), CKRNNs + CLQE, re-implemented after the official code
+    (github.com/chen960/CA-Jaccard, caj/utils/caj_rerank.py, MIT licence). D: n x n distance (2 - 2 cos).
+    The defaults are the authors' Market-1501 setting (k1_intra 5, k1_inter 20, k2_intra 2, k2_inter 4)."""
+    Dn = D.numpy().astype(np.float32)
+    n = Dn.shape[0]
+    cams = np.asarray(cams)
+    cam_mask = cams[:, None] == cams[None, :]
+    inter_rank = np.argsort(Dn + 999.0 * cam_mask, axis=1)[:, :k1_inter + 2]
+    intra_rank = np.argsort(Dn + 999.0 * (~cam_mask), axis=1)[:, :k1_intra + 2]
+
+    def krecip(rank, i, k):
+        f = rank[i, :k + 1]
+        b = rank[f, :k + 1]
+        return f[np.where(b == i)[0]]
+
+    V = np.zeros((n, n), dtype=np.float32)
+    for i in range(n):
+        idx = np.unique(np.union1d(krecip(intra_rank, i, k1_intra), krecip(inter_rank, i, k1_inter)))
+        d = Dn[i, idx]
+        w = np.exp(-(d - d.min()))
+        V[i, idx] = w / w.sum()
+    if k2 != 1:
+        V = np.stack([V[np.append(intra_rank[i, :k2_intra], inter_rank[i, :k2_inter])].mean(0) for i in range(n)])
+    Vt = torch.from_numpy(V)
+    J = torch.empty(n, n)
+    for i in range(n):
+        nz = torch.nonzero(Vt[i])[:, 0]
+        mn = torch.minimum(Vt[:, nz], Vt[i, nz][None, :]).sum(1)
+        J[i] = 1 - mn / (2 - mn)
+    J = J.clamp(min=0)
+    J.fill_diagonal_(0.0)
+    return J
+
+
 def cluster_quality(lab, pid, cam):
     """Diagnostic only (needs identity labels): pair precision / recall of the clusters, all pairs and cross-camera pairs."""
     m = torch.from_numpy(lab >= 0)
@@ -109,6 +144,7 @@ def main(argv=None):
     ap.add_argument("--k2", type=int, default=6)
     ap.add_argument("--eps", type=float, default=0.5)
     ap.add_argument("--min_samples", type=int, default=4)
+    ap.add_argument("--dist", choices=("jaccard", "cajaccard"), default="jaccard", help="cajaccard: camera-aware Jaccard (CVPR 2024), the baseline of task 2a")
     ap.add_argument("--out", required=True)
     ap.add_argument("--diag", action="store_true", help="print cluster quality from the identity labels (development target only)")
     ap.add_argument("--gpu", type=int, default=0)
@@ -131,11 +167,11 @@ def main(argv=None):
         f = extract(lambda z: m(z)["feat"], sub, dev)
     cams = np.asarray(train.camids)[idx]
     D = calibrated_distance(f, cams, args.k, args.calib)
-    J = jaccard_distance(D, args.k1, args.k2).numpy().astype(np.float64)
+    J = (ca_jaccard_distance(D, cams, args.k1, args.k2) if args.dist == "cajaccard" else jaccard_distance(D, args.k1, args.k2)).numpy().astype(np.float64)
     lab = DBSCAN(eps=args.eps, min_samples=args.min_samples, metric="precomputed", n_jobs=-1).fit_predict(J)
     ncl, used = int(lab.max()) + 1, float((lab >= 0).mean())
     both = float(np.mean([len(np.unique(cams[lab == c])) > 1 for c in range(ncl)])) if ncl else 0.0
-    msg = f"[adapt] {len(idx)} unlabelled images, {len(np.unique(cams))} cameras, calibration {args.calib}, eps {args.eps}: {ncl} clusters, {used * 100:.1f}% of images clustered, {both * 100:.0f}% of clusters span cameras, {time.time() - t0:.0f} s"
+    msg = f"[adapt] {len(idx)} unlabelled images, {len(np.unique(cams))} cameras, calibration {args.calib}, distance {args.dist}, eps {args.eps}: {ncl} clusters, {used * 100:.1f}% of images clustered, {both * 100:.0f}% of clusters span cameras, {time.time() - t0:.0f} s"
     if args.diag:
         q = cluster_quality(lab, np.asarray(train.pids)[idx], cams)
         msg += (f" | DIAGNOSTIC (labels read for this line only): true identities {len(np.unique(np.asarray(train.pids)[idx]))}, pair precision {q['precision'] * 100:.1f} recall {q['recall'] * 100:.1f}, "

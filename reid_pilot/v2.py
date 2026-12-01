@@ -1338,6 +1338,11 @@ def stage_e4(ctx, res):
 
 
 # ====================================================================== main
+def _stage_anl(ctx, res):
+    from .anl import stage_anl
+    return stage_anl(ctx, res)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--market", default=None)
@@ -1415,7 +1420,7 @@ def main(argv=None):
     for st in args.stages:
         t0 = time.time()
         {"e1": stage_e1, "e2": lambda c, r: stage_e2(c, r, "compose"), "e2self": lambda c, r: stage_e2(c, r, "self"),
-         "e3": stage_e3, "e4": stage_e4, "e5": stage_e5, "e6": stage_e6, "e7": stage_e7, "e8": stage_e8, "e10": stage_e10, "e11": stage_e11, "e12": stage_e12, "mix": stage_mix, "dcc": stage_dcc, "ens": stage_ens}[st](ctx, res)
+         "e3": stage_e3, "e4": stage_e4, "e5": stage_e5, "e6": stage_e6, "e7": stage_e7, "e8": stage_e8, "e10": stage_e10, "e11": stage_e11, "e12": stage_e12, "mix": stage_mix, "dcc": stage_dcc, "ens": stage_ens, "anl": _stage_anl}[st](ctx, res)
         res.setdefault("minutes", {})[st] = round((time.time() - t0) / 60, 1)
         with open(path, "w") as fh:
             json.dump(res, fh, indent=1)
