@@ -1,0 +1,26 @@
+/kaggle/input/notebooks/mnobinur/notebookf87697b47c/e13/c3_plain_s1:
+total 340409
+-rw-rw-rw- 1 root root 348573419 Nov 30 17:59 student_base_inherit12_s1.pt
+-rw-rw-rw- 1 root root      1114 Nov 30 17:58 train_base_inherit12_s1.json
+-rw-rw-rw- 1 root root      3072 Nov 30 17:58 train_base_inherit12_s1.log.jsonl
+
+/kaggle/input/notebooks/mnobinur/notebookf87697b47c/e13/cs_plain_s1:
+total 396241
+-rw-rw-rw- 1 root root 405748523 Nov 30 17:59 student_base_inherit12_s1.pt
+-rw-rw-rw- 1 root root       393 Nov 30 17:58 train_base_inherit12_s1.json
+-rw-rw-rw- 1 root root      1501 Nov 30 17:58 train_base_inherit12_s1.log.jsonl
+
+/kaggle/working/e13/fedavg2/mk2/c3_r1:
+total 340424
+drwxr-xr-x  2 root root      4096 Dec  1 13:29 .
+drwxr-xr-x 12 root root      4096 Dec  1 14:33 ..
+-rw-r--r--  1 root root 348574173 Dec  1 13:28 student_base_inherit12_s1_r1.pt
+-rw-r--r--  1 root root       396 Dec  1 13:29 train_base_inherit12_s1_r1.json
+-rw-r--r--  1 root root       867 Dec  1 13:28 train_base_inherit12_s1_r1.log.jsonl
+IN ['model', 'args', 'num_classes'] 3
+FA ['model', 'args', 'num_classes'] 3
+== c3_plain_s1
+ none 50.2 / 71.9 | 58.0 / 78.5 | 60.7 / 81.0 | ( 58.5 / 79.9)
+== cs_plain_s1
+ none 13.1 / 31.9 | 23.6 / 45.0 | 29.2 / 56.4 | ( 25.0 / 51.3)
+ALL_DONE31

@@ -1,0 +1,27 @@
+  site c3 round 1 13:37:28 :: home] mAP 67.5 R1 70.0
+  site cs round 1 13:37:28 :: home] mAP 90.6 R1 91.3
+== fedavg mk2 round 1 13:39:01
+ none 46.0 / 68.2 | 56.6 / 77.9 | 59.1 / 81.2 | ( 57.0 / 79.2)
+packed fedavg2_mk2.tgz 812K
+  site c3 round 2 13:51:01 :: home] mAP 73.9 R1 76.8
+  site cs round 2 13:51:01 :: home] mAP 97.4 R1 97.7
+== fedavg mk2 round 2 13:52:41
+ none 52.8 / 73.2 | 64.4 / 82.0 | 67.8 / 85.8 | ( 66.2 / 84.7)
+packed fedavg2_mk2.tgz 812K
+  site c3 round 3 14:04:41 :: home] mAP 75.2 R1 77.6
+  site cs round 3 14:04:41 :: home] mAP 98.6 R1 99.3
+== fedavg mk2 round 3 14:06:12
+ none 54.7 / 74.5 | 65.5 / 82.6 | 69.3 / 86.1 | ( 68.3 / 86.0)
+packed fedavg2_mk2.tgz 812K
+  site c3 round 4 14:18:11 :: home] mAP 75.4 R1 77.4
+  site cs round 4 14:18:11 :: home] mAP 98.8 R1 99.3
+== fedavg mk2 round 4 14:19:43
+ none 56.1 / 75.1 | 66.1 / 82.8 | 70.1 / 86.5 | ( 69.4 / 86.6)
+packed fedavg2_mk2.tgz 812K
+  site c3 round 5 14:31:42 :: home] mAP 75.7 R1 77.9
+  site cs round 5 14:31:42 :: home] mAP 98.8 R1 99.3
+== fedavg mk2 round 5 14:33:22
+ none 57.2 / 76.1 | 66.5 / 83.1 | 70.5 / 87.2 | ( 70.1 / 87.2)
+packed fedavg2_mk2.tgz 816K
+packed fedavg2_all.tgz 816K
+ALL_DONE28 14:33:22
