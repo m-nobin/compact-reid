@@ -1,0 +1,2 @@
+[data] market/train: 7365 images, 767 identities
+[adapt] 7365 unlabelled images, 2 cameras, calibration full, eps 0.4: 842 clusters, 97.1% of images clustered, 65% of clusters span cameras, 45 s | DIAGNOSTIC (labels read for this line only): true identities 767, pair precision 78.9 recall 81.3, cross-camera precision 77.7 recall 70.7
