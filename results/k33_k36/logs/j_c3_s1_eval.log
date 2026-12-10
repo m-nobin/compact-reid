@@ -1,0 +1,23 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 7496.25it/s]
+[v2] generalist: loaded 152 tensors from openai/clip-vit-base-patch16
+[teacher] loaded 152 tensors from ViT-B-16_msmt17.pth
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[dcc] base on cuhk03-detected: 3000 calibration images, 2 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    36.5 /  36.2 |  45.8 /  46.3 |  51.4 /  52.9 | ( 50.5 /  51.9)
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[dcc] join on cuhk03-detected: 3000 calibration images, 2 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    44.4 /  43.8 |  49.4 /  49.5 |  53.3 /  54.8 | ( 53.2 /  54.9)
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[dcc] half on cuhk03-detected: 3000 calibration images, 2 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    44.2 /  43.7 |  48.2 /  48.4 |  52.0 /  52.9 | ( 51.8 /  53.1)
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[dcc] alone on cuhk03-detected: 3000 calibration images, 2 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    34.6 /  35.4 |  37.3 /  38.4 |  40.6 /  41.8 | ( 40.4 /  41.9)
+[v2] stage dcc done in 1.9 min -> /kaggle/working/e13/j_c3_s1_eval/v2_results.json

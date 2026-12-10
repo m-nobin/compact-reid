@@ -1,0 +1,13 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 11745.94it/s]
+[v2] generalist: loaded 152 tensors from openai/clip-vit-base-patch16
+[data] market/train: 12936 images, 751 identities
+[dcc] fedavg_mk2s3_r5 on market: 3000 calibration images, 6 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    57.7 /  76.2 |  67.0 /  83.3 |  71.0 /  87.1 | ( 70.5 /  86.9)
+[v2] stage dcc done in 1.4 min -> /kaggle/working/e13/fedavg3_mk2s3_r5_eval/v2_results.json

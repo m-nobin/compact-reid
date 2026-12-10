@@ -1,0 +1,16 @@
+[data] market/train: 7365 images, 767 identities
+[data] market/query: 1400 images, 700 identities
+[data] market/gallery: 5332 images, 700 identities
+[teacher] loaded 152 tensors from clip_init.pth
+[train:base_inherit12_s3_r4] image encoder initialised from /kaggle/working/e13/fedavg3/mk2s3/r3.pt
+[train:base_inherit12_s3_r4] neck and classifier from /kaggle/working/e13/fedavg3/mk2s3/c3_r3/student_base_inherit12_s3_r3.pt
+[train:base_inherit12_s3_r4] 767 ids, 7365 images, 92 steps/epoch, device cuda:0
+[train:base_inherit12_s3_r4] epoch 1/5 lr 0.001 sec 42.441 id 2.209 tri 0.124 dmean 1.154 inv 0.071
+[train:base_inherit12_s3_r4] epoch 2/5 lr 0.001 sec 40.303 id 1.251 tri 0.080 dmean 1.274 inv 0.028
+[train:base_inherit12_s3_r4] epoch 3/5 lr 0.000 sec 39.734 id 1.180 tri 0.063 dmean 1.316 inv 0.023
+[train:base_inherit12_s3_r4] epoch 4/5 lr 0.000 sec 40.466 id 1.155 tri 0.057 dmean 1.326 inv 0.016
+[train:base_inherit12_s3_r4] epoch 5/5 lr 0.000 sec 40.092 id 1.163 tri 0.066 dmean 1.329 inv 0.033
+[train:base_inherit12_s3_r4] evaluating
+  keep 1.00 [none] mAP 75.6 R1 78.5
+[train:base_inherit12_s3_r4] control: random token dropping at test time
+[train:base_inherit12_s3_r4] done -> /kaggle/working/e13/fedavg3/mk2s3/c3_r4/student_base_inherit12_s3_r4.pt

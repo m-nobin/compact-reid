@@ -1,0 +1,19 @@
+[data] market/train: 7365 images, 767 identities
+[data] market/query: 1400 images, 700 identities
+[data] market/gallery: 5332 images, 700 identities
+[teacher] loaded 152 tensors from clip_init.pth
+[train:base_inherit12_s1] 12701 ids, 41939 images, 852 steps/epoch, device cuda:0
+[train:base_inherit12_s1] epoch 1/10 lr 0.001 sec 407.725 id 9.402 tri 0.110 dmean 0.741 inv 0.114
+[train:base_inherit12_s1] epoch 2/10 lr 0.001 sec 399.688 id 8.218 tri 0.076 dmean 0.950 inv 0.058
+[train:base_inherit12_s1] epoch 3/10 lr 0.001 sec 404.839 id 3.386 tri 0.060 dmean 1.128 inv 0.032
+[train:base_inherit12_s1] epoch 4/10 lr 0.001 sec 409.477 id 1.953 tri 0.059 dmean 1.150 inv 0.024
+[train:base_inherit12_s1] epoch 5/10 lr 0.001 sec 402.755 id 1.700 tri 0.049 dmean 1.176 inv 0.019
+[train:base_inherit12_s1] epoch 6/10 lr 0.000 sec 399.235 id 1.603 tri 0.038 dmean 1.190 inv 0.011
+[train:base_inherit12_s1] epoch 7/10 lr 0.000 sec 399.478 id 1.536 tri 0.031 dmean 1.199 inv 0.009
+[train:base_inherit12_s1] epoch 8/10 lr 0.000 sec 399.424 id 1.475 tri 0.027 dmean 1.213 inv 0.007
+[train:base_inherit12_s1] epoch 9/10 lr 0.000 sec 399.093 id 1.430 tri 0.024 dmean 1.215 inv 0.006
+[train:base_inherit12_s1] epoch 10/10 lr 0.000 sec 398.782 id 1.410 tri 0.023 dmean 1.219 inv 0.006
+[train:base_inherit12_s1] evaluating
+  keep 1.00 [none] mAP 71.0 R1 72.1
+[train:base_inherit12_s1] control: random token dropping at test time
+[train:base_inherit12_s1] done -> /kaggle/working/e13/pool_mk_s1/student_base_inherit12_s1.pt

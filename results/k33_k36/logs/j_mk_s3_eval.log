@@ -1,0 +1,23 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 9293.12it/s]
+[v2] generalist: loaded 152 tensors from openai/clip-vit-base-patch16
+[teacher] loaded 152 tensors from ViT-B-16_msmt17.pth
+[data] market/train: 12936 images, 751 identities
+[dcc] base on market: 3000 calibration images, 6 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    62.7 /  81.0 |  74.0 /  88.2 |  76.8 /  90.7 | ( 75.0 /  89.6)
+[data] market/train: 12936 images, 751 identities
+[dcc] join on market: 3000 calibration images, 6 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    70.7 /  85.9 |  77.2 /  90.1 |  79.4 /  91.7 | ( 78.5 /  91.2)
+[data] market/train: 12936 images, 751 identities
+[dcc] half on market: 3000 calibration images, 6 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    71.3 /  86.4 |  76.7 /  89.9 |  78.8 /  90.9 | ( 78.0 /  90.8)
+[data] market/train: 12936 images, 751 identities
+[dcc] alone on market: 3000 calibration images, 6 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    64.5 /  82.8 |  68.9 /  85.7 |  71.0 /  87.0 | ( 70.0 /  86.3)
+[v2] stage dcc done in 5.2 min -> /kaggle/working/e13/j_mk_s3_eval/v2_results.json

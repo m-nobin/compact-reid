@@ -1,0 +1,26 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 8292.64it/s]
+[v2] generalist: loaded 152 tensors from openai/clip-vit-base-patch16
+[teacher] loaded 152 tensors from ViT-B-16_msmt17.pth
+[data] market/train: 12936 images, 751 identities
+[dcc] supjoin on market: 3000 calibration images, 6 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    69.3 /  84.9 |  76.8 /  89.5 |  79.1 /  90.9 | ( 78.1 /  90.5)
+[data] market/train: 12936 images, 751 identities
+[dcc] suphalf on market: 3000 calibration images, 6 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    69.6 /  84.4 |  76.2 /  89.3 |  78.3 /  90.3 | ( 77.5 /  89.9)
+[data] market/train: 12936 images, 751 identities
+[dcc] supalone on market: 3000 calibration images, 6 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    61.3 /  79.5 |  67.0 /  84.5 |  68.9 /  85.1 | ( 68.0 /  84.2)
+[data] market/train: 12936 images, 751 identities
+[dcc] lab3_plain on market: 3000 calibration images, 6 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    66.0 /  83.2 |  75.0 /  88.9 |  77.3 /  90.7 | ( 76.2 /  90.1)
+[data] market/train: 12936 images, 751 identities
+[dcc] lab3_vcgp on market: 3000 calibration images, 6 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    68.6 /  84.6 |  76.2 /  89.5 |  78.0 /  90.5 | ( 77.3 /  89.9)
+[v2] stage dcc done in 6.7 min -> /kaggle/working/e13/sup_mk_s1_eval/v2_results.json

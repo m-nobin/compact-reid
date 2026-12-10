@@ -1,0 +1,26 @@
+[data] market/train: 12936 images, 751 identities
+[data] market/query: 3368 images, 750 identities
+[data] market/gallery: 15913 images, 751 identities
+[data] cuhk03d/query: 1400 images, 700 identities
+[data] cuhk03d/gallery: 5332 images, 700 identities
+[data] cuhk03l/query: 1400 images, 700 identities
+[data] cuhk03l/gallery: 5328 images, 700 identities
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights: 100%|██████████| 398/398 [00:00<00:00, 8214.74it/s]
+[v2] generalist: loaded 152 tensors from openai/clip-vit-base-patch16
+[teacher] loaded 152 tensors from ViT-B-16_msmt17.pth
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[dcc] supjoin on cuhk03-detected: 3000 calibration images, 2 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    45.0 /  44.5 |  50.1 /  50.1 |  54.2 /  55.1 | ( 53.8 /  55.0)
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[dcc] suphalf on cuhk03-detected: 3000 calibration images, 2 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    45.0 /  45.2 |  49.2 /  50.1 |  52.9 /  54.2 | ( 52.5 /  53.3)
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[dcc] supalone on cuhk03-detected: 3000 calibration images, 2 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    34.2 /  35.1 |  36.9 /  37.6 |  40.5 /  41.9 | ( 40.3 /  42.4)
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[dcc] lab3_plain on cuhk03-detected: 3000 calibration images, 2 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    42.5 /  41.8 |  49.3 /  49.9 |  53.3 /  54.1 | ( 52.5 /  53.0)
+[data] cuhk03d_site/train: 7365 images, 767 identities
+[dcc] lab3_vcgp on cuhk03-detected: 3000 calibration images, 2 cameras | mAP / R1: plain cosine | + camera statistics | + cohort normalisation | (cohort normalisation without camera statistics)
+  none                    43.8 /  43.3 |  50.2 /  51.3 |  54.2 /  55.1 | ( 53.6 /  54.4)
+[v2] stage dcc done in 2.9 min -> /kaggle/working/e13/sup_c3_s3_eval/v2_results.json

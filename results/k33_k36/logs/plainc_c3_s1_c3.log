@@ -1,0 +1,2 @@
+[data] market/train: 12936 images, 751 identities
+[adapt] 12936 unlabelled images, 6 cameras, calibration none, eps 0.5: 653 clusters, 99.1% of images clustered, 92% of clusters span cameras, 97 s
