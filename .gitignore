@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+# model weights, image caches and saved features stay out of git
+*.pt
+*.pth
+*.npy
+*.npz
+*.onnx

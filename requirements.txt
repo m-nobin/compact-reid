@@ -1,0 +1,15 @@
+# Training, merging, calibration and adaptation. Kaggle and Colab images already have all of these
+# except timm, gdown and kagglehub, which the setup notebook installs.
+torch
+numpy
+scipy
+scikit-learn
+pillow
+timm
+gdown
+kagglehub
+
+# Optional
+transformers    # text encoder for the language-relevance pruning rule of the first pilot (reid_pilot/teacher.py)
+onnxruntime     # CPU latency of exported models (reid_pilot/latency.py)
+nbformat        # tools/build_notebook.py
